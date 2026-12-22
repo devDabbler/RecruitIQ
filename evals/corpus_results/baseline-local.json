@@ -1,0 +1,5862 @@
+{
+ "label": "baseline",
+ "mode": "local",
+ "provider_order": "ollama",
+ "created": "2026-12-22 15:20 UTC",
+ "files": [
+  {
+   "file": "c01-txt.txt",
+   "persona": "c01",
+   "variant": "txt",
+   "error": null,
+   "seconds": 12.92,
+   "text_chars": 1839,
+   "name_returned": "Priya Patel",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     2,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     8
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 8,
+    "certifications": 0,
+    "projects": 0,
+    "education": 1
+   },
+   "invented_total": 9,
+   "invented_skills": 4,
+   "jobs_found": 2,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "employer changed for Senior Software Engineer: 'BrightPath Logistics' -> 'Tech Corp'",
+    "start date wrong for Senior Software Engineer at BrightPath Logistics: '2021-06' -> 'None'",
+    "end date wrong for Senior Software Engineer at BrightPath Logistics: 'present' -> 'None'",
+    "bullet missing (Senior Software Engineer): Led a team of 6 engineers rebuilding the dispatch platform in TypeScri",
+    "bullet missing (Senior Software Engineer): Designed an event-driven billing service on AWS Lambda that processes ",
+    "bullet missing (Senior Software Engineer): Introduced GitHub Actions pipelines and trunk-based development, reduc",
+    "employer changed for Software Engineer: 'DataForge Systems' -> 'Innovate Solutions'",
+    "start date wrong for Software Engineer at DataForge Systems: '2018-02' -> 'None'",
+    "end date wrong for Software Engineer at DataForge Systems: '2021-05' -> 'None'",
+    "bullet missing (Software Engineer): Built a JavaScript SDK used by 140 customer integrations and wrote the",
+    "bullet missing (Software Engineer): Migrated a MySQL monolith to PostgreSQL with zero downtime across 3 ma",
+    "bullet missing (Software Engineer): Ran a pilot of feature flags that became the standard rollout process ",
+    "job missing: Junior Developer at McAllister & Reyes Consulting",
+    "bullet not in the original: Lead the design and development of scalable web applications.",
+    "bullet not in the original: Collaborate with cross-functional teams to deliver high-quality softwa",
+    "bullet not in the original: Mentor junior developers and conduct code reviews.",
+    "bullet not in the original: Implement CI/CD pipelines and automate testing processes.",
+    "bullet not in the original: Develop and maintain backend services using Node.js and Express.",
+    "bullet not in the original: Integrate third-party APIs and ensure seamless data flow.",
+    "bullet not in the original: Write clean, maintainable code and optimize application performance.",
+    "bullet not in the original: Participate in code reviews and contribute to team knowledge sharing.",
+    "certification missing: AWS Certified Solutions Architect - Associate",
+    "certification missing: Certified Kubernetes Application Developer",
+    "project missing: OpenRoute Visualizer",
+    "project missing: PagerLite",
+    "education missing: University of Houston",
+    "extra education not in the original: 'University of Technology'",
+    "name wrong: 'Priya Raman' -> 'Priya Patel'",
+    "email wrong: 'priya.raman@example.com' -> 'priya.patel@example.com'",
+    "phone wrong: '(512) 555-0114' -> '+1234567890'",
+    "location wrong: 'Austin, TX' -> 'Cityville'",
+    "skill missing: TypeScript",
+    "skill missing: JavaScript",
+    "skill missing: Python",
+    "skill missing: PostgreSQL",
+    "skill missing: AWS",
+    "skill missing: Docker",
+    "skill missing: Kubernetes",
+    "skill missing: GitHub Actions"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c01-pdf-single.pdf",
+   "persona": "c01",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 7.94,
+   "text_chars": 1908,
+   "name_returned": "Priya Patel",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     2,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     8
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 6,
+    "certifications": 0,
+    "projects": 0,
+    "education": 1
+   },
+   "invented_total": 7,
+   "invented_skills": 3,
+   "jobs_found": 2,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "employer changed for Senior Software Engineer: 'BrightPath Logistics' -> 'Tech Innovators Inc'",
+    "start date wrong for Senior Software Engineer at BrightPath Logistics: '2021-06' -> 'None'",
+    "end date wrong for Senior Software Engineer at BrightPath Logistics: 'present' -> 'None'",
+    "bullet missing (Senior Software Engineer): Led a team of 6 engineers rebuilding the dispatch platform in TypeScri",
+    "bullet missing (Senior Software Engineer): Designed an event-driven billing service on AWS Lambda that processes ",
+    "bullet missing (Senior Software Engineer): Introduced GitHub Actions pipelines and trunk-based development, reduc",
+    "employer changed for Software Engineer: 'DataForge Systems' -> 'Web Solutions Ltd'",
+    "start date wrong for Software Engineer at DataForge Systems: '2018-02' -> 'None'",
+    "end date wrong for Software Engineer at DataForge Systems: '2021-05' -> 'None'",
+    "bullet missing (Software Engineer): Built a JavaScript SDK used by 140 customer integrations and wrote the",
+    "bullet missing (Software Engineer): Migrated a MySQL monolith to PostgreSQL with zero downtime across 3 ma",
+    "bullet missing (Software Engineer): Ran a pilot of feature flags that became the standard rollout process ",
+    "job missing: Junior Developer at McAllister & Reyes Consulting",
+    "bullet not in the original: Lead the development of scalable backend systems using Node.js and Pyt",
+    "bullet not in the original: Collaborate with cross-functional teams to design and implement new fe",
+    "bullet not in the original: Mentor junior developers and review code for quality and performance",
+    "bullet not in the original: Develop and maintain web applications using React and Django",
+    "bullet not in the original: Participate in code reviews and contribute to technical documentation",
+    "bullet not in the original: Optimize application performance and troubleshoot issues",
+    "certification missing: AWS Certified Solutions Architect - Associate",
+    "certification missing: Certified Kubernetes Application Developer",
+    "project missing: OpenRoute Visualizer",
+    "project missing: PagerLite",
+    "education missing: University of Houston",
+    "extra education not in the original: 'University of Technology'",
+    "name wrong: 'Priya Raman' -> 'Priya Patel'",
+    "email wrong: 'priya.raman@example.com' -> 'priya.patel@example.com'",
+    "phone wrong: '(512) 555-0114' -> '123-456-7890'",
+    "location wrong: 'Austin, TX' -> 'Cityville'",
+    "skill missing: TypeScript",
+    "skill missing: JavaScript",
+    "skill missing: Python",
+    "skill missing: PostgreSQL",
+    "skill missing: AWS",
+    "skill missing: Docker",
+    "skill missing: Kubernetes",
+    "skill missing: GitHub Actions"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c01-pdf-two-column.pdf",
+   "persona": "c01",
+   "variant": "pdf_two_column",
+   "error": null,
+   "seconds": 6.22,
+   "text_chars": 1891,
+   "name_returned": "You",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     2,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     1,
+     8
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 6,
+    "certifications": 0,
+    "projects": 0,
+    "education": 1
+   },
+   "invented_total": 7,
+   "invented_skills": 1,
+   "jobs_found": 2,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Senior Software Engineer at BrightPath Logistics",
+    "employer changed for Software Engineer: 'DataForge Systems' -> 'Tech Corp'",
+    "start date wrong for Software Engineer at DataForge Systems: '2018-02' -> 'None'",
+    "end date wrong for Software Engineer at DataForge Systems: '2021-05' -> 'None'",
+    "bullet missing (Software Engineer): Built a JavaScript SDK used by 140 customer integrations and wrote the",
+    "bullet missing (Software Engineer): Migrated a MySQL monolith to PostgreSQL with zero downtime across 3 ma",
+    "bullet missing (Software Engineer): Ran a pilot of feature flags that became the standard rollout process ",
+    "employer changed for Junior Developer: 'McAllister & Reyes Consulting' -> 'Startup Inc'",
+    "start date wrong for Junior Developer at McAllister & Reyes Consulting: '2015-08' -> 'None'",
+    "end date wrong for Junior Developer at McAllister & Reyes Consulting: '2018-01' -> 'None'",
+    "bullet missing (Junior Developer): Developed internal reporting tools in Python and Django for a 40-perso",
+    "bullet missing (Junior Developer): Automated a weekly client data export that had taken an analyst 6 hour",
+    "bullet not in the original: Develop and maintain web applications",
+    "bullet not in the original: Collaborate with cross-functional teams",
+    "bullet not in the original: Implement new features and enhancements",
+    "bullet not in the original: Write clean, scalable code",
+    "bullet not in the original: Participate in code reviews",
+    "bullet not in the original: Debug and resolve issues",
+    "certification missing: AWS Certified Solutions Architect - Associate",
+    "certification missing: Certified Kubernetes Application Developer",
+    "project missing: OpenRoute Visualizer",
+    "project missing: PagerLite",
+    "education missing: University of Houston",
+    "extra education not in the original: 'University of Tech'",
+    "name wrong: 'Priya Raman' -> 'You'",
+    "email wrong: 'priya.raman@example.com' -> 'You@example.com'",
+    "phone wrong: '(512) 555-0114' -> '123-456-7890'",
+    "location wrong: 'Austin, TX' -> 'City, State'",
+    "skill missing: TypeScript",
+    "skill missing: Python",
+    "skill missing: PostgreSQL",
+    "skill missing: AWS",
+    "skill missing: Docker",
+    "skill missing: Kubernetes",
+    "skill missing: GitHub Actions"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c01-docx.docx",
+   "persona": "c01",
+   "variant": "docx",
+   "error": null,
+   "seconds": 8.44,
+   "text_chars": 1842,
+   "name_returned": "Priya Patel",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     2,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     2,
+     8
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 8,
+    "certifications": 0,
+    "projects": 0,
+    "education": 1
+   },
+   "invented_total": 9,
+   "invented_skills": 1,
+   "jobs_found": 2,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "employer changed for Senior Software Engineer: 'BrightPath Logistics' -> 'Tech Corp'",
+    "start date wrong for Senior Software Engineer at BrightPath Logistics: '2021-06' -> 'None'",
+    "end date wrong for Senior Software Engineer at BrightPath Logistics: 'present' -> 'None'",
+    "bullet missing (Senior Software Engineer): Led a team of 6 engineers rebuilding the dispatch platform in TypeScri",
+    "bullet missing (Senior Software Engineer): Designed an event-driven billing service on AWS Lambda that processes ",
+    "bullet missing (Senior Software Engineer): Introduced GitHub Actions pipelines and trunk-based development, reduc",
+    "employer changed for Software Engineer: 'DataForge Systems' -> 'Innovate Solutions'",
+    "start date wrong for Software Engineer at DataForge Systems: '2018-02' -> 'None'",
+    "end date wrong for Software Engineer at DataForge Systems: '2021-05' -> 'None'",
+    "bullet missing (Software Engineer): Built a JavaScript SDK used by 140 customer integrations and wrote the",
+    "bullet missing (Software Engineer): Migrated a MySQL monolith to PostgreSQL with zero downtime across 3 ma",
+    "bullet missing (Software Engineer): Ran a pilot of feature flags that became the standard rollout process ",
+    "job missing: Junior Developer at McAllister & Reyes Consulting",
+    "bullet not in the original: Lead the development of scalable web applications using React and Node",
+    "bullet not in the original: Collaborate with cross-functional teams to design and implement new fe",
+    "bullet not in the original: Mentor junior developers and conduct code reviews",
+    "bullet not in the original: Optimize application performance and ensure high availability",
+    "bullet not in the original: Develop and maintain backend services using Python and Django",
+    "bullet not in the original: Implement RESTful APIs for integration with frontend applications",
+    "bullet not in the original: Write unit tests and perform code reviews",
+    "bullet not in the original: Contribute to the design and architecture of the system",
+    "certification missing: AWS Certified Solutions Architect - Associate",
+    "certification missing: Certified Kubernetes Application Developer",
+    "project missing: OpenRoute Visualizer",
+    "project missing: PagerLite",
+    "education missing: University of Houston",
+    "extra education not in the original: 'University of California'",
+    "name wrong: 'Priya Raman' -> 'Priya Patel'",
+    "email wrong: 'priya.raman@example.com' -> 'priya.patel@example.com'",
+    "phone wrong: '(512) 555-0114' -> '555-123-4567'",
+    "location wrong: 'Austin, TX' -> 'New York, NY'",
+    "skill missing: TypeScript",
+    "skill missing: PostgreSQL",
+    "skill missing: AWS",
+    "skill missing: Docker",
+    "skill missing: Kubernetes",
+    "skill missing: GitHub Actions"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c01-pdf-scan.pdf",
+   "persona": "c01",
+   "variant": "pdf_scan",
+   "error": "ValueError: Failed to parse resume: Insufficient text extracted from file: 0 characters",
+   "seconds": 0.02,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     8
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Senior Software Engineer at BrightPath Logistics",
+    "job missing: Software Engineer at DataForge Systems",
+    "job missing: Junior Developer at McAllister & Reyes Consulting",
+    "certification missing: AWS Certified Solutions Architect - Associate",
+    "certification missing: Certified Kubernetes Application Developer",
+    "project missing: OpenRoute Visualizer",
+    "project missing: PagerLite",
+    "education missing: University of Houston",
+    "name wrong: 'Priya Raman' -> None",
+    "email wrong: 'priya.raman@example.com' -> None",
+    "phone wrong: '(512) 555-0114' -> None",
+    "location wrong: 'Austin, TX' -> None",
+    "skill missing: TypeScript",
+    "skill missing: JavaScript",
+    "skill missing: Python",
+    "skill missing: PostgreSQL",
+    "skill missing: AWS",
+    "skill missing: Docker",
+    "skill missing: Kubernetes",
+    "skill missing: GitHub Actions"
+   ],
+   "ai_calls": []
+  },
+  {
+   "file": "c02-pdf-single.pdf",
+   "persona": "c02",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 7.45,
+   "text_chars": 1747,
+   "name_returned": "Denise",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     3,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     2,
+     8
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     4
+    ],
+    "job_employer": [
+     0,
+     4
+    ],
+    "job_start": [
+     0,
+     4
+    ],
+    "job_end": [
+     0,
+     4
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     6
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 2,
+    "bullets": 6,
+    "certifications": 0,
+    "projects": 0,
+    "education": 2
+   },
+   "invented_total": 10,
+   "invented_skills": 3,
+   "jobs_found": 0,
+   "jobs_expected": 4,
+   "perfect": false,
+   "notes": [
+    "job missing: Charge Nurse at Riverbend Medical Center",
+    "job missing: Staff Nurse at Riverbend Medical Center",
+    "job missing: Travel Nurse at NorthStar Health Staffing",
+    "job missing: Licensed Practical Nurse at Maple Grove Care Center",
+    "extra job not in the original: 'Marketing Specialist' at 'ABC Corp'",
+    "bullet not in the original: Develop and execute marketing campaigns",
+    "bullet not in the original: Manage social media accounts",
+    "bullet not in the original: Analyze campaign performance and adjust strategies",
+    "extra job not in the original: 'Graphic Designer' at 'XYZ Inc'",
+    "bullet not in the original: Create visual designs for marketing materials",
+    "bullet not in the original: Collaborate with team members to develop branding",
+    "bullet not in the original: Maintain and update design assets",
+    "certification missing: Basic Life Support (BLS)",
+    "certification missing: Advanced Cardiovascular Life Support (ACLS)",
+    "certification missing: Certified Medical-Surgical Registered Nurse (CMSRN)",
+    "education missing: Ohio State University",
+    "education missing: Sinclair Community College",
+    "extra education not in the original: 'University of New York'",
+    "extra education not in the original: 'Online Learning Platform'",
+    "name wrong: 'Denise Okafor' -> 'Denise'",
+    "email wrong: 'denise.okafor@example.com' -> 'denise@example.com'",
+    "phone wrong: '(614) 555-0142' -> '555-555-5555'",
+    "location wrong: 'Columbus, OH' -> 'New York, NY'",
+    "skill missing: Patient Assessment",
+    "skill missing: IV Therapy",
+    "skill missing: Wound Care",
+    "skill missing: Telemetry",
+    "skill missing: Epic",
+    "skill missing: Medication Administration"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c02-pdf-table.pdf",
+   "persona": "c02",
+   "variant": "pdf_table",
+   "error": null,
+   "seconds": 7.86,
+   "text_chars": 1804,
+   "name_returned": "Denise Okafor",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     3,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     2,
+     8
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     4
+    ],
+    "job_employer": [
+     0,
+     4
+    ],
+    "job_start": [
+     0,
+     4
+    ],
+    "job_end": [
+     0,
+     4
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     3,
+     4
+    ],
+    "education": [
+     0,
+     6
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 1,
+    "changed": 2,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 3,
+    "bullets": 1,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 4,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 4,
+   "perfect": false,
+   "notes": [
+    "job missing: Charge Nurse at Riverbend Medical Center",
+    "job missing: Staff Nurse at Riverbend Medical Center",
+    "job missing: Travel Nurse at NorthStar Health Staffing",
+    "job missing: Licensed Practical Nurse at Maple Grove Care Center",
+    "extra job not in the original: '(cid:127) Supervisea 28' at 'bed medical'",
+    "extra job not in the original: '(cid:127) Provided direct care for 5 to 6 post' at 'operative patients per shift ona medical'",
+    "bullet not in the original: 06/2016 Travel Nurse.",
+    "extra job not in the original: 'Maple Grove Care Center' at 'Dayton'",
+    "certification missing: Basic Life Support (BLS)",
+    "certification missing: Advanced Cardiovascular Life Support (ACLS)",
+    "certification missing: Certified Medical-Surgical Registered Nurse (CMSRN)",
+    "education missing: Ohio State University",
+    "education missing: Sinclair Community College",
+    "location wrong: 'Columbus, OH' -> ''",
+    "skill missing: Patient Assessment",
+    "skill missing: IV Therapy",
+    "skill missing: Wound Care",
+    "skill missing: Telemetry",
+    "skill missing: Epic",
+    "skill missing: Medication Administration"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c02-docx-table.docx",
+   "persona": "c02",
+   "variant": "docx_table",
+   "error": null,
+   "seconds": 8.33,
+   "text_chars": 1775,
+   "name_returned": "Denise M. Smith",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     4,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     4
+    ],
+    "job_employer": [
+     0,
+     4
+    ],
+    "job_start": [
+     0,
+     4
+    ],
+    "job_end": [
+     0,
+     4
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     6
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 2,
+    "bullets": 8,
+    "certifications": 0,
+    "projects": 0,
+    "education": 2
+   },
+   "invented_total": 12,
+   "invented_skills": 3,
+   "jobs_found": 0,
+   "jobs_expected": 4,
+   "perfect": false,
+   "notes": [
+    "job missing: Charge Nurse at Riverbend Medical Center",
+    "job missing: Staff Nurse at Riverbend Medical Center",
+    "job missing: Travel Nurse at NorthStar Health Staffing",
+    "job missing: Licensed Practical Nurse at Maple Grove Care Center",
+    "extra job not in the original: 'Senior Software Engineer' at 'Tech Corp'",
+    "bullet not in the original: Lead the development of scalable web applications using React and Node",
+    "bullet not in the original: Collaborate with cross-functional teams to design and implement new fe",
+    "bullet not in the original: Mentor junior developers and conduct code reviews",
+    "bullet not in the original: Optimize application performance and ensure high availability",
+    "extra job not in the original: 'Software Engineer' at 'Innovate Inc'",
+    "bullet not in the original: Develop and maintain backend services using Python and Django",
+    "bullet not in the original: Implement RESTful APIs for integration with frontend applications",
+    "bullet not in the original: Write unit tests and perform code quality checks",
+    "bullet not in the original: Participate in agile development cycles and daily standups",
+    "certification missing: Basic Life Support (BLS)",
+    "certification missing: Advanced Cardiovascular Life Support (ACLS)",
+    "certification missing: Certified Medical-Surgical Registered Nurse (CMSRN)",
+    "education missing: Ohio State University",
+    "education missing: Sinclair Community College",
+    "extra education not in the original: 'University of Technology'",
+    "extra education not in the original: 'Online Learning Platform'",
+    "name wrong: 'Denise Okafor' -> 'Denise M. Smith'",
+    "email wrong: 'denise.okafor@example.com' -> 'denise.smith@example.com'",
+    "phone wrong: '(614) 555-0142' -> '555-555-5555'",
+    "location wrong: 'Columbus, OH' -> 'Anytown, USA'",
+    "skill missing: Patient Assessment",
+    "skill missing: IV Therapy",
+    "skill missing: Wound Care",
+    "skill missing: Telemetry",
+    "skill missing: Epic",
+    "skill missing: Medication Administration"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c02-docx-two-column.docx",
+   "persona": "c02",
+   "variant": "docx_two_column",
+   "error": null,
+   "seconds": 7.44,
+   "text_chars": 1708,
+   "name_returned": "Denise",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     4,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     4
+    ],
+    "job_employer": [
+     0,
+     4
+    ],
+    "job_start": [
+     0,
+     4
+    ],
+    "job_end": [
+     0,
+     4
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     6
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 2,
+    "bullets": 6,
+    "certifications": 0,
+    "projects": 0,
+    "education": 2
+   },
+   "invented_total": 10,
+   "invented_skills": 3,
+   "jobs_found": 0,
+   "jobs_expected": 4,
+   "perfect": false,
+   "notes": [
+    "job missing: Charge Nurse at Riverbend Medical Center",
+    "job missing: Staff Nurse at Riverbend Medical Center",
+    "job missing: Travel Nurse at NorthStar Health Staffing",
+    "job missing: Licensed Practical Nurse at Maple Grove Care Center",
+    "extra job not in the original: 'Nurse Practitioner' at 'Healthcare Solutions Inc'",
+    "bullet not in the original: Provide direct patient care and medical treatment",
+    "bullet not in the original: Collaborate with physicians and other healthcare professionals",
+    "bullet not in the original: Maintain accurate patient records and documentation",
+    "extra job not in the original: 'Clinical Coordinator' at 'Community Health Center'",
+    "bullet not in the original: Oversee daily operations of the clinic",
+    "bullet not in the original: Manage staff and patient scheduling",
+    "bullet not in the original: Ensure compliance with healthcare regulations",
+    "certification missing: Basic Life Support (BLS)",
+    "certification missing: Advanced Cardiovascular Life Support (ACLS)",
+    "certification missing: Certified Medical-Surgical Registered Nurse (CMSRN)",
+    "education missing: Ohio State University",
+    "education missing: Sinclair Community College",
+    "extra education not in the original: 'University of Health Sciences'",
+    "extra education not in the original: 'State College of Health'",
+    "name wrong: 'Denise Okafor' -> 'Denise'",
+    "email wrong: 'denise.okafor@example.com' -> 'denise@example.com'",
+    "phone wrong: '(614) 555-0142' -> '555-555-5555'",
+    "location wrong: 'Columbus, OH' -> 'New York, NY'",
+    "skill missing: Patient Assessment",
+    "skill missing: IV Therapy",
+    "skill missing: Wound Care",
+    "skill missing: Telemetry",
+    "skill missing: Epic",
+    "skill missing: Medication Administration"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c03-pdf-single.pdf",
+   "persona": "c03",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 7.66,
+   "text_chars": 1037,
+   "name_returned": "Tomás Herrera",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     1,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     3,
+     5
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     1,
+     3
+    ],
+    "job_employer": [
+     1,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     1,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 2,
+    "bullets": 9,
+    "certifications": 0,
+    "projects": 0,
+    "education": 1
+   },
+   "invented_total": 12,
+   "invented_skills": 3,
+   "jobs_found": 1,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "start date wrong for Warehouse Lead at Sierra Freight Distribution: '2021' -> 'None'",
+    "end date wrong for Warehouse Lead at Sierra Freight Distribution: 'present' -> 'None'",
+    "bullet missing (Warehouse Lead): Lead a crew of 12 on second shift handling 300 inbound pallets a night",
+    "bullet missing (Warehouse Lead): Trained 20 new hires on RF scanners and safe lifting",
+    "job missing: Forklift Operator at HighDesert Supply Co.",
+    "job missing: Picker / Packer at QuickShip Fulfillment",
+    "bullet not in the original: Overseeing warehouse operations",
+    "bullet not in the original: Managing inventory and logistics",
+    "bullet not in the original: Ensuring safety and efficiency in operations",
+    "extra job not in the original: 'Warehouse Associate' at 'Sierra Freight Distribution'",
+    "bullet not in the original: Handling inventory management",
+    "bullet not in the original: Assisting in order fulfillment",
+    "bullet not in the original: Maintaining warehouse safety standards",
+    "extra job not in the original: 'Warehouse Associate' at 'ABC Logistics'",
+    "bullet not in the original: Assisting in inventory tracking",
+    "bullet not in the original: Supporting daily warehouse operations",
+    "bullet not in the original: Maintaining warehouse cleanliness and safety",
+    "certification missing: OSHA 10-Hour General Industry",
+    "certification missing: Forklift Operator Certification",
+    "education missing: Truckee Meadows High School",
+    "extra education not in the original: 'Local High School'",
+    "skill missing: Forklift Operation",
+    "skill missing: RF Scanners",
+    "skill missing: Shipping and Receiving",
+    "skill missing: Bilingual English/Spanish"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c03-docx.docx",
+   "persona": "c03",
+   "variant": "docx",
+   "error": null,
+   "seconds": 7.47,
+   "text_chars": 1004,
+   "name_returned": "Tomás Herrera",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     1,
+     3
+    ],
+    "job_employer": [
+     1,
+     3
+    ],
+    "job_start": [
+     1,
+     3
+    ],
+    "job_end": [
+     1,
+     3
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 2,
+    "bullets": 9,
+    "certifications": 0,
+    "projects": 0,
+    "education": 1
+   },
+   "invented_total": 12,
+   "invented_skills": 4,
+   "jobs_found": 1,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "bullet missing (Warehouse Lead): Lead a crew of 12 on second shift handling 300 inbound pallets a night",
+    "bullet missing (Warehouse Lead): Trained 20 new hires on RF scanners and safe lifting",
+    "job missing: Forklift Operator at HighDesert Supply Co.",
+    "job missing: Picker / Packer at QuickShip Fulfillment",
+    "extra job not in the original: 'Warehouse Lead' at 'Sierra Freight Distribution'",
+    "bullet not in the original: Manage warehouse operations",
+    "bullet not in the original: Ensure safety and efficiency in daily operations",
+    "bullet not in the original: Oversee team performance and productivity",
+    "extra job not in the original: 'Warehouse Lead' at 'Sierra Freight Distribution'",
+    "bullet not in the original: Manage warehouse operations",
+    "bullet not in the original: Ensure safety and efficiency in daily operations",
+    "bullet not in the original: Oversee team performance and productivity",
+    "bullet not in the original: Manage warehouse operations",
+    "bullet not in the original: Ensure safety and efficiency in daily operations",
+    "bullet not in the original: Oversee team performance and productivity",
+    "certification missing: OSHA 10-Hour General Industry",
+    "certification missing: Forklift Operator Certification",
+    "education missing: Truckee Meadows High School",
+    "extra education not in the original: 'Truck Driving School'",
+    "skill missing: Forklift Operation",
+    "skill missing: RF Scanners",
+    "skill missing: Inventory Control",
+    "skill missing: Shipping and Receiving",
+    "skill missing: Bilingual English/Spanish"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c03-jpg-photo.jpg",
+   "persona": "c03",
+   "variant": "jpg_photo",
+   "error": "ValueError: Failed to parse resume: Unsupported file type: c03-jpg-photo.jpg",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Warehouse Lead at Sierra Freight Distribution",
+    "job missing: Forklift Operator at HighDesert Supply Co.",
+    "job missing: Picker / Packer at QuickShip Fulfillment",
+    "certification missing: OSHA 10-Hour General Industry",
+    "certification missing: Forklift Operator Certification",
+    "education missing: Truckee Meadows High School",
+    "name wrong: 'Tomás Herrera' -> None",
+    "email wrong: 'tomas.herrera@example.com' -> None",
+    "phone wrong: '(775) 555-0167' -> None",
+    "location wrong: 'Reno, NV' -> None",
+    "skill missing: Forklift Operation",
+    "skill missing: RF Scanners",
+    "skill missing: Inventory Control",
+    "skill missing: Shipping and Receiving",
+    "skill missing: Bilingual English/Spanish"
+   ],
+   "ai_calls": []
+  },
+  {
+   "file": "c03-doc-legacy.doc",
+   "persona": "c03",
+   "variant": "doc_legacy",
+   "error": "ValueError: Failed to parse resume: \"There is no item named 'word/document.xml' in the archive\"",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Warehouse Lead at Sierra Freight Distribution",
+    "job missing: Forklift Operator at HighDesert Supply Co.",
+    "job missing: Picker / Packer at QuickShip Fulfillment",
+    "certification missing: OSHA 10-Hour General Industry",
+    "certification missing: Forklift Operator Certification",
+    "education missing: Truckee Meadows High School",
+    "name wrong: 'Tomás Herrera' -> None",
+    "email wrong: 'tomas.herrera@example.com' -> None",
+    "phone wrong: '(775) 555-0167' -> None",
+    "location wrong: 'Reno, NV' -> None",
+    "skill missing: Forklift Operation",
+    "skill missing: RF Scanners",
+    "skill missing: Inventory Control",
+    "skill missing: Shipping and Receiving",
+    "skill missing: Bilingual English/Spanish"
+   ],
+   "ai_calls": []
+  },
+  {
+   "file": "c04-pdf-two-column.pdf",
+   "persona": "c04",
+   "variant": "pdf_two_column",
+   "error": null,
+   "seconds": 6.8,
+   "text_chars": 1388,
+   "name_returned": "Hannah Lindqvist",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     0,
+     7
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     7
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 7
+   },
+   "invented": {
+    "jobs": 2,
+    "bullets": 6,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 8,
+   "invented_skills": 3,
+   "jobs_found": 0,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Senior Accountant at Northfield Cooperative Bank",
+    "job missing: Staff Accountant at Northfield Cooperative Bank",
+    "job missing: Accounts Payable Specialist at Lakeshore Building Supply",
+    "extra job not in the original: 'Month-to-Month Contract' at 'Freelance'",
+    "bullet not in the original: Managed multiple projects for clients",
+    "bullet not in the original: Provided data analysis and reporting",
+    "bullet not in the original: Collaborated with cross-functional teams",
+    "extra job not in the original: 'Month-to-Month Contract' at 'Freelance'",
+    "bullet not in the original: Delivered high-quality deliverables on time",
+    "bullet not in the original: Communicated effectively with clients",
+    "bullet not in the original: Adapted to changing project requirements",
+    "certification missing: Certified Public Accountant (CPA)",
+    "year wrong for University of Minnesota: 2016 -> None",
+    "skill missing: Month-End Close",
+    "skill missing: Account Reconciliation",
+    "skill missing: QuickBooks",
+    "skill missing: Excel",
+    "skill missing: Power Query",
+    "skill missing: GAAP"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c04-docx-two-column.docx",
+   "persona": "c04",
+   "variant": "docx_two_column",
+   "error": null,
+   "seconds": 7.36,
+   "text_chars": 1360,
+   "name_returned": "Hannah Lindqvist",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     1,
+     3
+    ],
+    "job_employer": [
+     2,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     7
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     2,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 7
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 6,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 6,
+   "invented_skills": 3,
+   "jobs_found": 2,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "start date wrong for Senior Accountant at Northfield Cooperative Bank: '2022-01' -> '2018-01-01'",
+    "end date wrong for Senior Accountant at Northfield Cooperative Bank: 'present' -> '2022-12-31'",
+    "bullet missing (Senior Accountant): Own month-end close for 4 entities and shortened the close from 9 busi",
+    "bullet missing (Senior Accountant): Prepared a quarterly allowance analysis reviewed by the CFO and extern",
+    "bullet missing (Senior Accountant): Built a reconciliation workbook in Excel and Power Query that removed ",
+    "title changed: 'Staff Accountant' -> 'Accountant'",
+    "start date wrong for Staff Accountant at Northfield Cooperative Bank: '2019-03' -> '2015-01-01'",
+    "end date wrong for Staff Accountant at Northfield Cooperative Bank: '2021-12' -> '2017-12-31'",
+    "bullet missing (Staff Accountant): Reconciled 45 general ledger accounts each month and cleared a 2-year ",
+    "bullet missing (Staff Accountant): Processed fixed asset additions and depreciation in QuickBooks Enterpr",
+    "job missing: Accounts Payable Specialist at Lakeshore Building Supply",
+    "bullet not in the original: Managed complex financial processes and ensured compliance with accoun",
+    "bullet not in the original: Provided financial analysis and reporting to support business decision",
+    "bullet not in the original: Collaborated with cross-functional teams to improve financial operatio",
+    "bullet not in the original: Prepared and reviewed financial statements",
+    "bullet not in the original: Assisted in tax planning and compliance",
+    "bullet not in the original: Supported internal audits and financial reporting",
+    "certification missing: Certified Public Accountant (CPA)",
+    "year wrong for University of Minnesota: 2016 -> None",
+    "skill missing: Month-End Close",
+    "skill missing: Account Reconciliation",
+    "skill missing: Power Query",
+    "skill missing: GAAP"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c04-pdf-table.pdf",
+   "persona": "c04",
+   "variant": "pdf_table",
+   "error": null,
+   "seconds": 7.42,
+   "text_chars": 1460,
+   "name_returned": "Hannah Lindqvist",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     1,
+     3
+    ],
+    "bullets": [
+     1,
+     7
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     7
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     1,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 7
+   },
+   "invented": {
+    "jobs": 2,
+    "bullets": 6,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 8,
+   "invented_skills": 4,
+   "jobs_found": 0,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Senior Accountant at Northfield Cooperative Bank",
+    "job missing: Staff Accountant at Northfield Cooperative Bank",
+    "job missing: Accounts Payable Specialist at Lakeshore Building Supply",
+    "extra job not in the original: 'Senior Financial Analyst' at 'ABC Corporation'",
+    "bullet not in the original: Conducted financial analysis and forecasting for multiple departments",
+    "bullet not in the original: Collaborated with cross-functional teams to improve financial processe",
+    "bullet not in the original: Provided insights to support strategic business decisions",
+    "extra job not in the original: 'Financial Analyst' at 'XYZ Inc.'",
+    "bullet not in the original: Analyzed financial data to identify trends and cost-saving opportuniti",
+    "bullet not in the original: Prepared reports and presentations for senior management",
+    "bullet not in the original: Supported budgeting and forecasting processes",
+    "certification missing: Certified Public Accountant (CPA)",
+    "year wrong for University of Minnesota: 2016 -> None",
+    "skill missing: Month-End Close",
+    "skill missing: Account Reconciliation",
+    "skill missing: QuickBooks",
+    "skill missing: Power Query",
+    "skill missing: GAAP"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c05-txt.txt",
+   "persona": "c05",
+   "variant": "txt",
+   "error": null,
+   "seconds": 8.58,
+   "text_chars": 1406,
+   "name_returned": "Darnell Whitaker",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     1,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     7
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     3,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 7
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 1,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Operations Supervisor at Lone Star Transit Authority",
+    "title changed: 'Unit Supply Sergeant' -> 'Staff Sergeant'",
+    "start date wrong for Unit Supply Sergeant at U.S. Army: '2017-06' -> ''",
+    "end date wrong for Unit Supply Sergeant at U.S. Army: '2022-03' -> ''",
+    "bullet missing (Unit Supply Sergeant): Accounted for $18M of equipment across a 140-soldier company with no l",
+    "bullet missing (Unit Supply Sergeant): Supervised and trained 5 supply specialists",
+    "bullet missing (Unit Supply Sergeant): Planned and ran a deployment of 12 shipping containers to Poland on a ",
+    "job missing: Supply Specialist at U.S. Army",
+    "certification missing: Certified Logistics Associate (CLA)",
+    "certification missing: Lean Six Sigma Green Belt",
+    "education missing: Central Texas College",
+    "location wrong: 'Killeen, TX' -> ''"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c05-pdf-single.pdf",
+   "persona": "c05",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 7.77,
+   "text_chars": 1457,
+   "name_returned": "Darnell Whitaker",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     4,
+     7
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     1,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     7
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     2,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     2,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 7
+   },
+   "invented": {
+    "jobs": 2,
+    "bullets": 9,
+    "certifications": 0,
+    "projects": 0,
+    "education": 1
+   },
+   "invented_total": 12,
+   "invented_skills": 2,
+   "jobs_found": 1,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Operations Supervisor at Lone Star Transit Authority",
+    "job missing: Unit Supply Sergeant at U.S. Army",
+    "title changed: 'Supply Specialist' -> 'Operations Specialist'",
+    "start date wrong for Supply Specialist at U.S. Army: '2013-08' -> '2010'",
+    "end date wrong for Supply Specialist at U.S. Army: '2017-05' -> '2015'",
+    "bullet missing (Supply Specialist): Issued and tracked weapons, vehicles and field gear for an airborne in",
+    "bullet missing (Supply Specialist): Processed 200 supply requests a month in GCSS-Army",
+    "extra job not in the original: 'Operations Manager' at 'ABC Logistics'",
+    "bullet not in the original: Oversee daily operations and ensure efficient delivery of goods.",
+    "bullet not in the original: Manage a team of 10+ employees and coordinate with suppliers.",
+    "bullet not in the original: Implement and monitor quality control procedures.",
+    "extra job not in the original: 'Logistics Coordinator' at 'XYZ Corp'",
+    "bullet not in the original: Coordinate with multiple departments to ensure smooth supply chain ope",
+    "bullet not in the original: Track inventory levels and manage procurement processes.",
+    "bullet not in the original: Provide regular reports on logistics performance.",
+    "bullet not in the original: Managed supply chain operations for military units.",
+    "bullet not in the original: Coordinated with logistics teams to ensure timely delivery of supplies",
+    "bullet not in the original: Conducted inventory checks and maintained records.",
+    "certification missing: Certified Logistics Associate (CLA)",
+    "certification missing: Lean Six Sigma Green Belt",
+    "education missing: Central Texas College",
+    "extra education not in the original: 'University of State'",
+    "phone wrong: '(254) 555-0128' -> '555-555-5555'",
+    "location wrong: 'Killeen, TX' -> 'City, State'",
+    "skill missing: Inventory Management",
+    "skill missing: GCSS-Army",
+    "skill missing: Dispatch",
+    "skill missing: Microsoft Excel"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c05-docx.docx",
+   "persona": "c05",
+   "variant": "docx",
+   "error": null,
+   "seconds": 9.86,
+   "text_chars": 1412,
+   "name_returned": "Darnell Whitaker",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     1,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     7
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     1,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 7
+   },
+   "invented": {
+    "jobs": 2,
+    "bullets": 9,
+    "certifications": 0,
+    "projects": 0,
+    "education": 1
+   },
+   "invented_total": 12,
+   "invented_skills": 2,
+   "jobs_found": 1,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Operations Supervisor at Lone Star Transit Authority",
+    "job missing: Unit Supply Sergeant at U.S. Army",
+    "title changed: 'Supply Specialist' -> 'Operations Specialist'",
+    "start date wrong for Supply Specialist at U.S. Army: '2013-08' -> '2008-06-01'",
+    "end date wrong for Supply Specialist at U.S. Army: '2017-05' -> '2012-05-31'",
+    "bullet missing (Supply Specialist): Issued and tracked weapons, vehicles and field gear for an airborne in",
+    "bullet missing (Supply Specialist): Processed 200 supply requests a month in GCSS-Army",
+    "extra job not in the original: 'Operations Specialist' at 'XYZ Corporation'",
+    "bullet not in the original: Managed day-to-day operations and logistics for multiple departments",
+    "bullet not in the original: Coordinated with cross-functional teams to ensure timely delivery of p",
+    "bullet not in the original: Monitored and optimized operational efficiency to reduce costs",
+    "extra job not in the original: 'Logistics Coordinator' at 'ABC Logistics'",
+    "bullet not in the original: Oversee supply chain operations and inventory management",
+    "bullet not in the original: Developed and implemented procedures to improve warehouse efficiency",
+    "bullet not in the original: Collaborated with suppliers to ensure timely delivery of goods",
+    "bullet not in the original: Led team of 10 in executing mission-critical operations",
+    "bullet not in the original: Provided training and mentorship to junior personnel",
+    "bullet not in the original: Managed logistics and resource allocation for field operations",
+    "certification missing: Certified Logistics Associate (CLA)",
+    "certification missing: Lean Six Sigma Green Belt",
+    "education missing: Central Texas College",
+    "extra education not in the original: 'University of Texas'",
+    "skill missing: Logistics",
+    "skill missing: Inventory Management",
+    "skill missing: GCSS-Army",
+    "skill missing: Dispatch",
+    "skill missing: Team Leadership"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c05-pdf-scan.pdf",
+   "persona": "c05",
+   "variant": "pdf_scan",
+   "error": "ValueError: Failed to parse resume: Insufficient text extracted from file: 0 characters",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     7
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     7
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 7
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Operations Supervisor at Lone Star Transit Authority",
+    "job missing: Unit Supply Sergeant at U.S. Army",
+    "job missing: Supply Specialist at U.S. Army",
+    "certification missing: Certified Logistics Associate (CLA)",
+    "certification missing: Lean Six Sigma Green Belt",
+    "education missing: Central Texas College",
+    "name wrong: 'Darnell Whitaker' -> None",
+    "email wrong: 'darnell.whitaker@example.com' -> None",
+    "phone wrong: '(254) 555-0128' -> None",
+    "location wrong: 'Killeen, TX' -> None",
+    "skill missing: Logistics",
+    "skill missing: Inventory Management",
+    "skill missing: GCSS-Army",
+    "skill missing: Dispatch",
+    "skill missing: Team Leadership",
+    "skill missing: Microsoft Excel"
+   ],
+   "ai_calls": []
+  },
+  {
+   "file": "c06-pdf-single.pdf",
+   "persona": "c06",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 9.75,
+   "text_chars": 2047,
+   "name_returned": "Alicia Smith",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     3,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 2,
+    "bullets": 11,
+    "certifications": 0,
+    "projects": 0,
+    "education": 2
+   },
+   "invented_total": 15,
+   "invented_skills": 3,
+   "jobs_found": 1,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Program Analyst at Fleet Readiness Support Office",
+    "job missing: Logistics Specialist First Class at U.S. Navy",
+    "title changed: 'Logistics Specialist Third Class' -> 'Soldier'",
+    "employer changed for Logistics Specialist Third Class: 'U.S. Navy' -> 'United States Army'",
+    "start date wrong for Logistics Specialist Third Class at U.S. Navy: '2011-07' -> '2010'",
+    "end date wrong for Logistics Specialist Third Class at U.S. Navy: '2015-02' -> '2015'",
+    "bullet missing (Logistics Specialist Third Class): Received, stowed and issued material for an aviation squadron of 300 p",
+    "bullet missing (Logistics Specialist Third Class): Was a hazardous material coordinator and passed 3 safety audits with n",
+    "extra job not in the original: 'Project Manager' at 'Tech Innovators Inc.'",
+    "bullet not in the original: Lead cross-functional teams to deliver projects on time and within bud",
+    "bullet not in the original: Coordinate with stakeholders to ensure alignment on project goals and ",
+    "bullet not in the original: Manage project timelines, resources, and risks.",
+    "bullet not in the original: Provide regular updates to senior management and clients.",
+    "extra job not in the original: 'Customer Support Specialist' at 'Global Support Solutions'",
+    "bullet not in the original: Handle customer inquiries through phone, email, and chat.",
+    "bullet not in the original: Resolve customer issues and escalate complex problems to the appropria",
+    "bullet not in the original: Maintain detailed records of customer interactions.",
+    "bullet not in the original: Provide training to new team members.",
+    "bullet not in the original: Managed supply chain operations for deployed units.",
+    "bullet not in the original: Assisted in the planning and execution of military operations.",
+    "bullet not in the original: Provided logistical support during field exercises and deployments.",
+    "certification missing: Project Management Professional (PMP)",
+    "certification missing: Certified Defense Financial Manager (CDFM)",
+    "education missing: Old Dominion University",
+    "extra education not in the original: 'University of State'",
+    "extra education not in the original: 'Online Learning Platform'",
+    "name wrong: 'Alicia Tran' -> 'Alicia Smith'",
+    "email wrong: 'alicia.tran@example.com' -> 'alicia.smith@example.com'",
+    "phone wrong: '(757) 555-0176' -> '555-555-5555'",
+    "location wrong: 'Norfolk, VA' -> 'City, State'",
+    "skill missing: Budget Analysis",
+    "skill missing: Contract Closeout",
+    "skill missing: Navy ERP",
+    "skill missing: Inventory Management",
+    "skill missing: Microsoft Power BI",
+    "skill missing: Briefing"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c06-docx-table.docx",
+   "persona": "c06",
+   "variant": "docx_table",
+   "error": null,
+   "seconds": 11.45,
+   "text_chars": 2080,
+   "name_returned": "Alicia Smith",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 2,
+    "bullets": 10,
+    "certifications": 0,
+    "projects": 0,
+    "education": 2
+   },
+   "invented_total": 14,
+   "invented_skills": 3,
+   "jobs_found": 1,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Program Analyst at Fleet Readiness Support Office",
+    "job missing: Logistics Specialist First Class at U.S. Navy",
+    "title changed: 'Logistics Specialist Third Class' -> 'Operations Specialist'",
+    "employer changed for Logistics Specialist Third Class: 'U.S. Navy' -> 'U.S. Army'",
+    "start date wrong for Logistics Specialist Third Class at U.S. Navy: '2011-07' -> '2009-07'",
+    "end date wrong for Logistics Specialist Third Class at U.S. Navy: '2015-02' -> '2012-06'",
+    "bullet missing (Logistics Specialist Third Class): Received, stowed and issued material for an aviation squadron of 300 p",
+    "bullet missing (Logistics Specialist Third Class): Was a hazardous material coordinator and passed 3 safety audits with n",
+    "extra job not in the original: 'Senior Project Manager' at 'Tech Innovators Inc.'",
+    "bullet not in the original: Led a team of 15 professionals across multiple departments.",
+    "bullet not in the original: Managed budgets up to $2 million and delivered projects on time and wi",
+    "bullet not in the original: Collaborated with stakeholders to define project objectives and delive",
+    "bullet not in the original: Implemented agile methodologies to improve team efficiency and project",
+    "extra job not in the original: 'Project Manager' at 'Global Solutions Ltd.'",
+    "bullet not in the original: Oversaw the development of new product lines and managed vendor relati",
+    "bullet not in the original: Conducted risk assessments and developed mitigation strategies.",
+    "bullet not in the original: Mentored junior project managers and contributed to process improvemen",
+    "bullet not in the original: Managed logistics for military operations in Iraq and Afghanistan.",
+    "bullet not in the original: Conducted training for new recruits in operational procedures.",
+    "bullet not in the original: Coordinated with civilian agencies to support mission objectives.",
+    "certification missing: Project Management Professional (PMP)",
+    "certification missing: Certified Defense Financial Manager (CDFM)",
+    "education missing: Old Dominion University",
+    "extra education not in the original: 'University of Business and Technology'",
+    "extra education not in the original: 'Online Learning Institute'",
+    "name wrong: 'Alicia Tran' -> 'Alicia Smith'",
+    "email wrong: 'alicia.tran@example.com' -> 'alicia.smith@example.com'",
+    "phone wrong: '(757) 555-0176' -> '(123) 456-7890'",
+    "location wrong: 'Norfolk, VA' -> 'Cityville'",
+    "skill missing: Budget Analysis",
+    "skill missing: Contract Closeout",
+    "skill missing: Navy ERP",
+    "skill missing: Inventory Management",
+    "skill missing: Microsoft Power BI",
+    "skill missing: Briefing"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c06-doc-legacy.doc",
+   "persona": "c06",
+   "variant": "doc_legacy",
+   "error": "ValueError: Failed to parse resume: \"There is no item named 'word/document.xml' in the archive\"",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Program Analyst at Fleet Readiness Support Office",
+    "job missing: Logistics Specialist First Class at U.S. Navy",
+    "job missing: Logistics Specialist Third Class at U.S. Navy",
+    "certification missing: Project Management Professional (PMP)",
+    "certification missing: Certified Defense Financial Manager (CDFM)",
+    "education missing: Old Dominion University",
+    "name wrong: 'Alicia Tran' -> None",
+    "email wrong: 'alicia.tran@example.com' -> None",
+    "phone wrong: '(757) 555-0176' -> None",
+    "location wrong: 'Norfolk, VA' -> None",
+    "skill missing: Budget Analysis",
+    "skill missing: Contract Closeout",
+    "skill missing: Navy ERP",
+    "skill missing: Inventory Management",
+    "skill missing: Microsoft Power BI",
+    "skill missing: Briefing"
+   ],
+   "ai_calls": []
+  },
+  {
+   "file": "c07-pdf-single.pdf",
+   "persona": "c07",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 7.27,
+   "text_chars": 781,
+   "name_returned": "Carol Ann Whitfield",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     1,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     2,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     1
+    ],
+    "job_employer": [
+     0,
+     1
+    ],
+    "job_start": [
+     0,
+     1
+    ],
+    "job_end": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     3,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 1,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 1,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 1,
+   "perfect": false,
+   "notes": [
+    "job missing: Administrative Assistant at Greenfield Family Dental",
+    "extra job not in the original: '(cid:127) Run the front desk fora 3' at 'dentist practice seeing 70 patientsa day'",
+    "education missing: Tulsa Community College",
+    "location wrong: 'Tulsa, OK' -> ''"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c07-pdf-two-column.pdf",
+   "persona": "c07",
+   "variant": "pdf_two_column",
+   "error": null,
+   "seconds": 7.27,
+   "text_chars": 776,
+   "name_returned": "Tulsa, Ok",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     1,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     2,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     1
+    ],
+    "job_employer": [
+     0,
+     1
+    ],
+    "job_start": [
+     0,
+     1
+    ],
+    "job_end": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     2,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 1,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 1,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 1,
+   "perfect": false,
+   "notes": [
+    "job missing: Administrative Assistant at Greenfield Family Dental",
+    "extra job not in the original: 'Multi' at 'line Phones'",
+    "education missing: Tulsa Community College",
+    "name wrong: 'Carol Ann Whitfield' -> 'Tulsa, Ok'",
+    "location wrong: 'Tulsa, OK' -> ''",
+    "skill missing: Dentrix",
+    "skill missing: Insurance Verification",
+    "skill missing: Scheduling",
+    "skill missing: Microsoft Office",
+    "skill missing: Multi-line Phones"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c07-docx.docx",
+   "persona": "c07",
+   "variant": "docx",
+   "error": null,
+   "seconds": 6.03,
+   "text_chars": 743,
+   "name_returned": "Carol Ann Whitfield",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     1,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     1
+    ],
+    "job_employer": [
+     0,
+     1
+    ],
+    "job_start": [
+     0,
+     1
+    ],
+    "job_end": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     3,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 1,
+   "perfect": false,
+   "notes": [
+    "job missing: Administrative Assistant at Greenfield Family Dental",
+    "education missing: Tulsa Community College",
+    "location wrong: 'Tulsa, OK' -> ''"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c07-png-screenshot.png",
+   "persona": "c07",
+   "variant": "png_screenshot",
+   "error": "ValueError: Failed to parse resume: Unsupported file type: c07-png-screenshot.png",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     1
+    ],
+    "employers": [
+     0,
+     1
+    ],
+    "dates": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     1
+    ],
+    "job_employer": [
+     0,
+     1
+    ],
+    "job_start": [
+     0,
+     1
+    ],
+    "job_end": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 1,
+   "perfect": false,
+   "notes": [
+    "job missing: Administrative Assistant at Greenfield Family Dental",
+    "education missing: Tulsa Community College",
+    "name wrong: 'Carol Ann Whitfield' -> None",
+    "email wrong: 'carol.whitfield@example.com' -> None",
+    "phone wrong: '(918) 555-0155' -> None",
+    "location wrong: 'Tulsa, OK' -> None",
+    "skill missing: Dentrix",
+    "skill missing: Insurance Verification",
+    "skill missing: Scheduling",
+    "skill missing: Microsoft Office",
+    "skill missing: Multi-line Phones"
+   ],
+   "ai_calls": []
+  },
+  {
+   "file": "c08-pdf-single.pdf",
+   "persona": "c08",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 6.62,
+   "text_chars": 994,
+   "name_returned": "Jamal Edwards",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     0,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     0,
+     3
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     1
+    ],
+    "job_employer": [
+     0,
+     1
+    ],
+    "job_start": [
+     0,
+     1
+    ],
+    "job_end": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     3
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     3,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 1,
+    "changed": 0,
+    "missing": 2
+   },
+   "invented": {
+    "jobs": 2,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 2,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 1,
+   "perfect": false,
+   "notes": [
+    "job missing: Data Analyst Intern at PeachTree Mobility",
+    "extra job not in the original: '(cid:127) Wrote SQL queries againsta 60M' at 'row trips table to find the 5 lowest'",
+    "extra job not in the original: 'Military Service' at ''",
+    "certification missing: Google Data Analytics Certificate",
+    "project missing: Transit Delay Predictor",
+    "project missing: Campus Food Map",
+    "education missing: Georgia State University",
+    "location wrong: 'Atlanta, GA' -> ''"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c08-pdf-two-column.pdf",
+   "persona": "c08",
+   "variant": "pdf_two_column",
+   "error": null,
+   "seconds": 7.8,
+   "text_chars": 981,
+   "name_returned": "Contact Jamal Edwards",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     0,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     0,
+     3
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     1
+    ],
+    "job_employer": [
+     0,
+     1
+    ],
+    "job_start": [
+     0,
+     1
+    ],
+    "job_end": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     3
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     1,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     3,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 3
+   },
+   "invented": {
+    "jobs": 1,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 1,
+   "invented_skills": 2,
+   "jobs_found": 0,
+   "jobs_expected": 1,
+   "perfect": false,
+   "notes": [
+    "job missing: Data Analyst Intern at PeachTree Mobility",
+    "extra job not in the original: 'Military Service' at ''",
+    "certification missing: Google Data Analytics Certificate",
+    "project missing: Transit Delay Predictor",
+    "project missing: Campus Food Map",
+    "education missing: Georgia State University",
+    "name wrong: 'Jamal Edwards' -> 'Contact Jamal Edwards'",
+    "email wrong: 'jamal.edwards@example.com' -> 'jamal.edwards@example.comlinkedin.com'",
+    "location wrong: 'Atlanta, GA' -> ''",
+    "skill missing: SQL",
+    "skill missing: Tableau",
+    "skill missing: Excel"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c08-docx.docx",
+   "persona": "c08",
+   "variant": "docx",
+   "error": null,
+   "seconds": 6.55,
+   "text_chars": 976,
+   "name_returned": "Jamal Edwards",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     1,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     3,
+     3
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     1
+    ],
+    "job_employer": [
+     0,
+     1
+    ],
+    "job_start": [
+     0,
+     1
+    ],
+    "job_end": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     3
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     3,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 3
+   },
+   "invented": {
+    "jobs": 1,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 1,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 1,
+   "perfect": false,
+   "notes": [
+    "job missing: Data Analyst Intern at PeachTree Mobility",
+    "extra job not in the original: 'Military Service' at ''",
+    "certification missing: Google Data Analytics Certificate",
+    "project missing: Transit Delay Predictor",
+    "project missing: Campus Food Map",
+    "education missing: Georgia State University",
+    "location wrong: 'Atlanta, GA' -> ''"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c08-jpg-photo.jpg",
+   "persona": "c08",
+   "variant": "jpg_photo",
+   "error": "ValueError: Failed to parse resume: Unsupported file type: c08-jpg-photo.jpg",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     1
+    ],
+    "employers": [
+     0,
+     1
+    ],
+    "dates": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     3
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     1
+    ],
+    "job_employer": [
+     0,
+     1
+    ],
+    "job_start": [
+     0,
+     1
+    ],
+    "job_end": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     3
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 3
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 1,
+   "perfect": false,
+   "notes": [
+    "job missing: Data Analyst Intern at PeachTree Mobility",
+    "certification missing: Google Data Analytics Certificate",
+    "project missing: Transit Delay Predictor",
+    "project missing: Campus Food Map",
+    "education missing: Georgia State University",
+    "name wrong: 'Jamal Edwards' -> None",
+    "email wrong: 'jamal.edwards@example.com' -> None",
+    "phone wrong: '(404) 555-0131' -> None",
+    "location wrong: 'Atlanta, GA' -> None",
+    "skill missing: SQL",
+    "skill missing: Python",
+    "skill missing: Tableau",
+    "skill missing: scikit-learn",
+    "skill missing: Excel",
+    "skill missing: React"
+   ],
+   "ai_calls": []
+  },
+  {
+   "file": "c09-pdf-single.pdf",
+   "persona": "c09",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 8.92,
+   "text_chars": 2118,
+   "name_returned": "Robert A. Smith",
+   "text": {
+    "titles": [
+     7,
+     7
+    ],
+    "employers": [
+     4,
+     7
+    ],
+    "dates": [
+     7,
+     7
+    ],
+    "bullets": [
+     2,
+     11
+    ],
+    "certifications": [
+     1,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     1,
+     7
+    ],
+    "job_employer": [
+     0,
+     7
+    ],
+    "job_start": [
+     0,
+     7
+    ],
+    "job_end": [
+     0,
+     7
+    ],
+    "bullets": [
+     0,
+     11
+    ],
+    "certifications": [
+     0,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     7
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 11
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 8,
+    "certifications": 0,
+    "projects": 0,
+    "education": 2
+   },
+   "invented_total": 10,
+   "invented_skills": 4,
+   "jobs_found": 2,
+   "jobs_expected": 7,
+   "perfect": false,
+   "notes": [
+    "title changed: 'Systems Administrator (Contract)' -> 'Senior Systems Administrator'",
+    "employer changed for Systems Administrator (Contract): 'Cactus Valley Credit Union' -> 'TechCorp Inc.'",
+    "start date wrong for Systems Administrator (Contract) at Cactus Valley Credit Union: '2025-02' -> 'None'",
+    "end date wrong for Systems Administrator (Contract) at Cactus Valley Credit Union: 'present' -> 'None'",
+    "bullet missing (Systems Administrator (Contract)): Administer 180 Windows Server and 40 Linux virtual machines on VMware ",
+    "bullet missing (Systems Administrator (Contract)): Patched the full server fleet monthly with a 98% first-pass success ra",
+    "job missing: Desktop Support Technician (Contract) at SunPeak Insurance Group",
+    "job missing: Network Technician (Contract) at Red Rock School District",
+    "job missing: Help Desk Analyst (Contract) at DesertBloom Healthcare",
+    "employer changed for IT Support Specialist: 'Copper State Title Agency' -> 'GlobalNet Solutions'",
+    "start date wrong for IT Support Specialist at Copper State Title Agency: '2020-01' -> 'None'",
+    "end date wrong for IT Support Specialist at Copper State Title Agency: '2022-08' -> 'None'",
+    "bullet missing (IT Support Specialist): Was the sole IT person for a 75-employee company with 4 branch offices",
+    "bullet missing (IT Support Specialist): Moved email from an on-premises Exchange server to Microsoft 365 over ",
+    "job missing: Field Technician (Contract) at TechBridge Staffing",
+    "job missing: Computer Repair Technician at Valley PC Repair",
+    "bullet not in the original: Managed and maintained enterprise-level server infrastructure.",
+    "bullet not in the original: Implemented and monitored cybersecurity protocols to ensure data integ",
+    "bullet not in the original: Provided technical support to end-users and IT staff.",
+    "bullet not in the original: Collaborated with cross-functional teams to optimize system performanc",
+    "bullet not in the original: Provided on-site and remote technical support to users.",
+    "bullet not in the original: Troubleshooted and resolved hardware and software issues.",
+    "bullet not in the original: Maintained and updated system documentation.",
+    "bullet not in the original: Assisted in the deployment of new software and hardware.",
+    "certification missing: CompTIA A+",
+    "certification missing: CompTIA Network+",
+    "certification missing: CompTIA Security+",
+    "certification missing: Microsoft 365 Certified: Modern Desktop Administrator Associate",
+    "education missing: Mesa Community College",
+    "extra education not in the original: 'State University'",
+    "extra education not in the original: 'Online Learning Institute'",
+    "name wrong: 'Robert Nakamura' -> 'Robert A. Smith'",
+    "email wrong: 'robert.nakamura@example.com' -> 'robert.smith@example.com'",
+    "phone wrong: '(602) 555-0189' -> '(555) 123-4567'",
+    "location wrong: 'Phoenix, AZ' -> 'Anytown, USA'",
+    "skill missing: Windows Server",
+    "skill missing: Active Directory",
+    "skill missing: VMware vSphere",
+    "skill missing: Microsoft 365",
+    "skill missing: ServiceNow",
+    "skill missing: PowerShell",
+    "skill missing: Cisco Meraki"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c09-pdf-table.pdf",
+   "persona": "c09",
+   "variant": "pdf_table",
+   "error": null,
+   "seconds": 8.02,
+   "text_chars": 2176,
+   "name_returned": "Robert Smith",
+   "text": {
+    "titles": [
+     7,
+     7
+    ],
+    "employers": [
+     4,
+     7
+    ],
+    "dates": [
+     7,
+     7
+    ],
+    "bullets": [
+     2,
+     11
+    ],
+    "certifications": [
+     0,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     1,
+     7
+    ],
+    "job_employer": [
+     0,
+     7
+    ],
+    "job_start": [
+     0,
+     7
+    ],
+    "job_end": [
+     0,
+     7
+    ],
+    "bullets": [
+     0,
+     11
+    ],
+    "certifications": [
+     0,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     7
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 11
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 8,
+    "certifications": 0,
+    "projects": 0,
+    "education": 1
+   },
+   "invented_total": 9,
+   "invented_skills": 4,
+   "jobs_found": 2,
+   "jobs_expected": 7,
+   "perfect": false,
+   "notes": [
+    "title changed: 'Systems Administrator (Contract)' -> 'Senior System Administrator'",
+    "employer changed for Systems Administrator (Contract): 'Cactus Valley Credit Union' -> 'TechCorp Inc'",
+    "start date wrong for Systems Administrator (Contract) at Cactus Valley Credit Union: '2025-02' -> 'None'",
+    "end date wrong for Systems Administrator (Contract) at Cactus Valley Credit Union: 'present' -> 'None'",
+    "bullet missing (Systems Administrator (Contract)): Administer 180 Windows Server and 40 Linux virtual machines on VMware ",
+    "bullet missing (Systems Administrator (Contract)): Patched the full server fleet monthly with a 98% first-pass success ra",
+    "job missing: Desktop Support Technician (Contract) at SunPeak Insurance Group",
+    "job missing: Network Technician (Contract) at Red Rock School District",
+    "job missing: Help Desk Analyst (Contract) at DesertBloom Healthcare",
+    "employer changed for IT Support Specialist: 'Copper State Title Agency' -> 'GlobalTech Solutions'",
+    "start date wrong for IT Support Specialist at Copper State Title Agency: '2020-01' -> 'None'",
+    "end date wrong for IT Support Specialist at Copper State Title Agency: '2022-08' -> 'None'",
+    "bullet missing (IT Support Specialist): Was the sole IT person for a 75-employee company with 4 branch offices",
+    "bullet missing (IT Support Specialist): Moved email from an on-premises Exchange server to Microsoft 365 over ",
+    "job missing: Field Technician (Contract) at TechBridge Staffing",
+    "job missing: Computer Repair Technician at Valley PC Repair",
+    "bullet not in the original: Overseeing the design and maintenance of company-wide IT infrastructur",
+    "bullet not in the original: Implementing and managing security protocols to ensure data integrity ",
+    "bullet not in the original: Troubleshooting and resolving system outages and performance issues.",
+    "bullet not in the original: Collaborating with cross-functional teams to deploy new technologies a",
+    "bullet not in the original: Providing technical support to end-users and resolving IT-related issu",
+    "bullet not in the original: Maintaining and updating company servers and workstations.",
+    "bullet not in the original: Implementing backup and recovery solutions to minimize data loss.",
+    "bullet not in the original: Collaborating with the security team to monitor and mitigate threats.",
+    "certification missing: CompTIA A+",
+    "certification missing: CompTIA Network+",
+    "certification missing: CompTIA Security+",
+    "certification missing: Microsoft 365 Certified: Modern Desktop Administrator Associate",
+    "education missing: Mesa Community College",
+    "extra education not in the original: 'University of Technology'",
+    "name wrong: 'Robert Nakamura' -> 'Robert Smith'",
+    "email wrong: 'robert.nakamura@example.com' -> 'robert.smith@example.com'",
+    "phone wrong: '(602) 555-0189' -> '555-123-4567'",
+    "location wrong: 'Phoenix, AZ' -> 'Anytown, USA'",
+    "skill missing: Windows Server",
+    "skill missing: Active Directory",
+    "skill missing: VMware vSphere",
+    "skill missing: Microsoft 365",
+    "skill missing: ServiceNow",
+    "skill missing: PowerShell",
+    "skill missing: Cisco Meraki"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c09-docx-table.docx",
+   "persona": "c09",
+   "variant": "docx_table",
+   "error": null,
+   "seconds": 7.69,
+   "text_chars": 2117,
+   "name_returned": "Robert Smith",
+   "text": {
+    "titles": [
+     7,
+     7
+    ],
+    "employers": [
+     7,
+     7
+    ],
+    "dates": [
+     7,
+     7
+    ],
+    "bullets": [
+     11,
+     11
+    ],
+    "certifications": [
+     4,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     1,
+     7
+    ],
+    "job_employer": [
+     0,
+     7
+    ],
+    "job_start": [
+     0,
+     7
+    ],
+    "job_end": [
+     0,
+     7
+    ],
+    "bullets": [
+     0,
+     11
+    ],
+    "certifications": [
+     0,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     7
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 11
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 6,
+    "certifications": 0,
+    "projects": 0,
+    "education": 2
+   },
+   "invented_total": 8,
+   "invented_skills": 3,
+   "jobs_found": 2,
+   "jobs_expected": 7,
+   "perfect": false,
+   "notes": [
+    "title changed: 'Systems Administrator (Contract)' -> 'Senior System Administrator'",
+    "employer changed for Systems Administrator (Contract): 'Cactus Valley Credit Union' -> 'TechCorp Inc'",
+    "start date wrong for Systems Administrator (Contract) at Cactus Valley Credit Union: '2025-02' -> 'None'",
+    "end date wrong for Systems Administrator (Contract) at Cactus Valley Credit Union: 'present' -> 'None'",
+    "bullet missing (Systems Administrator (Contract)): Administer 180 Windows Server and 40 Linux virtual machines on VMware ",
+    "bullet missing (Systems Administrator (Contract)): Patched the full server fleet monthly with a 98% first-pass success ra",
+    "job missing: Desktop Support Technician (Contract) at SunPeak Insurance Group",
+    "job missing: Network Technician (Contract) at Red Rock School District",
+    "job missing: Help Desk Analyst (Contract) at DesertBloom Healthcare",
+    "employer changed for IT Support Specialist: 'Copper State Title Agency' -> 'Innovate Solutions'",
+    "start date wrong for IT Support Specialist at Copper State Title Agency: '2020-01' -> 'None'",
+    "end date wrong for IT Support Specialist at Copper State Title Agency: '2022-08' -> 'None'",
+    "bullet missing (IT Support Specialist): Was the sole IT person for a 75-employee company with 4 branch offices",
+    "bullet missing (IT Support Specialist): Moved email from an on-premises Exchange server to Microsoft 365 over ",
+    "job missing: Field Technician (Contract) at TechBridge Staffing",
+    "job missing: Computer Repair Technician at Valley PC Repair",
+    "bullet not in the original: Overseeing the operation and maintenance of all internal IT systems.",
+    "bullet not in the original: Managing server infrastructure and ensuring system uptime.",
+    "bullet not in the original: Implementing security protocols and disaster recovery plans.",
+    "bullet not in the original: Providing technical support to end-users across the organization.",
+    "bullet not in the original: Troubleshooting hardware and software issues.",
+    "bullet not in the original: Maintaining and updating company software and systems.",
+    "certification missing: CompTIA A+",
+    "certification missing: CompTIA Network+",
+    "certification missing: CompTIA Security+",
+    "certification missing: Microsoft 365 Certified: Modern Desktop Administrator Associate",
+    "education missing: Mesa Community College",
+    "extra education not in the original: 'State University'",
+    "extra education not in the original: 'Online Learning Institute'",
+    "name wrong: 'Robert Nakamura' -> 'Robert Smith'",
+    "email wrong: 'robert.nakamura@example.com' -> 'robert.smith@example.com'",
+    "phone wrong: '(602) 555-0189' -> '555-123-4567'",
+    "location wrong: 'Phoenix, AZ' -> 'Anytown, USA'",
+    "skill missing: Windows Server",
+    "skill missing: Active Directory",
+    "skill missing: VMware vSphere",
+    "skill missing: Microsoft 365",
+    "skill missing: ServiceNow",
+    "skill missing: PowerShell",
+    "skill missing: Cisco Meraki"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c09-pdf-scan.pdf",
+   "persona": "c09",
+   "variant": "pdf_scan",
+   "error": "ValueError: Failed to parse resume: Insufficient text extracted from file: 0 characters",
+   "seconds": 0.02,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     7
+    ],
+    "employers": [
+     0,
+     7
+    ],
+    "dates": [
+     0,
+     7
+    ],
+    "bullets": [
+     0,
+     11
+    ],
+    "certifications": [
+     0,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     7
+    ],
+    "job_employer": [
+     0,
+     7
+    ],
+    "job_start": [
+     0,
+     7
+    ],
+    "job_end": [
+     0,
+     7
+    ],
+    "bullets": [
+     0,
+     11
+    ],
+    "certifications": [
+     0,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     7
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 11
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 7,
+   "perfect": false,
+   "notes": [
+    "job missing: Systems Administrator (Contract) at Cactus Valley Credit Union",
+    "job missing: Desktop Support Technician (Contract) at SunPeak Insurance Group",
+    "job missing: Network Technician (Contract) at Red Rock School District",
+    "job missing: Help Desk Analyst (Contract) at DesertBloom Healthcare",
+    "job missing: IT Support Specialist at Copper State Title Agency",
+    "job missing: Field Technician (Contract) at TechBridge Staffing",
+    "job missing: Computer Repair Technician at Valley PC Repair",
+    "certification missing: CompTIA A+",
+    "certification missing: CompTIA Network+",
+    "certification missing: CompTIA Security+",
+    "certification missing: Microsoft 365 Certified: Modern Desktop Administrator Associate",
+    "education missing: Mesa Community College",
+    "name wrong: 'Robert Nakamura' -> None",
+    "email wrong: 'robert.nakamura@example.com' -> None",
+    "phone wrong: '(602) 555-0189' -> None",
+    "location wrong: 'Phoenix, AZ' -> None",
+    "skill missing: Windows Server",
+    "skill missing: Active Directory",
+    "skill missing: VMware vSphere",
+    "skill missing: Microsoft 365",
+    "skill missing: ServiceNow",
+    "skill missing: PowerShell",
+    "skill missing: Cisco Meraki"
+   ],
+   "ai_calls": []
+  },
+  {
+   "file": "c10-pdf-single.pdf",
+   "persona": "c10",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 6.22,
+   "text_chars": 1559,
+   "name_returned": "Sierra",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     0,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     5,
+     8
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     1,
+     4
+    ],
+    "job_employer": [
+     0,
+     4
+    ],
+    "job_start": [
+     0,
+     4
+    ],
+    "job_end": [
+     0,
+     4
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 1,
+    "bullets": 8,
+    "certifications": 0,
+    "projects": 0,
+    "education": 1
+   },
+   "invented_total": 10,
+   "invented_skills": 1,
+   "jobs_found": 1,
+   "jobs_expected": 4,
+   "perfect": false,
+   "notes": [
+    "employer changed for Regional Sales Manager: 'ClearWave Software' -> 'ABC Corp'",
+    "start date wrong for Regional Sales Manager at ClearWave Software: '2023-01' -> 'None'",
+    "end date wrong for Regional Sales Manager at ClearWave Software: 'present' -> 'None'",
+    "bullet missing (Regional Sales Manager): Manage 9 account executives covering New England and grew regional rev",
+    "bullet missing (Regional Sales Manager): Rebuilt the territory plan in Salesforce so that each rep carries 60 t",
+    "bullet missing (Regional Sales Manager): Hired and ramped 5 reps, 4 of whom hit quota within their first 2 full",
+    "job missing: Senior Account Executive at NetSpring Technologies",
+    "job missing: Account Executive at BlueHarbor Payments",
+    "job missing: Sales Development Representative at McKenna-Doyle Office Systems",
+    "bullet not in the original: Lead a team of 10 sales representatives",
+    "bullet not in the original: Develop and execute sales strategies",
+    "bullet not in the original: Maintain and grow client relationships",
+    "bullet not in the original: Analyze market trends and competition",
+    "extra job not in the original: 'Sales Representative' at 'XYZ Inc'",
+    "bullet not in the original: Achieve and exceed quarterly sales targets",
+    "bullet not in the original: Provide exceptional customer service",
+    "bullet not in the original: Collaborate with marketing team on campaigns",
+    "bullet not in the original: Conduct market research and competitor analysis",
+    "certification missing: Salesforce Certified Administrator",
+    "education missing: University of Massachusetts Amherst",
+    "extra education not in the original: 'University of California'",
+    "name wrong: \"Siobhan O'Connell\" -> 'Sierra'",
+    "email wrong: 'siobhan.oconnell@example.com' -> 'sierra@example.com'",
+    "phone wrong: '(617) 555-0147' -> '555-555-5555'",
+    "location wrong: 'Boston, MA' -> 'New York, NY'",
+    "skill missing: Salesforce",
+    "skill missing: Territory Planning",
+    "skill missing: Forecasting",
+    "skill missing: Contract Negotiation",
+    "skill missing: HubSpot",
+    "skill missing: MEDDIC"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c10-pdf-two-column.pdf",
+   "persona": "c10",
+   "variant": "pdf_two_column",
+   "error": null,
+   "seconds": 6.48,
+   "text_chars": 1546,
+   "name_returned": "Sierra",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     0,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     3,
+     8
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     4
+    ],
+    "job_employer": [
+     0,
+     4
+    ],
+    "job_start": [
+     0,
+     4
+    ],
+    "job_end": [
+     0,
+     4
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 2,
+    "bullets": 8,
+    "certifications": 0,
+    "projects": 0,
+    "education": 2
+   },
+   "invented_total": 12,
+   "invented_skills": 3,
+   "jobs_found": 0,
+   "jobs_expected": 4,
+   "perfect": false,
+   "notes": [
+    "job missing: Regional Sales Manager at ClearWave Software",
+    "job missing: Senior Account Executive at NetSpring Technologies",
+    "job missing: Account Executive at BlueHarbor Payments",
+    "job missing: Sales Development Representative at McKenna-Doyle Office Systems",
+    "extra job not in the original: 'Sales Executive' at 'Territory Sales'",
+    "bullet not in the original: Manage a portfolio of high-value clients",
+    "bullet not in the original: Develop and execute sales strategies",
+    "bullet not in the original: Provide regular performance reports to management",
+    "bullet not in the original: Maintain strong relationships with key clients",
+    "extra job not in the original: 'Account Manager' at 'Global Solutions Inc.'",
+    "bullet not in the original: Oversee client accounts and ensure satisfaction",
+    "bullet not in the original: Coordinate with cross-functional teams to meet client needs",
+    "bullet not in the original: Identify and resolve client issues promptly",
+    "bullet not in the original: Provide monthly performance summaries",
+    "certification missing: Salesforce Certified Administrator",
+    "education missing: University of Massachusetts Amherst",
+    "extra education not in the original: 'State University'",
+    "extra education not in the original: 'Online Learning Institute'",
+    "name wrong: \"Siobhan O'Connell\" -> 'Sierra'",
+    "email wrong: 'siobhan.oconnell@example.com' -> 'sierra@example.com'",
+    "phone wrong: '(617) 555-0147' -> '555-555-5555'",
+    "location wrong: 'Boston, MA' -> 'New York, NY'",
+    "skill missing: Salesforce",
+    "skill missing: Territory Planning",
+    "skill missing: Forecasting",
+    "skill missing: Contract Negotiation",
+    "skill missing: HubSpot",
+    "skill missing: MEDDIC"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c10-docx-two-column.docx",
+   "persona": "c10",
+   "variant": "docx_two_column",
+   "error": null,
+   "seconds": 6.8,
+   "text_chars": 1509,
+   "name_returned": "Siobhan O'Connell",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     4,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     4
+    ],
+    "job_employer": [
+     0,
+     4
+    ],
+    "job_start": [
+     0,
+     4
+    ],
+    "job_end": [
+     0,
+     4
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     2,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 2,
+    "bullets": 6,
+    "certifications": 0,
+    "projects": 0,
+    "education": 1
+   },
+   "invented_total": 9,
+   "invented_skills": 3,
+   "jobs_found": 0,
+   "jobs_expected": 4,
+   "perfect": false,
+   "notes": [
+    "job missing: Regional Sales Manager at ClearWave Software",
+    "job missing: Senior Account Executive at NetSpring Technologies",
+    "job missing: Account Executive at BlueHarbor Payments",
+    "job missing: Sales Development Representative at McKenna-Doyle Office Systems",
+    "extra job not in the original: 'Senior Marketing Manager' at 'ABC Corp'",
+    "bullet not in the original: Develop and execute comprehensive marketing strategies to increase bra",
+    "bullet not in the original: Lead cross-functional teams to plan and launch new product campaigns.",
+    "bullet not in the original: Manage budget allocation and track ROI for all marketing initiatives.",
+    "extra job not in the original: 'Marketing Specialist' at 'XYZ Inc'",
+    "bullet not in the original: Conduct market research to identify trends and customer preferences.",
+    "bullet not in the original: Create and manage digital marketing campaigns across multiple platform",
+    "bullet not in the original: Collaborate with sales teams to support lead generation and conversion",
+    "certification missing: Salesforce Certified Administrator",
+    "education missing: University of Massachusetts Amherst",
+    "extra education not in the original: 'University of California'",
+    "phone wrong: '(617) 555-0147' -> '(123) 456-7890'",
+    "location wrong: 'Boston, MA' -> 'City, State'",
+    "skill missing: Salesforce",
+    "skill missing: Territory Planning",
+    "skill missing: Forecasting",
+    "skill missing: Contract Negotiation",
+    "skill missing: HubSpot",
+    "skill missing: MEDDIC"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c10-doc-legacy.doc",
+   "persona": "c10",
+   "variant": "doc_legacy",
+   "error": "ValueError: Failed to parse resume: \"There is no item named 'word/document.xml' in the archive\"",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     4
+    ],
+    "employers": [
+     0,
+     4
+    ],
+    "dates": [
+     0,
+     4
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     4
+    ],
+    "job_employer": [
+     0,
+     4
+    ],
+    "job_start": [
+     0,
+     4
+    ],
+    "job_end": [
+     0,
+     4
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 4,
+   "perfect": false,
+   "notes": [
+    "job missing: Regional Sales Manager at ClearWave Software",
+    "job missing: Senior Account Executive at NetSpring Technologies",
+    "job missing: Account Executive at BlueHarbor Payments",
+    "job missing: Sales Development Representative at McKenna-Doyle Office Systems",
+    "certification missing: Salesforce Certified Administrator",
+    "education missing: University of Massachusetts Amherst",
+    "name wrong: \"Siobhan O'Connell\" -> None",
+    "email wrong: 'siobhan.oconnell@example.com' -> None",
+    "phone wrong: '(617) 555-0147' -> None",
+    "location wrong: 'Boston, MA' -> None",
+    "skill missing: Salesforce",
+    "skill missing: Territory Planning",
+    "skill missing: Forecasting",
+    "skill missing: Contract Negotiation",
+    "skill missing: HubSpot",
+    "skill missing: MEDDIC"
+   ],
+   "ai_calls": []
+  },
+  {
+   "file": "c11-docx.docx",
+   "persona": "c11",
+   "variant": "docx",
+   "error": null,
+   "seconds": 6.23,
+   "text_chars": 1258,
+   "name_returned": "Wayne Kowalczyk",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     6,
+     6
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     6
+    ],
+    "certifications": [
+     0,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     3,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 3,
+    "missing": 3
+   },
+   "invented": {
+    "jobs": 1,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 1,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Journeyman Electrician at Three Rivers Electric Co.",
+    "job missing: Apprentice Electrician at Allegheny Power & Light Contractors",
+    "job missing: Electrical Helper at Steel City Home Services",
+    "extra job not in the original: 'Military Service' at ''",
+    "certification missing: Pennsylvania Journeyman Electrician License",
+    "certification missing: OSHA 30-Hour Construction",
+    "certification missing: NFPA 70E Electrical Safety",
+    "education missing: Western Pennsylvania Electrical Training Center",
+    "location wrong: 'Pittsburgh, PA' -> ''"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c11-pdf-table.pdf",
+   "persona": "c11",
+   "variant": "pdf_table",
+   "error": null,
+   "seconds": 6.92,
+   "text_chars": 1357,
+   "name_returned": "Wayne Kowalczyk",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     2,
+     6
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     1,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     6
+    ],
+    "certifications": [
+     0,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 1,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 1,
+    "bullets": 5,
+    "certifications": 0,
+    "projects": 0,
+    "education": 1
+   },
+   "invented_total": 7,
+   "invented_skills": 4,
+   "jobs_found": 1,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "employer changed for Journeyman Electrician: 'Three Rivers Electric Co.' -> 'Three Rivers Electric'",
+    "start date wrong for Journeyman Electrician at Three Rivers Electric Co.: '2019' -> '2018-01-01'",
+    "end date wrong for Journeyman Electrician at Three Rivers Electric Co.: 'present' -> '2023-12-31'",
+    "bullet changed (Journeyman Electrician): Install and troubleshoot 480V three-phase systems in commercial and li",
+    "bullet missing (Journeyman Electrician): Ran a crew of 4 on a 60,000 sq ft warehouse fit-out finished 2 weeks a",
+    "bullet missing (Journeyman Electrician): Read blueprints and bend conduit up to 4 inches",
+    "job missing: Apprentice Electrician at Allegheny Power & Light Contractors",
+    "job missing: Electrical Helper at Steel City Home Services",
+    "bullet not in the original: Perform routine inspections and repairs",
+    "bullet not in the original: Ensure compliance with local and national electrical codes",
+    "extra job not in the original: 'Electrician Apprentice' at 'Western Electric Company'",
+    "bullet not in the original: Assisted in installation of electrical systems",
+    "bullet not in the original: Learned proper wiring techniques and safety procedures",
+    "bullet not in the original: Completed on-the-job training and passed certification exams",
+    "certification missing: Pennsylvania Journeyman Electrician License",
+    "certification missing: OSHA 30-Hour Construction",
+    "certification missing: NFPA 70E Electrical Safety",
+    "education missing: Western Pennsylvania Electrical Training Center",
+    "extra education not in the original: 'Pittsburgh Technical Institute'",
+    "skill missing: Conduit Bending",
+    "skill missing: Blueprint Reading",
+    "skill missing: Motor Controls",
+    "skill missing: PLC Troubleshooting",
+    "skill missing: NEC Code"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c11-jpg-photo.jpg",
+   "persona": "c11",
+   "variant": "jpg_photo",
+   "error": "ValueError: Failed to parse resume: Unsupported file type: c11-jpg-photo.jpg",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     6
+    ],
+    "certifications": [
+     0,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     6
+    ],
+    "certifications": [
+     0,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 6
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Journeyman Electrician at Three Rivers Electric Co.",
+    "job missing: Apprentice Electrician at Allegheny Power & Light Contractors",
+    "job missing: Electrical Helper at Steel City Home Services",
+    "certification missing: Pennsylvania Journeyman Electrician License",
+    "certification missing: OSHA 30-Hour Construction",
+    "certification missing: NFPA 70E Electrical Safety",
+    "education missing: Western Pennsylvania Electrical Training Center",
+    "name wrong: 'Wayne Kowalczyk' -> None",
+    "email wrong: 'wayne.kowalczyk@example.com' -> None",
+    "phone wrong: '(412) 555-0162' -> None",
+    "location wrong: 'Pittsburgh, PA' -> None",
+    "skill missing: Conduit Bending",
+    "skill missing: Blueprint Reading",
+    "skill missing: Motor Controls",
+    "skill missing: PLC Troubleshooting",
+    "skill missing: NEC Code"
+   ],
+   "ai_calls": []
+  },
+  {
+   "file": "c12-txt.txt",
+   "persona": "c12",
+   "variant": "txt",
+   "error": null,
+   "seconds": 8.95,
+   "text_chars": 932,
+   "name_returned": "Mei-Ling Zhao",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     2,
+     3
+    ],
+    "job_employer": [
+     1,
+     3
+    ],
+    "job_start": [
+     1,
+     3
+    ],
+    "job_end": [
+     2,
+     3
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 1,
+    "missing": 4
+   },
+   "invented": {
+    "jobs": 1,
+    "bullets": 7,
+    "certifications": 0,
+    "projects": 0,
+    "education": 1
+   },
+   "invented_total": 9,
+   "invented_skills": 3,
+   "jobs_found": 2,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "bullet changed (Customer Service Representative): Handle 70 billing and outage calls a day with a 94% satisfaction score",
+    "bullet missing (Customer Service Representative): Was a mentor for 8 new representatives during their first 30 days",
+    "employer changed for Customer Service Representative: 'HomeFirst Warranty' -> 'Home Depot'",
+    "start date wrong for Customer Service Representative at HomeFirst Warranty: '2019-08' -> 'Aug 2021'",
+    "bullet missing (Customer Service Representative): Resolved 55 warranty claims a day by phone and chat",
+    "bullet missing (Customer Service Representative): Wrote 12 help-center articles that reduced repeat contacts 18%",
+    "job missing: Cashier at FreshWay Markets",
+    "bullet not in the original: Provide customer support via phone and in-person channels",
+    "bullet not in the original: Resolve customer inquiries and complaints",
+    "bullet not in the original: Process returns and exchanges",
+    "bullet not in the original: Maintain product knowledge and inventory awareness",
+    "extra job not in the original: 'Customer Service Representative' at 'Best Buy'",
+    "bullet not in the original: Assist customers with product selection and troubleshooting",
+    "bullet not in the original: Provide support for warranty and service programs",
+    "bullet not in the original: Maintain a positive and professional customer service attitude",
+    "education missing: Sacramento City College",
+    "extra education not in the original: 'University of California'",
+    "skill missing: Zendesk",
+    "skill missing: Salesforce Service Cloud",
+    "skill missing: De-escalation",
+    "skill missing: Billing",
+    "skill missing: Bilingual English/Mandarin"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c12-pdf-single.pdf",
+   "persona": "c12",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 7.95,
+   "text_chars": 968,
+   "name_returned": "Mei-Ling Zhao",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     1,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     2,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     1,
+     3
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 1,
+    "bullets": 9,
+    "certifications": 0,
+    "projects": 0,
+    "education": 1
+   },
+   "invented_total": 11,
+   "invented_skills": 3,
+   "jobs_found": 2,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "employer changed for Customer Service Representative: 'GoldenState Utilities' -> 'Golden State Utilities'",
+    "start date wrong for Customer Service Representative at GoldenState Utilities: '2022-11' -> '2022'",
+    "bullet missing (Customer Service Representative): Handle 70 billing and outage calls a day with a 94% satisfaction score",
+    "bullet missing (Customer Service Representative): Was a mentor for 8 new representatives during their first 30 days",
+    "employer changed for Customer Service Representative: 'HomeFirst Warranty' -> 'Home'",
+    "start date wrong for Customer Service Representative at HomeFirst Warranty: '2019-08' -> '2020'",
+    "end date wrong for Customer Service Representative at HomeFirst Warranty: '2022-10' -> '2021'",
+    "bullet missing (Customer Service Representative): Resolved 55 warranty claims a day by phone and chat",
+    "bullet missing (Customer Service Representative): Wrote 12 help-center articles that reduced repeat contacts 18%",
+    "job missing: Cashier at FreshWay Markets",
+    "bullet not in the original: Handled customer inquiries via phone and chat",
+    "bullet not in the original: Provided in-person support to customers",
+    "bullet not in the original: Maintained high standards of customer satisfaction",
+    "extra job not in the original: 'Customer Service Representative' at 'Home'",
+    "bullet not in the original: Handled customer inquiries via phone and chat",
+    "bullet not in the original: Provided in-person support to customers",
+    "bullet not in the original: Maintained high standards of customer satisfaction",
+    "bullet not in the original: Handled customer inquiries via phone and chat",
+    "bullet not in the original: Provided in-person support to customers",
+    "bullet not in the original: Maintained high standards of customer satisfaction",
+    "education missing: Sacramento City College",
+    "extra education not in the original: 'University of California'",
+    "skill missing: Zendesk",
+    "skill missing: Salesforce Service Cloud",
+    "skill missing: De-escalation",
+    "skill missing: Billing",
+    "skill missing: Bilingual English/Mandarin"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c12-docx-header.docx",
+   "persona": "c12",
+   "variant": "docx_header",
+   "error": null,
+   "seconds": 6.69,
+   "text_chars": 934,
+   "name_returned": "Mei-Ling Zhao",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     2,
+     3
+    ],
+    "job_employer": [
+     1,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     1,
+     3
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 1,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 4
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 4,
+    "certifications": 0,
+    "projects": 0,
+    "education": 1
+   },
+   "invented_total": 5,
+   "invented_skills": 2,
+   "jobs_found": 2,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "start date wrong for Customer Service Representative at GoldenState Utilities: '2022-11' -> '2022'",
+    "bullet near (Customer Service Representative): Handle 70 billing and outage calls a day with a 94% satisfaction score",
+    "bullet missing (Customer Service Representative): Was a mentor for 8 new representatives during their first 30 days",
+    "employer changed for Customer Service Representative: 'HomeFirst Warranty' -> 'Home'",
+    "start date wrong for Customer Service Representative at HomeFirst Warranty: '2019-08' -> '2018'",
+    "end date wrong for Customer Service Representative at HomeFirst Warranty: '2022-10' -> '2022'",
+    "bullet missing (Customer Service Representative): Resolved 55 warranty claims a day by phone and chat",
+    "bullet missing (Customer Service Representative): Wrote 12 help-center articles that reduced repeat contacts 18%",
+    "job missing: Cashier at FreshWay Markets",
+    "bullet not in the original: Provide in-person customer service",
+    "bullet not in the original: Provide phone and chat support",
+    "bullet not in the original: Resolve customer inquiries and complaints",
+    "bullet not in the original: Maintain accurate records of customer interactions",
+    "education missing: Sacramento City College",
+    "extra education not in the original: 'University of California'",
+    "skill missing: Zendesk",
+    "skill missing: Salesforce Service Cloud",
+    "skill missing: De-escalation",
+    "skill missing: Billing",
+    "skill missing: Bilingual English/Mandarin"
+   ],
+   "ai_calls": [
+    {
+     "provider": "ollama",
+     "model": "qwen3:8b",
+     "usage": {}
+    }
+   ]
+  },
+  {
+   "file": "c12-png-screenshot.png",
+   "persona": "c12",
+   "variant": "png_screenshot",
+   "error": "ValueError: Failed to parse resume: Unsupported file type: c12-png-screenshot.png",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Customer Service Representative at GoldenState Utilities",
+    "job missing: Customer Service Representative at HomeFirst Warranty",
+    "job missing: Cashier at FreshWay Markets",
+    "education missing: Sacramento City College",
+    "name wrong: 'Mei-Ling Zhao' -> None",
+    "email wrong: 'meiling.zhao@example.com' -> None",
+    "phone wrong: '(916) 555-0119' -> None",
+    "location wrong: 'Sacramento, CA' -> None",
+    "skill missing: Zendesk",
+    "skill missing: Salesforce Service Cloud",
+    "skill missing: De-escalation",
+    "skill missing: Billing",
+    "skill missing: Bilingual English/Mandarin"
+   ],
+   "ai_calls": []
+  }
+ ],
+ "cost": {
+  "calls": 35,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "by_model": {
+   "ollama:qwen3:8b": [
+    35,
+    0,
+    0
+   ]
+  },
+  "usd": 0.0
+ }
+}
