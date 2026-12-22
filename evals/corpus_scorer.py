@@ -136,6 +136,11 @@ def extracted_jobs(result: Dict[str, Any]) -> List[Dict[str, Any]]:
         if not isinstance(m, dict):
             continue
         bullets = _as_list(m.get("responsibilities")) or _as_list(m.get("description"))
+        if not (m.get("title") or m.get("start_date") or m.get("end_date") or bullets):
+            # Branch, rank, clearance and awards with no position, dates or
+            # duties: a summary of service, which the personas also have. It
+            # is not a job and must not be counted as an invented one.
+            continue
         jobs.append({
             "title": m.get("title") or m.get("rank") or "",
             "company": m.get("branch") or m.get("organization") or "",

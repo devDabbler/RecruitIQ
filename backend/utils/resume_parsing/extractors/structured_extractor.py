@@ -2,15 +2,14 @@ import json
 import logging
 import os
 import sys
-import re
-from typing import Type, Dict, Any, Union, Optional
+from typing import Type, Dict, Any, Optional
 
-from pydantic import BaseModel, ValidationError, create_model
+from pydantic import BaseModel, ValidationError
 
 # Add proper path for imports
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../')))
 
-from backend.utils.resume_parsing.contracts.resume_contract import ResumeV2
+from backend.utils.resume_parsing.contracts.extraction_contract import ExtractionContract
 from backend.utils.resume_parsing.extractors.base_extractor import BaseExtractor
 from backend.services.llm_service import LLMService, get_llm_service
 
@@ -33,30 +32,10 @@ MODEL_EXCLUDED_FIELDS = ("raw_text",)
 EXTRACTION_MAX_TOKENS = 8192
 
 
-def _build_extraction_contract(contract: Type[BaseModel] = ResumeV2) -> Type[BaseModel]:
-    """ResumeV2 minus the fields we already know locally.
-
-    Kept as a Pydantic model rather than a bare dict because providers branch on
-    model-ness to select their native structured-output path (Anthropic
-    ``messages.parse``, Ollama ``format``); handing them a dict would silently
-    downgrade those to best-effort JSON plus the repair layer.
-    """
-    fields = {
-        name: (f.annotation, f)
-        for name, f in contract.model_fields.items()
-        if name not in MODEL_EXCLUDED_FIELDS
-    }
-    return create_model(f"{contract.__name__}Extraction", **fields)
-
-
-ExtractionContract = _build_extraction_contract()
-
-
 def extraction_schema(contract: Optional[Type[BaseModel]] = None) -> Dict[str, Any]:
-    """JSON schema for what the LLM should generate. Used for both the prompt and
-    the provider's schema constraint so the two cannot drift apart."""
-    model = ExtractionContract if contract is None else _build_extraction_contract(contract)
-    return model.model_json_schema()
+    """JSON schema for what the LLM should generate: the provider's schema
+    constraint. ``ExtractionContract`` lives in contracts/extraction_contract.py."""
+    return (contract or ExtractionContract).model_json_schema()
 
 
 class StructuredExtractor(BaseExtractor):
@@ -89,9 +68,10 @@ class StructuredExtractor(BaseExtractor):
         Returns:
             A dictionary with the extracted data, conforming to the contract.
         """
-        # The model is asked for ExtractionContract (ResumeV2 minus raw_text and
-        # anything else we already know locally); raw_text is attached downstream
-        # from our own input. See MODEL_EXCLUDED_FIELDS.
+        # The model is asked for ExtractionContract, a purpose-built answer
+        # format (contracts/extraction_contract.py). raw_text is never part of
+        # it; it is attached downstream from our own input. See
+        # MODEL_EXCLUDED_FIELDS.
         contract = ExtractionContract
         logger.info(f"Starting structured extraction using LLM: {type(self.llm_service)} model: {getattr(self.llm_service, 'model', None)}")
 
@@ -144,437 +124,24 @@ class StructuredExtractor(BaseExtractor):
             logger.info("Successfully extracted and validated structured data.")
             data = validated_data.model_dump()
 
-            # --- EXPERIENCE & LOCATION LOGIC (conservative, general) ---
-            # Minimal, generic enhancement: only fill missing basic fields from regex parser
-            try:
-                from backend.utils.resume_parsing.extractors.regex_extractor import _MiniExperienceParser
-                experience_parser = _MiniExperienceParser()
-                legacy_exps = [exp.to_dict() for exp in experience_parser.parse(raw_text)]
-                legacy_map = {(e.get('title',''), e.get('company','')): e for e in legacy_exps}
-                fixed_exps = []
-                for exp in data.get('experience', []):
-                    needs_fill = any(exp.get(f) in (None, '', [], {}) for f in ('company','title','location'))
-                    if needs_fill:
-                        key = (exp.get('title',''), exp.get('company',''))
-                        legacy = legacy_map.get(key)
-                        if not legacy:
-                            idx = data['experience'].index(exp)
-                            if idx < len(legacy_exps):
-                                legacy = legacy_exps[idx]
-                        if legacy:
-                            for f in ('company','title','location'):
-                                if not exp.get(f) and legacy.get(f):
-                                    exp[f] = legacy[f]
-                    # Expand responsibilities from a single-string description into bullets
-                    try:
-                        desc = exp.get('description')
-                        if isinstance(desc, str) and desc.strip():
-                            # Try bullet markers first
-                            bullets = re.findall(r'[•\-\*\+]\s*(.+)', desc)
-                            # If none, split on newlines
-                            if not bullets and '\n' in desc:
-                                bullets = [p.strip() for p in re.split(r'\n+', desc) if p.strip()]
-                            # If still short and long paragraph, split by sentences
-                            if (not bullets or len(bullets) <= 1) and len(desc) > 140:
-                                bullets = [s.strip() for s in re.split(r'(?<=[\.!?])\s+(?=[A-Z0-9])', desc) if len(s.strip()) > 10]
-                            if bullets:
-                                exp['responsibilities'] = bullets
-                    except Exception:
-                        pass
-                    fixed_exps.append(exp)
-                data['experience'] = fixed_exps
-            except Exception as e:
-                logger.warning(f"Experience fallback logic failed: {e}")
-            
-            # --- LOCATION FILL (generic) ---
-            if not data.get('personal_info', {}).get('location'):
-                try:
-                    from backend.utils.resume_parsing.extractors.regex_extractor import RegexExtractor
-                    regex_info = RegexExtractor()._extract_personal_info(raw_text)
-                    if regex_info.get('location'):
-                        data.setdefault('personal_info', {})['location'] = regex_info['location']
-                except Exception as e:
-                    logger.warning(f"Location fallback via RegexExtractor failed: {e}")
-
-            # --- LINKEDIN FILL (generic) ---
-            if not data.get('personal_info', {}).get('linkedin'):
-                try:
-                    # Enhanced LinkedIn extraction to handle concatenated text from PDF parsing
-                    
-                    # First try: Standard LinkedIn URL patterns
-                    linkedin_match = re.search(r'(?:https?://)?(?:www\.)?linkedin\.com/(?:in|pub|profile)/[A-Za-z0-9_\-~/]+', raw_text, re.IGNORECASE)
-                    
-                    if not linkedin_match:
-                        # Second try: Loose pattern with possible spaces/separators
-                        loose = re.search(r'linkedin\s*[\.:]?\s*com\s*/\s*(?:in|pub|profile)\s*/\s*([A-Za-z0-9_\-~/]+)', raw_text, re.IGNORECASE)
-                        if loose:
-                            # Rebuild canonical form
-                            path = re.sub(r'\s+', '', loose.group(0))
-                            idx = path.lower().find('linkedin')
-                            rebuilt = 'https://www.' + path[idx:]
-                            data.setdefault('personal_info', {})['linkedin'] = rebuilt
-                    
-                    if not linkedin_match and not data.get('personal_info', {}).get('linkedin'):
-                        # Third try: Handle concatenated text (e.g., "data-drivenlinkedin.com/in/user")
-                        concatenated = re.search(r'[a-zA-Z]+linkedin\.com/(?:in|pub|profile)/[A-Za-z0-9_\-~/]+[a-zA-Z]*', raw_text, re.IGNORECASE)
-                        if concatenated:
-                            full_match = concatenated.group(0)
-                            # Extract just the linkedin.com part
-                            linkedin_part = re.search(r'linkedin\.com/(?:in|pub|profile)/[A-Za-z0-9_\-~/]+', full_match, re.IGNORECASE)
-                            if linkedin_part:
-                                clean_url = 'https://www.' + linkedin_part.group(0)
-                                data.setdefault('personal_info', {})['linkedin'] = clean_url
-                                logger.info(f"Extracted LinkedIn from concatenated text: {clean_url}")
-                    
-                    if linkedin_match and not data.get('personal_info', {}).get('linkedin'):
-                        url = linkedin_match.group(0)
-                        if not url.lower().startswith('http'):
-                            url = 'https://' + url
-                        if not url.lower().startswith('https://www.'):
-                            url = url.replace('https://', 'https://www.')
-                        data.setdefault('personal_info', {})['linkedin'] = url
-                        
-                except Exception as e:
-                    logger.warning(f"LinkedIn fallback detection failed: {e}")
-            
-            # --- EXPERIENCE LOCATION ENHANCEMENT ---
-            for exp in data.get('experience', []):
-                if not exp.get('location') and exp.get('company'):
-                    try:
-                        company_name = exp['company']
-                        # Look for location patterns after company mentions
-                        # Pattern: "Company | Location" or "Company\nLocation" 
-                        company_pattern = re.escape(company_name)
-                        location_patterns = [
-                            rf'{company_pattern}\s*\|\s*([A-Za-z\s,]+(?:,\s*[A-Z]{{2,3}})?)(?:\s|$)',
-                            rf'{company_pattern}\s*[,\|\n]\s*([A-Za-z\s]+,\s*[A-Z]{{2,3}})(?:\s|$)',
-                            rf'{company_pattern}[^\n]*\n\s*([A-Za-z\s]+,\s*[A-Z]{{2,3}})(?:\s|$)',
-                            # Handle concatenated text like "Fractal.ai | Bellevue, WA"
-                            rf'{company_pattern}[^\n]*?([A-Za-z\s]+,\s*[A-Z]{{2,3}})(?:\s|$)',
-                        ]
-                        
-                        for pattern in location_patterns:
-                            location_match = re.search(pattern, raw_text, re.IGNORECASE | re.MULTILINE)
-                            if location_match:
-                                location = location_match.group(1).strip()
-                                # Validate it looks like a location (has state/country abbreviation)
-                                if re.match(r'^[A-Za-z\s]+,\s*[A-Z]{2,3}$', location):
-                                    exp['location'] = location
-                                    logger.info(f"Enhanced experience location for {company_name}: {location}")
-                                    break
-                    except Exception as e:
-                        logger.warning(f"Experience location enhancement failed for {exp.get('company', 'Unknown')}: {e}")
-
-            # --- EDUCATION ENHANCEMENT (comprehensive field extraction) ---
-            for edu in data.get('education', []):
-                institution = edu.get('institution', '')
-                if institution:
-                    try:
-                        # Reset dates to None initially - only keep if explicitly found
-                        edu['start_date'] = None
-                        edu['end_date'] = None
-                        
-                        institution_pattern = re.escape(institution)
-                        
-                        # Check if this institution has an explicit year in parentheses in the raw text
-                        explicit_year_match = re.search(rf'{institution_pattern}[^\n]*\((\d{{4}})\)', raw_text, re.IGNORECASE)
-                        if explicit_year_match:
-                            year = explicit_year_match.group(1)
-                            edu['start_date'] = year
-                            edu['end_date'] = year
-                            logger.info(f"Found explicit year for {institution}: {year}")
-                        else:
-                            # No explicit year found - leave dates as None
-                            logger.info(f"No explicit year found for {institution} - leaving dates empty")
-                        
-                        # Enhanced field of study extraction - only if LLM didn't extract it properly
-                        # Skip if LLM already extracted a valid field of study
-                        current_field = edu.get('field_of_study', '')
-                        logger.info(f"LLM extracted field of study for {institution}: '{current_field}'")
-                        if (not current_field or 
-                            current_field in (None, '', 'NA') or
-                            len(current_field) < 3):
-                            # Look for education section context around this institution
-                            patterns = [
-                                # Pattern: Institution followed by degree info
-                                rf'{institution_pattern}[^\n]*\n([^\n]+)',
-                                # Pattern: Same line with degree info
-                                rf'{institution_pattern}[^\n]*?([A-Z][A-Za-z\s&]+?)(?:\n|$|\()',
-                                # Pattern: Look for degree patterns in broader context
-                                rf'(?:{institution_pattern}[^\n]*?|^)(?:BA|BS|MA|MS|PhD|Bachelor|Master|Associates?)\s+(?:in|of|degree in)?\s*([A-Za-z][A-Za-z\s&]+?)(?:\n|$|,|\()',
-                            ]
-                            
-                            for pattern in patterns:
-                                matches = re.findall(pattern, raw_text, re.IGNORECASE | re.MULTILINE)
-                                for match in matches:
-                                    content = match.strip()
-                                    
-                                    # Look for degree patterns like "BA in Criminal Justice"
-                                    field_patterns = [
-                                        rf'(?:BA|BS|MA|MS|PhD|Bachelor|Master|Associates?)\s+(?:in|of|degree in)?\s*([A-Za-z][A-Za-z\s&]+?)(?:\n|$|,|\()',
-                                        rf'^([A-Za-z][A-Za-z\s&]+?)(?:\s*\(|\n|$)',  # First line after institution
-                                        rf'([A-Za-z][A-Za-z\s&]+?)(?:\s*\(|\n|$)',  # Any field-like content
-                                    ]
-                                    
-                                    for field_pattern in field_patterns:
-                                        field_match = re.search(field_pattern, content, re.IGNORECASE)
-                                        if field_match:
-                                            field = field_match.group(1).strip()
-                                            # Clean up the field
-                                            field = re.sub(r'\s+', ' ', field).strip()
-                                            # Additional validation to avoid picking up extra text
-                                            if (len(field) > 3 and len(field) < 50 and
-                                                not field.lower().startswith(institution.lower()[:5]) and
-                                                not field.lower().startswith(('wharton', 'uw foster', 'seattle')) and
-                                                field.lower() not in ['university', 'school', 'college'] and
-                                                not field.lower().startswith(('ba', 'bs', 'ma', 'ms', 'phd')) and
-                                                not 'through' in field.lower() and
-                                                not 'to enhance' in field.lower() and
-                                                not 'targeted' in field.lower() and
-                                                not 'inclusive' in field.lower() and
-                                                not 'hiring' in field.lower() and
-                                                not 'practices' in field.lower() and
-                                                not 'team' in field.lower() and
-                                                not 'capabilities' in field.lower() and
-                                                field.lower() not in ['criminal justice']):  # Avoid duplicating
-                                                edu['field_of_study'] = field
-                                                logger.info(f"Enhanced field of study for {institution}: {field}")
-                                                break
-                                    
-                                    if edu.get('field_of_study'):
-                                        break
-                                
-                                if edu.get('field_of_study'):
-                                    break
-                        
-                        # Enhanced degree extraction - only if LLM didn't extract it properly
-                        # Skip if LLM already extracted a valid degree
-                        current_degree = edu.get('degree', '')
-                        logger.info(f"LLM extracted degree for {institution}: '{current_degree}'")
-                        if (not current_degree or 
-                            current_degree in (None, '', 'NA') or
-                            len(current_degree) < 2):
-                            # Look for degree patterns around the institution
-                            degree_patterns = [
-                                rf'(?:{institution_pattern}[^\n]*?|^)(BA|BS|MA|MS|PhD|Bachelor|Master|Associates?)(?:\s+(?:in|of|degree in))?',
-                                rf'(BA|BS|MA|MS|PhD|Bachelor|Master|Associates?)[^\n]*{institution_pattern}',
-                            ]
-                            
-                            for pattern in degree_patterns:
-                                degree_match = re.search(pattern, raw_text, re.IGNORECASE | re.MULTILINE)
-                                if degree_match:
-                                    degree = degree_match.group(1).strip()
-                                    # Expand abbreviations
-                                    degree_expansions = {
-                                        'BA': 'Bachelor of Arts',
-                                        'BS': 'Bachelor of Science',
-                                        'MA': 'Master of Arts',
-                                        'MS': 'Master of Science',
-                                        'PhD': 'Doctor of Philosophy',
-                                        'Associate': 'Associate\'s Degree'
-                                    }
-                                    expanded_degree = degree_expansions.get(degree.upper(), degree)
-                                    # Validate that this is actually a degree and not field of study
-                                    if expanded_degree.lower() in ['bachelor of arts', 'bachelor of science', 'master of arts', 'master of science', 'doctor of philosophy', 'associate\'s degree', 'ba', 'bs', 'ma', 'ms', 'phd']:
-                                        edu['degree'] = expanded_degree
-                                        logger.info(f"Enhanced degree for {institution}: {edu['degree']}")
-                                        break
-                        
-                        # Extract GPA if available
-                        if not edu.get('gpa') or edu.get('gpa') in (None, '', 'NA'):
-                            # Look for GPA patterns near the institution
-                            gpa_patterns = [
-                                rf'{institution_pattern}[^\n]*?(?:GPA|Grade Point Average)[^\n]*?(\d+\.\d+)',
-                                rf'GPA[^\n]*?(\d+\.\d+)[^\n]*?{institution_pattern}',
-                                rf'{institution_pattern}[^\n]*?(\d+\.\d+)[^\n]*?(?:GPA|Grade Point Average)',
-                            ]
-                            
-                            for pattern in gpa_patterns:
-                                gpa_match = re.search(pattern, raw_text, re.IGNORECASE | re.MULTILINE)
-                                if gpa_match:
-                                    gpa = gpa_match.group(1).strip()
-                                    edu['gpa'] = gpa
-                                    logger.info(f"Enhanced GPA for {institution}: {gpa}")
-                                    break
-                        
-                        # Extract honors and achievements
-                        if not edu.get('honors') or edu.get('honors') == []:
-                            # Look for honors patterns near the institution
-                            honors_patterns = [
-                                rf'{institution_pattern}[^\n]*?(?:Dean\'s List|Honors|Summa Cum Laude|Magna Cum Laude|Cum Laude|Honor Society|Academic Excellence)',
-                                rf'(?:Dean\'s List|Honors|Summa Cum Laude|Magna Cum Laude|Cum Laude|Honor Society|Academic Excellence)[^\n]*?{institution_pattern}',
-                            ]
-                            
-                            honors_found = []
-                            for pattern in honors_patterns:
-                                honors_matches = re.findall(pattern, raw_text, re.IGNORECASE | re.MULTILINE)
-                                for match in honors_matches:
-                                    if match.strip():
-                                        honors_found.append(match.strip())
-                            
-                            if honors_found:
-                                edu['honors'] = honors_found
-                                logger.info(f"Enhanced honors for {institution}: {honors_found}")
-                        
-                        # Extract location if available
-                        if not edu.get('location') or edu.get('location') in (None, '', 'NA'):
-                            # Look for location patterns near the institution
-                            location_patterns = [
-                                rf'{institution_pattern}[^\n]*?([A-Za-z\s]+,\s*[A-Z]{2})',
-                                rf'([A-Za-z\s]+,\s*[A-Z]{2})[^\n]*?{institution_pattern}',
-                            ]
-                            
-                            for pattern in location_patterns:
-                                location_match = re.search(pattern, raw_text, re.IGNORECASE | re.MULTILINE)
-                                if location_match:
-                                    location = location_match.group(1).strip()
-                                    edu['location'] = location
-                                    logger.info(f"Enhanced location for {institution}: {location}")
-                                    break
-                        
-                        # Extract certifications if available
-                        if not edu.get('certifications') or edu.get('certifications') == []:
-                            # Look for certification patterns near education sections
-                            cert_patterns = [
-                                rf'{institution_pattern}[^\n]*?(?:Certified|Certification|Certificate)[^\n]*?([A-Za-z\s&]+)',
-                                rf'(?:Certified|Certification|Certificate)[^\n]*?([A-Za-z\s&]+)[^\n]*?{institution_pattern}',
-                            ]
-                            
-                            certs_found = []
-                            for pattern in cert_patterns:
-                                cert_matches = re.findall(pattern, raw_text, re.IGNORECASE | re.MULTILINE)
-                                for match in cert_matches:
-                                    if match.strip() and len(match.strip()) > 3:
-                                        certs_found.append(match.strip())
-                            
-                            if certs_found:
-                                edu['certifications'] = certs_found
-                                logger.info(f"Enhanced certifications for {institution}: {certs_found}")
-                                    
-                    except Exception as e:
-                        logger.warning(f"Education enhancement failed for {institution}: {e}")
-            
-            # --- ENHANCED MILITARY EXTRACTION ---
-            # Always try to enhance military experience with regex details
-            try:
-                from backend.utils.resume_parsing.extractors.regex_extractor import RegexExtractor
-                regex_extractor = RegexExtractor()
-                regex_military = regex_extractor._extract_military(raw_text)
-                
-                current_military = data.get('military', [])
-                
-                if not current_military and regex_military:
-                    # No LLM military found, use regex results
-                    logger.info(f"Found {len(regex_military)} military entries via regex fallback")
-                    military_entries = []
-                    for entry in regex_military:
-                        if hasattr(entry, '__dict__'):
-                            military_entries.append(entry.__dict__)
-                        elif isinstance(entry, dict):
-                            military_entries.append(entry)
-                    data['military'] = military_entries
-                    
-                elif current_military and regex_military:
-                    # Enhance existing LLM military with regex details
-                    logger.info(f"Enhancing {len(current_military)} LLM military entries with regex details")
-                    for llm_entry in current_military:
-                        # Find matching regex entry
-                        for regex_entry in regex_military:
-                            regex_dict = regex_entry if isinstance(regex_entry, dict) else regex_entry.__dict__
-                            
-                            # Match by branch and rank/title
-                            if (regex_dict.get('branch', '').lower() == llm_entry.get('branch', '').lower() or 
-                                regex_dict.get('rank', '').lower() in llm_entry.get('rank', '').lower() or
-                                regex_dict.get('title', '').lower() in llm_entry.get('title', '').lower()):
-                                
-                                # Enhance with regex details
-                                if not llm_entry.get('responsibilities') and regex_dict.get('responsibilities'):
-                                    llm_entry['responsibilities'] = regex_dict['responsibilities']
-                                    logger.info(f"Added {len(regex_dict['responsibilities'])} responsibilities from regex")
-                                
-                                if not llm_entry.get('mos_specialty') and regex_dict.get('mos_specialty'):
-                                    llm_entry['mos_specialty'] = regex_dict['mos_specialty']
-                                
-                                if not llm_entry.get('location') and regex_dict.get('location'):
-                                    llm_entry['location'] = regex_dict['location']
-                                
-                                if not llm_entry.get('awards') and regex_dict.get('awards'):
-                                    llm_entry['awards'] = regex_dict['awards']
-                                
-                                if not llm_entry.get('clearances') and regex_dict.get('clearances'):
-                                    llm_entry['clearances'] = regex_dict['clearances']
-                                
-                                break
-                
-                # Ensure military is always a list
-                if 'military' not in data:
-                    data['military'] = []
-                    
-            except Exception as e:
-                logger.warning(f"Military extraction enhancement failed: {e}")
-                # Ensure military is an empty list if extraction fails
-                if 'military' not in data:
-                    data['military'] = []
-
-            # --- PER-EXPERIENCE LOCATION FILL (generic) ---
-            try:
-                for exp in data.get('experience', []) or []:
-                    if exp.get('location') in (None, '', []):
-                        company = exp.get('company') or ''
-                        if company:
-                            # Pattern: "Company | Location"
-                            m = re.search(rf"{re.escape(company)}\s*\|\s*([^\n\(\)]+)", raw_text, re.IGNORECASE)
-                            if m:
-                                candidate_loc = m.group(1).strip()
-                                candidate_loc = re.sub(r"\s{2,}", " ", candidate_loc)
-                                # Prefer formats like City, ST or City, Country
-                                if re.match(r'^[A-Za-z][A-Za-z\s]+,\s*[A-Z]{2,3}$', candidate_loc) or re.match(r'^[A-Za-z][A-Za-z\s]+,\s*[A-Za-z][A-Za-z\s]+$', candidate_loc):
-                                    exp['location'] = candidate_loc
-                                    continue
-                            # Pattern: "Location on next line after company"
-                            m2 = re.search(rf"{re.escape(company)}\s*\n\s*([^\n\(\)]+)", raw_text, re.IGNORECASE)
-                            if m2:
-                                candidate_loc = m2.group(1).strip()
-                                candidate_loc = re.sub(r"\s{2,}", " ", candidate_loc)
-                                if re.match(r'^[A-Za-z][A-Za-z\s]+,\s*[A-Z]{2,3}$', candidate_loc) or any(t in candidate_loc for t in [',', ' WA', ' CA', ' NY', ' TX']):
-                                    exp['location'] = candidate_loc
-            except Exception as e:
-                logger.warning(f"Experience location fill failed: {e}")
-
-            # --- MILITARY RESPONSIBILITIES CLEANUP ---
-            try:
-                for mil in data.get('military', []) or []:
-                    # If responsibilities look polluted with unrelated sections, clean using raw_text blocks
-                    if isinstance(mil.get('responsibilities'), list) and mil.get('responsibilities'):
-                        cleaned = []
-                        # Generic civilian/corporate terms (negative signal for military duties)
-                        bad_terms = re.compile(r"\b(recruiting|requisition|ATS|applicant tracking|agency|stakeholder|marketing|sales|pipeline|revenue|KPI|SLA|Greenhouse|client|offer process|onboarding)\b", re.IGNORECASE)
-                        # Generic military terms (positive signal)
-                        good_terms = re.compile(r"\b(platoon|battalion|brigade|company\s+commander|officer|NCO|unit|formation|deployment|deployed|MOS|logistics|mission|operation|garrison|training|field\s+exercise|readiness)\b", re.IGNORECASE)
-                        for r in mil['responsibilities']:
-                            t = (r or '').strip()
-                            if not t:
-                                continue
-                            if len(t) > 300 or len(t) < 4:
-                                continue
-                            # Drop if dominated by corporate terms and lacks military signal
-                            if bad_terms.search(t) and not good_terms.search(t):
-                                continue
-                            cleaned.append(t)
-                        if cleaned:
-                            mil['responsibilities'] = cleaned
-            except Exception as e:
-                logger.warning(f"Military responsibilities cleanup failed: {e}")
-
+            # The model's answer is returned as it is. This used to be followed
+            # by about 400 lines of regex "enhancement" that second-guessed it:
+            # education years were wiped unless written in parentheses, a
+            # military entry was added whenever a regex saw a rank, veterans'
+            # bullets containing words like "client" were deleted, and missing
+            # fields were filled from an unrelated regex match by position.
+            # With a perfect model answer that code still got the result wrong
+            # (evals/corpus_results.md, "perfect-model"), so it is gone. What
+            # the model missed is reported by the fidelity check, not guessed.
             return data
         
         except json.JSONDecodeError as e:
             logger.error(f"Failed to decode JSON from LLM response: {e}")
-            logger.error(f"LLM Response Text: {response_text}")
+            logger.error("LLM response was %d characters (content not logged: it is resume data)", len(response_text or ""))
             return {}
         except ValidationError as e:
             logger.error(f"Validation error for extracted data after retry: {e}")
-            logger.error(f"Extracted Data: {extracted_data}")
+            logger.error("Extracted data had keys %s (content not logged: it is resume data)", sorted(extracted_data) if isinstance(extracted_data, dict) else type(extracted_data).__name__)
             return {}
         except Exception as e:
             logger.error(f"An unexpected error occurred during structured extraction: {e}", exc_info=True)
@@ -914,9 +481,9 @@ class StructuredExtractor(BaseExtractor):
         except json.JSONDecodeError as e:
             logger.error(f"JSON parsing failed: {e}")
             if json_text:
-                logger.error(f"Attempted to parse: {json_text[:1000]}...")
+                logger.error("Could not parse %d characters of model output (content not logged)", len(json_text))
             else:
-                logger.error(f"Attempted to parse: {response_text[:1000]}...")
+                logger.error("Could not parse %d characters of model output (content not logged)", len(response_text))
             
             # Method 5: Last resort - try to find and parse the largest JSON object
             try:
@@ -945,66 +512,61 @@ class StructuredExtractor(BaseExtractor):
                 raise e
 
 
-def create_extraction_prompt(text: str, schema: Dict[str, Any]) -> str:
+# The answer, sketched. A small local model decoding against a schema whose
+# fields are all optional takes the shortest legal path and leaves most of them
+# out (no dates, no bullets, no skills); showing it every key fixes that, in a
+# twentieth of the space the full JSON schema took.
+OUTPUT_SHAPE = """{
+  "personal_info": {"name": "...", "email": "...", "phone": "...", "location": "...", "linkedin": "...", "github": null, "website": null, "summary": "..."},
+  "experience": [
+    {"title": "...", "company": "...", "location": "...", "start_date": "...", "end_date": "...", "responsibilities": ["first bullet as written", "second bullet as written"]}
+  ],
+  "education": [
+    {"institution": "...", "degree": "...", "field_of_study": "...", "start_date": null, "end_date": "...", "gpa": null, "location": null}
+  ],
+  "skills": [{"name": "..."}, {"name": "..."}],
+  "certifications": [{"name": "...", "issuer": "...", "date": "..."}],
+  "projects": [{"name": "...", "description": "..."}],
+  "languages": [{"name": "...", "proficiency": null}],
+  "military": [{"branch": "...", "rank": "...", "clearances": ["..."], "awards": ["..."]}]
+}"""
+
+
+def create_extraction_prompt(text: str, schema: Optional[Dict[str, Any]] = None) -> str:
     """The production resume-extraction prompt. Module-level so evals/run_eval.py
-    can send exactly what production sends, rather than a copy that drifts."""
-    schema_json = json.dumps(schema, indent=2)
+    can send exactly what production sends, rather than a copy that drifts.
 
-    prompt = f"""You are an expert resume parser. Extract ALL information from this resume into structured JSON.
+    ``schema`` is accepted for older callers and is not written into the prompt.
+    Every provider already receives the schema on its own channel (Ollama
+    ``format``, Claude ``messages.parse``, and the OpenAI-compatible provider
+    appends it to the message), so printing it here as well sent 13,000
+    characters twice on every paid call and pushed the resume out of a small
+    local model's context window.
+    """
+    prompt = f"""You are transcribing a resume into structured JSON. The resume text is below.
 
-**CRITICAL REQUIREMENTS:**
-1. Extract complete job responsibilities as clean, well-formatted bullet points
-2. Each bullet point should be a separate, concise achievement or responsibility
-3. Extract military experience separately from work experience
-4. Return valid JSON only - no explanations
-5. Use "Present" (not "PRESENT") for current employment end dates
-6. For education dates, extract only the year shown (do NOT add "till present" or similar)
+RULES
+1. Copy, do not write. Every value must be text that appears in the resume, exactly as it is written there: same words, same spelling, same numbers, same capitalisation. Do not reword, shorten, summarise, translate, correct typos, expand abbreviations or add full stops.
+2. Never add anything that is not in the resume. If the resume does not give a value, leave the field empty (null or an empty list). Do not guess a date, an employer, a location, a degree or a skill.
+3. Leave nothing out. Every job, every bullet under every job, every school, every certification, every project and every skill listed in the resume must appear in the output.
+4. Bullets: put every bullet or duty line of a job in that job's "responsibilities" list, one entry per bullet, in the order they appear, with the bullet marker removed. A bullet that wraps over several lines is one entry; join its lines with a single space. Do not merge two bullets and do not split one. Any other line that belongs to a job and is not its title, employer, location or dates (for example "Hours per week: 40" or "Supervisor: J. Smith, may contact") also goes in "responsibilities", in its place, as written. Leave "achievements" and "technologies" empty.
+5. Jobs: one entry in "experience" for each position. Two positions at the same employer are two entries, each with its own title and dates. "title" is the job title only and "company" is the employer name only; put the city and state in "location".
+6. Dates: copy start and end dates as written (for example "Jun 2021", "06/2021" or "2021"). Do not add a month or a day the resume does not give. If a job is current, use the resume's own word for it (for example "Present").
+7. Education: "institution" is the school, "degree" is the qualification as written (for example "Bachelor of Science" or "B.S."), "field_of_study" is the subject. Put the year in "end_date".
+8. Certifications and licences go in the top-level "certifications" list as objects with "name", "issuer" and "date", each copied as written. Leave the "certifications" list inside education entries empty.
+9. Projects go in "projects" as objects with "name" and "description", copied as written.
+10. Military service: a military job with its own title, dates and duties is an entry in "experience" like any other job, with the branch or unit as "company". Use the "military" list only for service details that are not a job (branch, rank, clearance, awards).
+11. The text may come from a PDF with columns or tables, or from a scan. Lines can be wrapped, a sidebar can appear before or after the main text, and table cells can be separated by " | ". Use the content; ignore the layout.
+12. Return one JSON object and nothing else.
 
-**EDUCATION EXTRACTION REQUIREMENTS:**
-- Extract COMPLETE education information including ALL available fields:
-  * institution: Full institution name
-  * degree: Degree type (e.g., "Bachelor of Science", "Master of Arts", "B.S.", "M.A.", "PhD", "Associate's", "Continuing Education")
-  * field_of_study: Major/field (e.g., "Computer Science", "Business Administration", "Engineering", "HR Management and Analytics", "Business Communication")
-  * start_date/end_date: Years only (e.g., "2021", "2022")
-  * gpa: Grade point average if mentioned
-  * location: Institution location if specified
-  * honors: Academic honors, awards, dean's list, etc.
-  * certifications: Professional certifications earned during education
-- IMPORTANT: Distinguish between degree type and field of study:
-  * degree: The type of degree (Bachelor, Master, PhD, Continuing Education, etc.)
-  * field_of_study: The specific subject/major (Computer Science, Business Administration, etc.)
-- Examples:
-  * "BA in Criminal Justice" → degree: "Bachelor of Arts", field_of_study: "Criminal Justice"
-  * "HR Management and Analytics" → degree: "Continuing Education", field_of_study: "HR Management and Analytics"
-  * "Business Communication" → degree: "Continuing Education", field_of_study: "Business Communication"
-- Look for degree patterns like: "Bachelor of Science in Computer Science", "B.S. in Engineering", "Master's in Business Administration"
-- If degree type is not explicitly stated but can be inferred from context, include it
-- Extract ALL education entries found in the resume, not just the most recent
-- Include any academic achievements, honors, or special recognitions
-- Look for certifications that may be listed near education sections
+OUTPUT SHAPE
+Use exactly these keys and include every one of them every time. Where the resume has no value, write null for a single value and [] for a list. Repeat the object inside a list once per job, school, certification and so on.
+{OUTPUT_SHAPE}
 
-**EXTRACT:**
-- Personal info (name, email, phone, location, LinkedIn)
-- Job experience with clean, organized bullet points for each role
-- Education details with ALL available fields (institution, degree, field_of_study, dates, gpa, location, honors, certifications)
-- Skills
-- Military experience (if any)
-
-**DATE FORMATTING:**
-- Current employment: use "Present" (proper case)
-- Education dates: use only the year shown in parentheses (e.g., "2021", "2022")
-- Never add "till present" for education entries
-
-**BULLET POINT FORMAT:**
-- Keep each responsibility as a clean, concise bullet point
-- Maintain the original structure and organization
-- Do not combine multiple bullets into long paragraphs
-
-**RESUME TEXT:**
+RESUME TEXT
+<<<
 {text}
+>>>
 
-**JSON SCHEMA:**
-{schema_json}
-
-Return only the JSON object."""
+Return only the JSON object, with every key from OUTPUT SHAPE filled in from the resume text."""
     return prompt

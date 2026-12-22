@@ -1,0 +1,870 @@
+"""
+Turn an uploaded resume file into text.
+
+This is the first stage of parsing and the one every later stage depends on:
+a fact that is broken here cannot be recovered by a model. The rules:
+
+* Never "repair" words. The reader reports what the file says; it does not
+  join, split or respell anything.
+* Read a page the way a person would: side-by-side columns one after the
+  other, ruled tables row by row, never straight across unrelated blocks.
+* A file with no text layer (a scan, a photo, a screenshot) is read with OCR.
+* The file's content decides how it is read, not its extension. A ``.doc``
+  that is really RTF, HTML or a renamed ``.docx`` is common in staffing.
+
+Entry point: :func:`extract_text`.
+"""
+from __future__ import annotations
+
+import html.parser
+import logging
+import os
+import re
+import shutil
+import statistics
+import struct
+import zipfile
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+logger = logging.getLogger(__name__)
+
+# A page with fewer characters than this in its text layer is treated as a scan.
+MIN_PAGE_CHARS = 40
+# Narrowest empty vertical band, in points, that can separate two columns.
+MIN_GUTTER = 10.0
+# OCR is slow and memory-hungry; a resume longer than this is not a resume.
+MAX_OCR_PAGES = 8
+OCR_DPI = 300
+# Longest side, in pixels, an image is allowed to keep before OCR.
+MAX_IMAGE_SIDE = 4200
+
+IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png")
+SUPPORTED_EXTENSIONS = (".pdf", ".docx", ".doc", ".rtf", ".txt") + IMAGE_EXTENSIONS
+
+
+class UnreadableFileError(ValueError):
+    """The file cannot be turned into text. The message is safe to show a user."""
+
+
+class OcrUnavailableError(UnreadableFileError):
+    """The file needs OCR and no OCR engine is installed on this machine."""
+
+
+@dataclass
+class ExtractedText:
+    text: str
+    # How the text was obtained: pdf-text, pdf-ocr, pdf-mixed, image-ocr, docx,
+    # doc, rtf, html, txt.
+    method: str
+    notes: List[str] = field(default_factory=list)
+
+    @property
+    def used_ocr(self) -> bool:
+        return "ocr" in self.method or self.method == "pdf-mixed"
+
+
+# ---------------------------------------------------------------------------
+# Text normalisation: only changes that cannot alter a word
+# ---------------------------------------------------------------------------
+_LIGATURES = {
+    "\ufb00": "ff", "\ufb01": "fi", "\ufb02": "fl", "\ufb03": "ffi",
+    "\ufb04": "ffl", "\ufb05": "st", "\ufb06": "st",
+}
+_BULLETS = "\u2022\u2023\u25e6\u2043\u2219\u25aa\u25ab\u25cf\u25cb\u25a0\u25a1\u27a2\u2794\u2756\u2666\u2713\u2714"
+_SPACES_RE = re.compile("[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]")
+_INVISIBLE_RE = re.compile("[\u00ad\u200b-\u200f\u2060\ufeff]")
+_CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
+# Glyphs the PDF could not map to a character, e.g. "(cid:127)".
+_CID_RE = re.compile(r"\(cid:\d+\)")
+# Private-use characters: Symbol and Wingdings bullets land here.
+_PRIVATE_RE = re.compile("[\ue000-\uf8ff]")
+_BULLET_RE = re.compile(f"[{_BULLETS}]")
+
+
+def normalize_text(text: str) -> str:
+    """Tidy characters and whitespace without touching any word."""
+    if not text:
+        return ""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = _CONTROL_RE.sub("", text)
+    for lig, plain in _LIGATURES.items():
+        text = text.replace(lig, plain)
+    text = _SPACES_RE.sub(" ", text)
+    text = _INVISIBLE_RE.sub("", text)
+
+    lines = []
+    for line in text.split("\n"):
+        line = line.replace("\t", " ")
+        stripped = line.lstrip()
+        # An unmapped or symbol-font glyph at the start of a line is a bullet.
+        lead = _CID_RE.match(stripped) or _PRIVATE_RE.match(stripped)
+        if lead:
+            stripped = "\u2022 " + stripped[lead.end():].lstrip()
+        stripped = _CID_RE.sub(" ", stripped)
+        stripped = _PRIVATE_RE.sub(" ", stripped)
+        stripped = _BULLET_RE.sub("\u2022", stripped)
+        stripped = re.sub(r" {2,}", " ", stripped).rstrip()
+        lines.append(stripped)
+    text = "\n".join(lines)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
+
+
+# ---------------------------------------------------------------------------
+# Page layout: words with positions -> text in reading order
+# ---------------------------------------------------------------------------
+Word = Dict[str, Any]  # x0, x1, top, bottom, text
+
+
+def _group_lines(words: Sequence[Word]) -> List[Dict[str, Any]]:
+    """Cluster words into visual lines by vertical position."""
+    lines: List[Dict[str, Any]] = []
+    for w in sorted(words, key=lambda w: (w["top"], w["x0"])):
+        mid = (w["top"] + w["bottom"]) / 2
+        height = w["bottom"] - w["top"]
+        best = None
+        for line in lines[-8:]:
+            reach = 0.4 * max(line["height"], height)
+            dist = abs(mid - line["mid"])
+            if dist <= reach and (best is None or dist < best[0]):
+                best = (dist, line)
+        if best is None:
+            lines.append({"mid": mid, "height": height, "top": w["top"],
+                          "bottom": w["bottom"], "words": [w]})
+        else:
+            line = best[1]
+            line["words"].append(w)
+            n = len(line["words"])
+            line["mid"] += (mid - line["mid"]) / n
+            line["height"] = max(line["height"], height)
+            line["top"] = min(line["top"], w["top"])
+            line["bottom"] = max(line["bottom"], w["bottom"])
+    for line in lines:
+        line["words"].sort(key=lambda w: w["x0"])
+        line["x0"] = line["words"][0]["x0"]
+        line["x1"] = max(w["x1"] for w in line["words"])
+    lines.sort(key=lambda ln: ln["mid"])
+    return lines
+
+
+def _line_text(line: Dict[str, Any]) -> str:
+    return " ".join(w["text"] for w in line["words"])
+
+
+def _crosses(line: Dict[str, Any], x: float) -> Optional[bool]:
+    """None if the line sits wholly on one side of ``x``; True if ``x`` cuts
+    through running text; False if ``x`` falls in a wide gap in the line."""
+    ws = line["words"]
+    if line["x1"] <= x or line["x0"] >= x:
+        return None
+    for a, b in zip(ws, ws[1:]):
+        if a["x1"] <= x <= b["x0"]:
+            return (b["x0"] - a["x1"]) < MIN_GUTTER
+    return True
+
+
+def _find_gutter(lines: Sequence[Dict[str, Any]]) -> Optional[float]:
+    """The x position of an empty band that separates two columns, if any.
+
+    A band counts when almost no line runs through it and each side carries a
+    real share of the page. That second test is what keeps a single column
+    with right-aligned dates from being read as two columns.
+    """
+    if len(lines) < 6:
+        return None
+    x_min = min(ln["x0"] for ln in lines)
+    x_max = max(ln["x1"] for ln in lines)
+    width = x_max - x_min
+    if width < 200:
+        return None
+    allowed = max(3, int(0.12 * len(lines)))
+
+    runs: List[Tuple[float, float]] = []
+    start = None
+    x = x_min + 0.15 * width
+    stop = x_min + 0.85 * width
+    last_ok = None
+    while x <= stop:
+        crossing = sum(1 for ln in lines if _crosses(ln, x))
+        if crossing <= allowed:
+            if start is None:
+                start = x
+            last_ok = x
+        elif start is not None:
+            runs.append((start, last_ok))
+            start = None
+        x += 1.0
+    if start is not None:
+        runs.append((start, last_ok))
+
+    for lo, hi in sorted(runs, key=lambda r: r[0] - r[1]):
+        if hi - lo < MIN_GUTTER - 2:
+            continue
+        gx = (lo + hi) / 2
+        left_chars = right_chars = left_lines = right_lines = 0
+        for ln in lines:
+            lc = sum(len(w["text"]) for w in ln["words"] if (w["x0"] + w["x1"]) / 2 < gx)
+            rc = sum(len(w["text"]) for w in ln["words"] if (w["x0"] + w["x1"]) / 2 >= gx)
+            left_chars += lc
+            right_chars += rc
+            left_lines += 1 if lc else 0
+            right_lines += 1 if rc else 0
+        total = left_chars + right_chars
+        if not total:
+            continue
+        if min(left_chars, right_chars) / total < 0.10:
+            continue
+        if min(left_lines, right_lines) < 5:
+            continue
+        return gx
+    return None
+
+
+def _render_lines(lines: Sequence[Dict[str, Any]]) -> str:
+    """Lines to text, with a blank line wherever the page leaves a clear gap."""
+    out: List[str] = []
+    prev = None
+    for line in lines:
+        if "block" in line:
+            if out and out[-1] != "":
+                out.append("")
+            out.extend(line["block"])
+            out.append("")
+            prev = None
+            continue
+        if prev is not None and (line["top"] - prev["bottom"]) > 0.9 * line["height"]:
+            if out and out[-1] != "":
+                out.append("")
+        out.append(_line_text(line))
+        prev = line
+    return "\n".join(out).strip("\n")
+
+
+def layout_text(words: Sequence[Word], blocks: Sequence[Dict[str, Any]] = ()) -> str:
+    """Reading-order text for one page.
+
+    ``blocks`` are pre-rendered regions (ruled tables) that take the place of
+    the words inside them: ``{"top", "bottom", "x0", "x1", "block": [lines]}``.
+    """
+    lines = _group_lines(words)
+    gutter = _find_gutter(lines)
+
+    def with_blocks(flow: List[Dict[str, Any]], mine: Sequence[Dict[str, Any]]):
+        merged = list(flow)
+        for b in mine:
+            merged.append({**b, "mid": (b["top"] + b["bottom"]) / 2, "height": 0})
+        merged.sort(key=lambda ln: ln["mid"])
+        return merged
+
+    if gutter is None:
+        return _render_lines(with_blocks(lines, blocks))
+
+    # Lines at the top that run across the gutter are a page-wide header.
+    header: List[Dict[str, Any]] = []
+    body_start = 0
+    for i, line in enumerate(lines):
+        if _crosses(line, gutter):
+            header.append(line)
+            body_start = i + 1
+        else:
+            break
+
+    left: List[Word] = []
+    right: List[Word] = []
+    for line in lines[body_start:]:
+        if _crosses(line, gutter):
+            # Running text that pokes through the gutter stays in one piece.
+            lc = sum(len(w["text"]) for w in line["words"] if (w["x0"] + w["x1"]) / 2 < gutter)
+            rc = sum(len(w["text"]) for w in line["words"]) - lc
+            (left if lc >= rc else right).extend(line["words"])
+        else:
+            for w in line["words"]:
+                (left if (w["x0"] + w["x1"]) / 2 < gutter else right).append(w)
+
+    left_blocks = [b for b in blocks if (b["x0"] + b["x1"]) / 2 < gutter]
+    right_blocks = [b for b in blocks if (b["x0"] + b["x1"]) / 2 >= gutter]
+    parts = [
+        _render_lines(header),
+        _render_lines(with_blocks(_group_lines(left), left_blocks)),
+        _render_lines(with_blocks(_group_lines(right), right_blocks)),
+    ]
+    return "\n\n".join(p for p in parts if p)
+
+
+def _table_block(table: Any) -> Optional[Dict[str, Any]]:
+    """A ruled table as rows of ``cell | cell``. Returns None for boxes and
+    single-column frames, which read correctly as ordinary text."""
+    rows = table.extract()
+    rows = [[(c or "").strip() for c in row] for row in rows if row]
+    if len(rows) < 1 or max((len(r) for r in rows), default=0) < 2:
+        return None
+    if sum(1 for r in rows for c in r if c) < 2:
+        return None
+    out: List[str] = []
+    for row in rows:
+        cells = [c for c in row if c]
+        if not cells:
+            continue
+        if max(c.count("\n") for c in cells) <= 1:
+            out.append(" | ".join(" ".join(c.split("\n")) for c in cells))
+        else:
+            # A cell holding a paragraph or a list: keep its lines, one cell
+            # after another, so bullets stay bullets.
+            for c in cells:
+                out.extend(c.split("\n"))
+    if not out:
+        return None
+    x0, top, x1, bottom = table.bbox
+    return {"x0": x0, "x1": x1, "top": top, "bottom": bottom, "block": out}
+
+
+# ---------------------------------------------------------------------------
+# PDF
+# ---------------------------------------------------------------------------
+def _pdf_pages(path: Path) -> List[str]:
+    """Text-layer text per page, in reading order ('' for image-only pages)."""
+    import pdfplumber
+
+    pages: List[str] = []
+    with pdfplumber.open(str(path)) as pdf:
+        for page in pdf.pages:
+            try:
+                words = page.extract_words(x_tolerance=3, y_tolerance=3)
+            except Exception as exc:  # a damaged page should not sink the file
+                logger.warning("pdf page text failed: %s", exc)
+                pages.append("")
+                continue
+            blocks: List[Dict[str, Any]] = []
+            try:
+                for table in page.find_tables():
+                    block = _table_block(table)
+                    if block:
+                        blocks.append(block)
+            except Exception as exc:
+                logger.warning("pdf table detection failed: %s", exc)
+            if blocks:
+                def inside(w: Word) -> bool:
+                    cx, cy = (w["x0"] + w["x1"]) / 2, (w["top"] + w["bottom"]) / 2
+                    return any(b["x0"] <= cx <= b["x1"] and b["top"] <= cy <= b["bottom"]
+                               for b in blocks)
+                words = [w for w in words if not inside(w)]
+            pages.append(layout_text(words, blocks))
+    return pages
+
+
+def _pdf_text_fallback(path: Path) -> List[str]:
+    import pypdf
+
+    reader = pypdf.PdfReader(str(path))
+    if reader.is_encrypted:
+        try:
+            reader.decrypt("")
+        except Exception:
+            raise UnreadableFileError("This PDF is password protected.")
+    return [(page.extract_text() or "") for page in reader.pages]
+
+
+def _read_pdf(path: Path) -> ExtractedText:
+    notes: List[str] = []
+    try:
+        pages = _pdf_pages(path)
+    except Exception as exc:
+        logger.warning("pdfplumber failed (%s); trying pypdf", type(exc).__name__)
+        notes.append("layout reader failed; used the plain reader")
+        try:
+            pages = _pdf_text_fallback(path)
+        except UnreadableFileError:
+            raise
+        except Exception:
+            raise UnreadableFileError("This PDF could not be opened. It may be damaged or password protected.")
+
+    pages = [normalize_text(p) for p in pages]
+    blank = [i for i, p in enumerate(pages) if len(p) < MIN_PAGE_CHARS]
+    if not blank:
+        return ExtractedText("\n\n".join(pages), "pdf-text", notes)
+
+    # Pages without a text layer are pictures of text.
+    todo = blank[:MAX_OCR_PAGES]
+    if len(blank) > len(todo):
+        notes.append(f"only the first {MAX_OCR_PAGES} scanned pages were read")
+    try:
+        images = _render_pdf_pages(path, todo)
+        for index, image in zip(todo, images):
+            pages[index] = _ocr_image(image, dpi=OCR_DPI)
+    except OcrUnavailableError:
+        if len(blank) == len(pages):
+            raise
+        notes.append("some pages are scans and were skipped: OCR is not installed")
+        return ExtractedText("\n\n".join(p for p in pages if p), "pdf-text", notes)
+    method = "pdf-ocr" if len(blank) == len(pages) else "pdf-mixed"
+    notes.append(f"{len(todo)} page(s) read with OCR")
+    return ExtractedText("\n\n".join(p for p in pages if p), method, notes)
+
+
+def _render_pdf_pages(path: Path, indexes: Sequence[int]) -> List[Any]:
+    _require_ocr()
+    import pypdfium2
+
+    images = []
+    pdf = pypdfium2.PdfDocument(str(path))
+    try:
+        for i in indexes:
+            page = pdf[i]
+            images.append(page.render(scale=OCR_DPI / 72, grayscale=True).to_pil())
+    finally:
+        pdf.close()
+    return images
+
+
+# ---------------------------------------------------------------------------
+# OCR
+# ---------------------------------------------------------------------------
+_WINDOWS_TESSERACT = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+
+
+def tesseract_path() -> Optional[str]:
+    cmd = os.environ.get("TESSERACT_CMD") or shutil.which("tesseract")
+    if not cmd and os.name == "nt" and os.path.exists(_WINDOWS_TESSERACT):
+        cmd = _WINDOWS_TESSERACT
+    return cmd
+
+
+def ocr_available() -> bool:
+    if not tesseract_path():
+        return False
+    try:
+        import pytesseract  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
+def _require_ocr() -> None:
+    if not ocr_available():
+        raise OcrUnavailableError(
+            "This file is a scan or a photo, and text recognition (OCR) is not "
+            "installed on this server. Upload a PDF or Word file with selectable text."
+        )
+
+
+def _prepare_image(image: Any) -> Any:
+    from PIL import ImageOps
+
+    image = ImageOps.exif_transpose(image)
+    if image.mode not in ("L", "RGB"):
+        image = image.convert("RGB")
+    image = image.convert("L")
+    longest = max(image.size)
+    if longest > MAX_IMAGE_SIDE:
+        ratio = MAX_IMAGE_SIDE / longest
+        image = image.resize((int(image.width * ratio), int(image.height * ratio)))
+    elif longest < 1800:
+        # Small screenshots: tesseract wants capital letters around 30px tall.
+        ratio = min(3.0, 2400 / longest)
+        image = image.resize((int(image.width * ratio), int(image.height * ratio)))
+    return ImageOps.autocontrast(image)
+
+
+def _ocr_words(image: Any) -> Tuple[List[Word], Dict[Tuple[int, int, int], List[Word]]]:
+    import pytesseract
+
+    pytesseract.pytesseract.tesseract_cmd = tesseract_path()
+    data = pytesseract.image_to_data(image, config="--psm 3", output_type=pytesseract.Output.DICT)
+    words: List[Word] = []
+    by_line: Dict[Tuple[int, int, int], List[Word]] = {}
+    for i, raw in enumerate(data["text"]):
+        text = (raw or "").strip()
+        if not text:
+            continue
+        try:
+            conf = float(data["conf"][i])
+        except (TypeError, ValueError):
+            conf = -1.0
+        if conf < 0:
+            continue
+        left, top = data["left"][i], data["top"][i]
+        w = {"x0": float(left), "x1": float(left + data["width"][i]),
+             "top": float(top), "bottom": float(top + data["height"][i]), "text": text}
+        words.append(w)
+        key = (data["block_num"][i], data["par_num"][i], data["line_num"][i])
+        by_line.setdefault(key, []).append(w)
+    return words, by_line
+
+
+def _skew(by_line: Dict[Tuple[int, int, int], List[Word]], width: float) -> float:
+    """Slope of the text lines (rise per pixel), from the lines tesseract found."""
+    slopes = []
+    for ws in by_line.values():
+        if len(ws) < 5:
+            continue
+        xs = [(w["x0"] + w["x1"]) / 2 for w in ws]
+        if max(xs) - min(xs) < 0.25 * width:
+            continue
+        ys = [w["bottom"] for w in ws]
+        mx, my = statistics.fmean(xs), statistics.fmean(ys)
+        den = sum((x - mx) ** 2 for x in xs)
+        if den:
+            slopes.append(sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / den)
+    return statistics.median(slopes) if len(slopes) >= 3 else 0.0
+
+
+def _ocr_image(image: Any, dpi: Optional[int] = None) -> str:
+    _require_ocr()
+    image = _prepare_image(image)
+    words, by_line = _ocr_words(image)
+    if not words:
+        return ""
+    slope = _skew(by_line, image.width)
+    # Work in points so the layout thresholds mean the same as for a PDF.
+    scale = (72.0 / dpi) if dpi else (612.0 / image.width)
+    cx = image.width / 2
+    for w in words:
+        shift = slope * ((w["x0"] + w["x1"]) / 2 - cx)
+        w["top"] = (w["top"] - shift) * scale
+        w["bottom"] = (w["bottom"] - shift) * scale
+        w["x0"] *= scale
+        w["x1"] *= scale
+    return normalize_text(layout_text(words))
+
+
+def _read_image(path: Path) -> ExtractedText:
+    _require_ocr()
+    from PIL import Image
+
+    try:
+        with Image.open(str(path)) as image:
+            image.load()
+            text = _ocr_image(image)
+    except UnreadableFileError:
+        raise
+    except Exception:
+        raise UnreadableFileError("This image could not be opened.")
+    return ExtractedText(text, "image-ocr", ["read with OCR"])
+
+
+# ---------------------------------------------------------------------------
+# Word .docx
+# ---------------------------------------------------------------------------
+def _read_docx(path: Path) -> ExtractedText:
+    import docx2txt
+
+    try:
+        text = docx2txt.process(str(path))
+    except Exception:
+        raise UnreadableFileError("This Word file could not be opened. It may be damaged.")
+    return ExtractedText(normalize_text(text or ""), "docx")
+
+
+# ---------------------------------------------------------------------------
+# Word 97-2003 .doc (binary)
+# ---------------------------------------------------------------------------
+def _doc_strip_fields(text: str) -> str:
+    """Drop field instructions (between 0x13 and 0x14), keep field results."""
+    out: List[str] = []
+    stack: List[bool] = []  # True while inside a field's instruction part
+    for ch in text:
+        if ch == "\x13":
+            stack.append(True)
+        elif ch == "\x14":
+            if stack:
+                stack[-1] = False
+        elif ch == "\x15":
+            if stack:
+                stack.pop()
+        elif not any(stack):
+            out.append(ch)
+    return "".join(out)
+
+
+def _doc_clean(text: str) -> str:
+    text = _doc_strip_fields(text)
+    text = text.replace("\x07\x07", "\n").replace("\x07", " | ")
+    text = text.replace("\x0b", "\n").replace("\x0c", "\n")
+    text = text.replace("\x1e", "-").replace("\x1f", "")
+    text = text.replace("\r", "\n")
+    return text
+
+
+def _read_doc(path: Path) -> ExtractedText:
+    try:
+        import olefile
+    except ImportError:
+        raise UnreadableFileError("Old Word (.doc) files are not supported on this server. Save the file as .docx or PDF.")
+
+    try:
+        ole = olefile.OleFileIO(str(path))
+    except Exception:
+        raise UnreadableFileError("This Word file could not be opened. It may be damaged.")
+    try:
+        if not ole.exists("WordDocument"):
+            raise UnreadableFileError("This file is not a Word document.")
+        wd = ole.openstream("WordDocument").read()
+        if len(wd) < 0x1AA:
+            raise UnreadableFileError("This Word file is damaged.")
+        n_fib = struct.unpack_from("<H", wd, 2)[0]
+        flags = struct.unpack_from("<H", wd, 0x0A)[0]
+        if flags & 0x0100:
+            raise UnreadableFileError("This Word file is password protected.")
+        if n_fib < 0x00C1:
+            raise UnreadableFileError("This Word file is in a pre-1997 format. Save it as .docx or PDF.")
+        table_name = "1Table" if flags & 0x0200 else "0Table"
+        if not ole.exists(table_name):
+            raise UnreadableFileError("This Word file is damaged.")
+        table = ole.openstream(table_name).read()
+    finally:
+        ole.close()
+
+    # Character counts of each story, in the order they are stored.
+    ccp_text, ccp_ftn, ccp_hdd, ccp_mcr, ccp_atn, ccp_edn, ccp_txbx, ccp_hdr_txbx = struct.unpack_from("<8i", wd, 0x4C)
+    fc_clx, lcb_clx = struct.unpack_from("<Ii", wd, 0x01A2)
+    clx = table[fc_clx:fc_clx + lcb_clx]
+
+    plc = None
+    pos = 0
+    while pos < len(clx):
+        kind = clx[pos]
+        if kind == 1:
+            pos += 3 + struct.unpack_from("<H", clx, pos + 1)[0]
+        elif kind == 2:
+            size = struct.unpack_from("<I", clx, pos + 1)[0]
+            plc = clx[pos + 5:pos + 5 + size]
+            break
+        else:
+            break
+    if not plc or len(plc) < 16:
+        raise UnreadableFileError("This Word file is damaged.")
+
+    count = (len(plc) - 4) // 12
+    cps = struct.unpack_from(f"<{count + 1}i", plc, 0)
+    chunks: List[str] = []
+    for i in range(count):
+        fc_raw = struct.unpack_from("<I", plc, 4 * (count + 1) + 8 * i + 2)[0]
+        length = cps[i + 1] - cps[i]
+        if length <= 0:
+            continue
+        fc = fc_raw & 0x3FFFFFFF
+        if fc_raw & 0x40000000:
+            start = fc // 2
+            chunks.append(wd[start:start + length].decode("cp1252", "replace"))
+        else:
+            chunks.append(wd[fc:fc + 2 * length].decode("utf-16-le", "replace"))
+    full = "".join(chunks)
+
+    def story(start: int, length: int) -> str:
+        return _doc_clean(full[start:start + max(length, 0)])
+
+    offset = 0
+    main = story(offset, ccp_text)
+    offset += ccp_text
+    footnotes = story(offset, ccp_ftn)
+    offset += ccp_ftn
+    headers = story(offset, ccp_hdd)
+    offset += ccp_hdd + ccp_mcr + ccp_atn
+    endnotes = story(offset, ccp_edn)
+    offset += ccp_edn
+    boxes = story(offset, ccp_txbx)
+    offset += ccp_txbx
+    header_boxes = story(offset, ccp_hdr_txbx)
+
+    # A page header often carries the name and contact line, so it goes first.
+    parts = [headers, header_boxes, main, boxes, footnotes, endnotes]
+    text = normalize_text("\n\n".join(p for p in parts if p.strip()))
+    return ExtractedText(text, "doc")
+
+
+# ---------------------------------------------------------------------------
+# RTF and HTML (both are often saved with a .doc extension)
+# ---------------------------------------------------------------------------
+_RTF_TOKEN = re.compile(
+    r"\\([a-z]{1,32})(-?\d{1,10})?[ ]?|\\'([0-9a-f]{2})|\\([^a-z])|([{}])|[\r\n]+|(.)",
+    re.IGNORECASE,
+)
+_RTF_SKIP = frozenset((
+    "fonttbl", "colortbl", "stylesheet", "info", "pict", "object", "header", "footer",
+    "headerl", "headerr", "headerf", "footerl", "footerr", "footerf", "footnote",
+    "generator", "listtable", "listoverridetable", "revtbl", "rsidtbl", "themedata",
+    "colorschememapping", "latentstyles", "datastore", "xmlnstbl", "fldinst", "filetbl",
+    "pgdsctbl", "nonshppict", "shppict", "author", "operator", "title", "company",
+    "template", "mmathPr", "wgrffmtfilter", "panose", "falt", "bkmkstart", "bkmkend",
+))
+_RTF_CHARS = {
+    "par": "\n", "sect": "\n\n", "page": "\n\n", "line": "\n", "tab": "\t",
+    "emdash": "\u2014", "endash": "\u2013", "emspace": " ", "enspace": " ",
+    "qmspace": " ", "bullet": "\u2022", "lquote": "\u2018", "rquote": "\u2019",
+    "ldblquote": "\u201c", "rdblquote": "\u201d", "cell": " | ", "row": "\n",
+}
+
+
+def rtf_to_text(rtf: str) -> str:
+    stack: List[Tuple[int, bool]] = []
+    ignorable = False
+    uc_skip = 1
+    cur_skip = 0
+    out: List[str] = []
+    for match in _RTF_TOKEN.finditer(rtf):
+        word, arg, hexa, char, brace, tchar = match.groups()
+        if brace:
+            cur_skip = 0
+            if brace == "{":
+                stack.append((uc_skip, ignorable))
+            elif stack:
+                uc_skip, ignorable = stack.pop()
+        elif char:
+            cur_skip = 0
+            if char == "~":
+                if not ignorable:
+                    out.append(" ")
+            elif char in "{}\\":
+                if not ignorable:
+                    out.append(char)
+            elif char == "*":
+                ignorable = True
+            elif char == "_":
+                if not ignorable:
+                    out.append("-")
+        elif word:
+            cur_skip = 0
+            if word in _RTF_SKIP:
+                ignorable = True
+            elif ignorable:
+                pass
+            elif word in _RTF_CHARS:
+                out.append(_RTF_CHARS[word])
+            elif word == "uc":
+                uc_skip = int(arg or 1)
+            elif word == "u" and arg:
+                code = int(arg)
+                if code < 0:
+                    code += 0x10000
+                out.append(chr(code))
+                cur_skip = uc_skip
+        elif hexa:
+            if cur_skip > 0:
+                cur_skip -= 1
+            elif not ignorable:
+                out.append(bytes([int(hexa, 16)]).decode("cp1252", "replace"))
+        elif tchar:
+            if cur_skip > 0:
+                cur_skip -= 1
+            elif not ignorable:
+                out.append(tchar)
+    return "".join(out)
+
+
+class _HtmlText(html.parser.HTMLParser):
+    _BLOCK = {"p", "div", "br", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "table", "ul", "ol", "section"}
+    _SKIP = {"script", "style", "head", "title"}
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: List[str] = []
+        self._skip = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self._SKIP:
+            self._skip += 1
+        elif tag in self._BLOCK:
+            self.parts.append("\n")
+        if tag == "li":
+            self.parts.append("\u2022 ")
+        elif tag in ("td", "th"):
+            self.parts.append(" ")
+
+    def handle_endtag(self, tag):
+        if tag in self._SKIP and self._skip:
+            self._skip -= 1
+        elif tag in self._BLOCK:
+            self.parts.append("\n")
+
+    def handle_data(self, data):
+        if not self._skip:
+            self.parts.append(data)
+
+
+def html_to_text(markup: str) -> str:
+    parser = _HtmlText()
+    parser.feed(markup)
+    lines = [re.sub(r"\s+", " ", line).strip() for line in "".join(parser.parts).split("\n")]
+    return "\n".join(lines)
+
+
+def _decode(raw: bytes) -> str:
+    if raw.startswith(b"\xef\xbb\xbf"):
+        return raw[3:].decode("utf-8", "replace")
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16", "replace")
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return raw.decode("cp1252", "replace")
+
+
+# ---------------------------------------------------------------------------
+# Entry point
+# ---------------------------------------------------------------------------
+def sniff_kind(path: Path) -> str:
+    """What the file actually is, from its first bytes, then its extension."""
+    with open(path, "rb") as handle:
+        head = handle.read(2048)
+    ext = path.suffix.lower()
+    if b"%PDF-" in head[:1024]:
+        return "pdf"
+    if head.startswith(b"PK\x03\x04"):
+        try:
+            with zipfile.ZipFile(str(path)) as archive:
+                if "word/document.xml" in archive.namelist():
+                    return "docx"
+        except zipfile.BadZipFile:
+            pass
+        return "unknown"
+    if head.startswith(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"):
+        return "doc"
+    if head.lstrip().startswith(b"{\\rtf"):
+        return "rtf"
+    if head.startswith(b"\xff\xd8\xff") or head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image"
+    if b"\x00" in head and not head.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return "unknown"
+    lowered = head.lstrip(b"\xef\xbb\xbf \t\r\n").lower()
+    if lowered.startswith((b"<!doctype html", b"<html")) or (
+        ext in (".doc", ".docx", ".htm", ".html") and b"<body" in head.lower()
+    ):
+        return "html"
+    if ext in (".txt", ".doc", ".rtf", ""):
+        return "txt"
+    return "unknown"
+
+
+def extract_text(file_path: str) -> ExtractedText:
+    """Read a resume file and return its text in reading order.
+
+    Raises :class:`UnreadableFileError` with a message that is safe to show
+    the person who uploaded the file. Messages never include the file path.
+    """
+    path = Path(file_path)
+    if not path.is_file():
+        raise UnreadableFileError("The uploaded file could not be found.")
+    if path.stat().st_size == 0:
+        raise UnreadableFileError("The uploaded file is empty.")
+
+    kind = sniff_kind(path)
+    if kind == "pdf":
+        return _read_pdf(path)
+    if kind == "docx":
+        return _read_docx(path)
+    if kind == "doc":
+        return _read_doc(path)
+    if kind == "image":
+        return _read_image(path)
+    if kind == "rtf":
+        return ExtractedText(normalize_text(rtf_to_text(_decode(path.read_bytes()))), "rtf")
+    if kind == "html":
+        return ExtractedText(normalize_text(html_to_text(_decode(path.read_bytes()))), "html")
+    if kind == "txt":
+        return ExtractedText(normalize_text(_decode(path.read_bytes())), "txt")
+    raise UnreadableFileError(
+        "This file type is not supported. Upload a PDF, a Word file (.docx or .doc), "
+        "a text file, or a JPG or PNG image."
+    )

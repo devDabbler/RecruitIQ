@@ -254,3 +254,17 @@ def test_sidebar_words_inside_a_bullet_break_it():
 def test_no_text_means_nothing_survived():
     counts = scorer.score_text("", BY_ID["c01"])
     assert scorer.text_rate(counts) == 0.0
+
+
+def test_a_service_summary_is_not_counted_as_a_job():
+    """Branch, rank, clearance and awards with no position, dates or duties
+    describe the service; the personas carry the same block."""
+    persona = BY_ID["c05"]
+    result = perfect_result(persona)
+    result["military"] = [{
+        "branch": persona["military"]["branch"], "rank": persona["military"]["rank"],
+        "clearances": [persona["military"]["clearance"]], "awards": list(persona["military"]["awards"]),
+    }]
+    score = scorer.score_document(result, persona)
+    assert score["invented"]["jobs"] == 0
+    assert score["perfect"] is True, score["notes"]

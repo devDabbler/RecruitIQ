@@ -11,6 +11,10 @@ scored against the persona the file was rendered from (evals/corpus_scorer.py).
 Modes
   no-ai       AI switched off. Costs nothing. Shows what text extraction and
               the non-AI backup extractors produce on their own.
+  perfect-model
+              A stand-in model that always returns the right answer. Costs
+              nothing. Anything wrong in this run was done by the parser's own
+              code around the model, so it is the ceiling a real model can reach.
   local       The local Ollama model only. Costs nothing, needs the box up.
   production  The provider order production uses for parsing. This calls a
               paid hosted model, so it refuses to run without --confirm-spend.
@@ -36,12 +40,14 @@ ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT.parent))
 
 from evals import corpus_scorer as scorer  # noqa: E402
+from evals.corpus import layout  # noqa: E402
 from evals.corpus.personas import BY_ID, VARIANT_NOTES  # noqa: E402
 
 CORPUS = ROOT / "corpus"
 RESULTS = ROOT / "corpus_results"
 REPORT = ROOT / "corpus_results.md"
 PER_FILE_TIMEOUT_S = 300
+MODE_ORDER = ["no-ai", "perfect-model", "local", "production"]
 # Measured by evals/run_eval.py for the production parsing model; only used to
 # print a rough figure before a paid run. The real cost is measured afterwards.
 ROUGH_USD_PER_FILE = 0.002
@@ -73,6 +79,87 @@ class _NoAI:
         raise RuntimeError("AI is switched off for this run")
 
 
+def perfect_answer(persona: Dict[str, Any]) -> Dict[str, Any]:
+    """What a model that reads the resume perfectly would return, in the shape
+    the extraction contract asks for."""
+    style = persona["date_style"]
+    return {
+        "personal_info": {
+            "name": persona["name"], "email": persona["email"], "phone": persona["phone"],
+            "location": persona["location"], "linkedin": persona.get("linkedin"),
+            "summary": persona.get("summary"),
+        },
+        "experience": [
+            {
+                "title": job["title"], "company": job["company"], "location": job.get("location"),
+                "start_date": layout.fmt_date(job["start"], style),
+                "end_date": layout.fmt_date(job["end"], style),
+                # Federal-style lines under a job (grade, hours, supervisor)
+                # have no field of their own; the prompt files them with the
+                # job's bullets so they are not lost.
+                "responsibilities": (layout.federal_lines(job) if persona.get("federal") else []) + list(job["bullets"]),
+            }
+            for job in persona["experience"]
+        ],
+        "education": [
+            {"institution": e["institution"], "degree": e["degree"], "field_of_study": e.get("field"),
+             "end_date": e.get("year")}
+            for e in persona["education"]
+        ],
+        "skills": [{"name": s} for s in persona["skills"]],
+        "certifications": [
+            {"name": c["name"], "issuer": c.get("issuer"), "date": c.get("year")}
+            for c in persona["certifications"]
+        ],
+        "projects": [{"name": p["name"], "description": p["description"]} for p in persona["projects"]],
+        "languages": [],
+        "military": [
+            {"branch": mil["branch"], "rank": mil["rank"], "clearances": [mil["clearance"]],
+             "awards": list(mil["awards"])}
+            for mil in ([persona["military"]] if persona.get("military") else [])
+        ],
+    }
+
+
+class _PerfectModel:
+    """Stands in for the LLM service and returns the right answer for the file
+    being parsed. The runner sets ``truth`` before each file."""
+
+    model = "perfect"
+    truth: Optional[Dict[str, Any]] = None
+
+    async def generate_structured(self, *_args, **_kwargs):
+        return perfect_answer(self.truth)
+
+    async def generate_text_async(self, *_args, **_kwargs):
+        return json.dumps(perfect_answer(self.truth))
+
+
+def check_stats(result: Optional[Dict[str, Any]], truth: Dict[str, Any]) -> Optional[Dict[str, int]]:
+    """How the parser's own fidelity check did on this file, judged against
+    the persona: which wrong values it flagged, which it let through, and how
+    often it flagged a value that was right."""
+    if not result or not result.get("fidelity"):
+        return None
+    from backend.utils.resume_parsing.fidelity import check_fidelity
+
+    raw = result.get("raw_text") if isinstance(result.get("raw_text"), str) else ""
+    mine = check_fidelity(result, raw, detail=True)
+    real = check_fidelity(result, layout.canonical_text(truth), detail=True)
+    stats = {"values": 0, "wrong": 0, "caught": 0, "slipped": 0, "false_alarms": 0,
+             "missing_flags": len(mine["missing"])}
+    for a, b in zip(mine["items"], real["items"]):
+        if a["kind"] == "skill":
+            continue
+        stats["values"] += 1
+        flagged, wrong = a["status"] != "ok", b["status"] != "ok"
+        stats["wrong"] += wrong
+        stats["caught"] += flagged and wrong
+        stats["slipped"] += wrong and not flagged
+        stats["false_alarms"] += flagged and not wrong
+    return stats
+
+
 def _load_manifest(only: Optional[List[str]] = None, limit: Optional[int] = None) -> List[Dict[str, str]]:
     manifest = json.loads((CORPUS / "manifest.json").read_text(encoding="utf-8"))
     if only:
@@ -96,12 +183,21 @@ def _capture_text(parser, seen: Dict[str, Any]) -> None:
 def _build_parser(mode: str, calls: List[Dict[str, Any]], seen: Dict[str, Any]):
     if mode == "local":
         os.environ["LLM_PROVIDER_ORDER_RESUME_PARSING"] = "ollama"
+        # What a local-only install is told to set (README, "Running it
+        # privately"): room for a long resume plus its answer, and time for a
+        # small model to write it. Both can be overridden from the shell.
+        os.environ.setdefault("OLLAMA_NUM_CTX", "8192")
+        os.environ.setdefault("OLLAMA_CHAT_TIMEOUT", "120")
     from backend.utils.resume_parsing.resume_parser_main import ResumeParser
 
     if mode == "no-ai":
         parser = ResumeParser(llm_service=_NoAI())
         _capture_text(parser, seen)
         return parser, "none"
+    if mode == "perfect-model":
+        parser = ResumeParser(llm_service=_PerfectModel())
+        _capture_text(parser, seen)
+        return parser, "perfect"
 
     from backend.services.llm_service import get_llm_service
 
@@ -139,6 +235,8 @@ async def run(mode: str, label: str, only: Optional[List[str]], limit: Optional[
         path = CORPUS / "files" / entry["file"]
         calls.clear()
         seen.clear()
+        if mode == "perfect-model":
+            parser.llm_service.truth = truth
         started = time.monotonic()
         result, error = None, None
         try:
@@ -162,6 +260,7 @@ async def run(mode: str, label: str, only: Optional[List[str]], limit: Optional[
             "text": text,
             **doc,
             "ai_calls": list(calls),
+            "check": check_stats(result, truth),
         }
         record["notes"] = record["notes"][:60]
         files.append(record)
@@ -174,6 +273,7 @@ async def run(mode: str, label: str, only: Optional[List[str]], limit: Optional[
         "label": label,
         "mode": mode,
         "provider_order": provider_order,
+        "settings": {k: os.environ[k] for k in ("OLLAMA_NUM_CTX", "OLLAMA_CHAT_TIMEOUT") if mode == "local" and k in os.environ},
         "created": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "files": files,
     }
@@ -206,7 +306,15 @@ def summarise(files: List[Dict[str, Any]]) -> Dict[str, Any]:
         "core": scorer.core_rate(counts),
         "text_rate": scorer.text_rate(text),
         "seconds": sum(f["seconds"] for f in files),
+        "check": _sum_checks(files),
     }
+
+
+def _sum_checks(files: List[Dict[str, Any]]) -> Optional[Dict[str, int]]:
+    checks = [f["check"] for f in files if f.get("check")]
+    if not checks:
+        return None
+    return {k: sum(c[k] for c in checks) for k in checks[0]}
 
 
 def _cost(run_data: Dict[str, Any]) -> Dict[str, Any]:
@@ -250,7 +358,13 @@ def _price(cost: Dict[str, Any]) -> Optional[float]:
 # ------------------------------------------------------------------ report --
 
 def _pct(value: Optional[float]) -> str:
-    return "n/a" if value is None else f"{value:.0%}"
+    """Whole percent, except near the ends: 989 of 993 is 99.6%, not 100%,
+    and a run with files still wrong must not read as perfect."""
+    if value is None:
+        return "n/a"
+    if 0.995 <= value < 1 or 0 < value < 0.005:
+        return f"{value:.1%}"
+    return f"{value:.0%}"
 
 
 def _frac(pair: List[int]) -> str:
@@ -261,7 +375,13 @@ def write_report() -> None:
     runs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(RESULTS.glob("*.json"))]
     if not runs:
         return
-    runs.sort(key=lambda r: (r["created"], r["label"], r["mode"]))
+    # One block of columns per label (oldest label first), modes in a fixed
+    # order inside it, so "baseline" and what came after read left to right.
+    first_seen: Dict[str, str] = {}
+    for r in runs:
+        first_seen[r["label"]] = min(first_seen.get(r["label"], r["created"]), r["created"])
+    runs.sort(key=lambda r: (first_seen[r["label"]], r["label"],
+                             MODE_ORDER.index(r["mode"]) if r["mode"] in MODE_ORDER else len(MODE_ORDER)))
     names = [f"{r['label']} / {r['mode']}" for r in runs]
     totals = [summarise(r["files"]) for r in runs]
 
@@ -274,8 +394,10 @@ def write_report() -> None:
         "See `evals/corpus/README.md` for what is in the corpus and how scoring works.",
         "",
         "A column is one run. `no-ai` runs cost nothing and show what the parser",
-        "does before any model is involved. `production` uses the hosted model the",
-        "live site uses for parsing.",
+        "does before any model is involved. `perfect-model` swaps the model for one",
+        "that always answers correctly, so whatever is still wrong was done by the",
+        "parser's own code. `production` uses the hosted model the live site uses",
+        "for parsing.",
         "",
         "## Headline",
         "",
@@ -331,6 +453,37 @@ def write_report() -> None:
         lines.append(f"| {key.capitalize()} | " + " | ".join(str(t["invented"][key]) for t in totals) + " |")
     lines.append("| Skills (listed separately, not in the total) | " + " | ".join(str(t["invented_skills"]) for t in totals) + " |")
 
+    if any(t["check"] for t in totals):
+        def cell(t, fn):
+            return fn(t["check"]) if t["check"] else "not run"
+
+        lines += [
+            "",
+            "## The parser's own check",
+            "",
+            "After each parse the parser compares its result with the text it read",
+            "and flags values that are not there, values that were reworded, dates",
+            "beside the wrong job, and original lines missing from the result. This",
+            "table judges those flags against the made-up person: a wrong value is",
+            "one the original does not say. The check reads the same extracted text",
+            "the model did, so it cannot see an OCR misreading; those are the wrong",
+            "values it lets through. In a `perfect-model` run the same misreadings",
+            "show up the other way round, as flags on values that were right: the",
+            "answer is correct and the text it is compared with is not. Runs",
+            "recorded before the check existed show",
+            "\"not run\".",
+            "",
+            "| | " + " | ".join(names) + " |",
+            "|" + "---|" * (len(names) + 1),
+            "| Values checked | " + " | ".join(cell(t, lambda c: str(c["values"])) for t in totals) + " |",
+            "| Wrong values in the output | " + " | ".join(cell(t, lambda c: str(c["wrong"])) for t in totals) + " |",
+            "| Wrong values the check flagged | "
+            + " | ".join(cell(t, lambda c: _frac([c["caught"], c["wrong"]]) if c["wrong"] else "none to flag") for t in totals) + " |",
+            "| Wrong values it let through | " + " | ".join(cell(t, lambda c: str(c["slipped"])) for t in totals) + " |",
+            "| Flags on values that were right | " + " | ".join(cell(t, lambda c: str(c["false_alarms"])) for t in totals) + " |",
+            "| Original lines flagged as missing | " + " | ".join(cell(t, lambda c: str(c["missing_flags"])) for t in totals) + " |",
+        ]
+
     variants = list(VARIANT_NOTES)
     for r, name in zip(runs, names):
         lines += [
@@ -370,7 +523,7 @@ def write_report() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--label", default="baseline", help="name for this run, e.g. baseline or after-fix")
-    parser.add_argument("--mode", choices=["no-ai", "local", "production"], default="no-ai")
+    parser.add_argument("--mode", choices=["no-ai", "perfect-model", "local", "production"], default="no-ai")
     parser.add_argument("--confirm-spend", action="store_true", help="required for --mode production (paid AI calls)")
     parser.add_argument("--only", help="comma-separated persona ids, variants or file names")
     parser.add_argument("--limit", type=int)

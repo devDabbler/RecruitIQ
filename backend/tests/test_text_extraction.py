@@ -1,0 +1,237 @@
+"""The file reader: every kind of resume file in, undamaged text out.
+
+Runs on the synthetic corpus in evals/corpus (no AI, no database). The OCR
+tests need the tesseract program and are skipped where it is not installed.
+"""
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from backend.utils.resume_parsing import text_extraction as tx
+from backend.utils.resume_parsing.text_extraction import (
+    OcrUnavailableError,
+    UnreadableFileError,
+    extract_text,
+    html_to_text,
+    layout_text,
+    normalize_text,
+    rtf_to_text,
+)
+from evals import corpus_scorer as scorer
+from evals.corpus.personas import BY_ID
+
+CORPUS = Path(__file__).resolve().parents[2] / "evals" / "corpus"
+FILES = CORPUS / "files"
+MANIFEST = json.loads((CORPUS / "manifest.json").read_text(encoding="utf-8"))
+PICTURES = ("pdf_scan", "jpg_photo", "png_screenshot")
+TEXT_FILES = [m for m in MANIFEST if m["variant"] not in PICTURES]
+PICTURE_FILES = [m for m in MANIFEST if m["variant"] in PICTURES]
+
+needs_ocr = pytest.mark.skipif(not tx.ocr_available(), reason="tesseract is not installed")
+
+
+def _facts(text, persona_id):
+    counts = scorer.score_text(text, BY_ID[persona_id])
+    return sum(v[0] for v in counts.values()), sum(v[1] for v in counts.values()), counts
+
+
+# ------------------------------------------------------------ whole files --
+
+@pytest.mark.parametrize("entry", TEXT_FILES, ids=[m["file"] for m in TEXT_FILES])
+def test_every_fact_survives_reading_a_file_with_a_text_layer(entry):
+    """PDF (one column, sidebar, tables), Word (.docx and .doc) and plain text:
+    every title, employer, date, bullet, certification and project must come
+    out of the reader unbroken."""
+    got = extract_text(str(FILES / entry["file"]))
+    right, total, counts = _facts(got.text, entry["persona"])
+    assert right == total, counts
+    assert not got.used_ocr
+
+
+@needs_ocr
+@pytest.mark.parametrize("entry", PICTURE_FILES, ids=[m["file"] for m in PICTURE_FILES])
+def test_scans_photos_and_screenshots_are_read_with_ocr(entry):
+    got = extract_text(str(FILES / entry["file"]))
+    right, total, counts = _facts(got.text, entry["persona"])
+    assert got.used_ocr
+    # OCR misreads the odd word ("Led a" as "Leda"); it must not lose a job.
+    assert right / total >= 0.85, counts
+    for field in ("titles", "employers"):
+        assert counts[field][0] == counts[field][1], counts
+
+
+def test_pdf_words_are_not_respelled():
+    """The old cleanup turned "Led a team" into "Leda team", "BrightPath" into
+    "Bright Path" and "McAllister" into "Mc Allister"."""
+    text = extract_text(str(FILES / "c01-pdf-single.pdf")).text
+    for intact in ("Led a team of 6 engineers", "BrightPath Logistics", "TypeScript",
+                   "PostgreSQL", "GitHub Actions", "McAllister & Reyes Consulting",
+                   "route-planning time from 14 seconds to 3"):
+        assert intact in text
+    for damage in ("Leda team", "Bright Path", "Type Script", "Mc Allister", "(cid:"):
+        assert damage not in text
+
+
+def test_sidebar_pdf_is_read_one_column_at_a_time():
+    text = extract_text(str(FILES / "c01-pdf-two-column.pdf")).text
+    lines = text.split("\n")
+    # A wrapped bullet in the main column is followed by its own continuation,
+    # not by a line from the sidebar.
+    first = next(i for i, ln in enumerate(lines) if ln.startswith("\u2022 Led a team of 6 engineers"))
+    assert lines[first + 1].startswith("PostgreSQL, cutting median route-planning time")
+    # The sidebar is one block: its last heading comes before the main column starts.
+    assert text.index("CERTIFICATIONS") < text.index("EXPERIENCE")
+    assert text.index("Kubernetes") < text.index("Senior Software Engineer")
+    # No line mixes a sidebar skill with main-column text.
+    assert not any("Docker" in ln and len(ln) > 20 for ln in lines)
+
+
+def test_ruled_tables_are_read_row_by_row():
+    text = extract_text(str(FILES / "c09-pdf-table.pdf")).text
+    assert "CompTIA A+ | CompTIA | 2017" in text
+    assert "2016 | Associate of Applied Science in Information Technology | Mesa Community College" in text
+    # A cell that holds a list keeps its lines.
+    assert "\u2022 Patched the full server fleet monthly with a 98% first-pass success rate" in text
+
+
+def test_old_word_files_are_read_natively():
+    got = extract_text(str(FILES / "c06-doc-legacy.doc"))
+    assert got.method == "doc"
+    assert "Program Analyst" in got.text
+    assert "Supervisor: Gregory Banks, (757) 555-0101, may contact" in got.text
+
+
+# ------------------------------------------------- content, not extension --
+
+def test_a_docx_named_doc_is_read_as_what_it_is(tmp_path):
+    disguised = tmp_path / "upload.doc"
+    shutil.copy(FILES / "c07-docx.docx", disguised)
+    got = extract_text(str(disguised))
+    assert got.method == "docx"
+    assert "Greenfield Family Dental" in got.text
+
+
+def test_rtf_saved_as_doc(tmp_path):
+    rtf = (
+        r"{\rtf1\ansi\deff0{\fonttbl{\f0 Arial;}}{\info{\author Nobody}}"
+        r"\f0\fs22 Dana Whitlock\par Office Manager\tab 2019 \endash  Present\par "
+        r"{\pict\wmetafile8 0102030405}"
+        r"\bullet  Caf\'e9 payroll for 12 staff\par Na\u239?ve bookkeeping\par}"
+    )
+    path = tmp_path / "upload.doc"
+    path.write_text(rtf, encoding="ascii")
+    got = extract_text(str(path))
+    assert got.method == "rtf"
+    lines = got.text.split("\n")
+    assert lines[0] == "Dana Whitlock"
+    assert lines[1] == "Office Manager 2019 \u2013 Present"
+    assert lines[2] == "\u2022 Caf\u00e9 payroll for 12 staff"
+    assert lines[3] == "Na\u00efve bookkeeping"
+    assert "Arial" not in got.text and "Nobody" not in got.text and "0102030405" not in got.text
+
+
+def test_html_saved_as_doc(tmp_path):
+    path = tmp_path / "upload.doc"
+    path.write_text(
+        "<html><head><title>x</title><style>p{color:red}</style></head><body>"
+        "<h1>Dana Whitlock</h1><p>Office Manager</p><ul><li>Ran payroll</li><li>Ordered supplies</li></ul>"
+        "</body></html>",
+        encoding="utf-8",
+    )
+    got = extract_text(str(path))
+    assert got.method == "html"
+    assert got.text.split("\n") == ["Dana Whitlock", "", "Office Manager", "", "\u2022 Ran payroll", "", "\u2022 Ordered supplies"]
+
+
+def test_unsupported_and_broken_files_fail_with_a_message_that_hides_the_path(tmp_path):
+    archive = tmp_path / "secret-folder-name.docx"
+    import zipfile
+
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr("hello.txt", "not a word file")
+    empty = tmp_path / "empty.pdf"
+    empty.write_bytes(b"")
+    for path in (archive, empty, tmp_path / "missing.pdf"):
+        with pytest.raises(UnreadableFileError) as err:
+            extract_text(str(path))
+        assert "secret-folder-name" not in str(err.value)
+        assert str(tmp_path) not in str(err.value)
+
+
+def test_a_picture_without_ocr_fails_clearly(monkeypatch):
+    monkeypatch.setattr(tx, "ocr_available", lambda: False)
+    for name in ("c03-jpg-photo.jpg", "c01-pdf-scan.pdf"):
+        with pytest.raises(OcrUnavailableError) as err:
+            extract_text(str(FILES / name))
+        assert "scan or a photo" in str(err.value)
+
+
+# ------------------------------------------------------------ normalising --
+
+def test_normalize_never_changes_a_word():
+    original = "Led a team at PayPal and McKinsey\nusing TypeScript, PostgreSQL and GitHub\nfor a 2019AB rollout (phase 2)"
+    assert normalize_text(original) == original
+
+
+def test_normalize_keeps_wrapped_lines_apart():
+    assert normalize_text("built the\nplatform") == "built the\nplatform"
+
+
+def test_normalize_tidies_characters_only():
+    assert normalize_text("(cid:127) Ran payroll") == "\u2022 Ran payroll"
+    assert normalize_text("\uf0b7 Ran payroll") == "\u2022 Ran payroll"
+    assert normalize_text("of\ufb01ce work\ufb02ow") == "office workflow"
+    assert normalize_text("a\u00a0b\u200b c\t d") == "a b c d"
+    assert normalize_text("one\r\n\r\n\r\n\r\ntwo  ") == "one\n\ntwo"
+    # Dashes and quotes are the resume's own and stay as they are.
+    assert normalize_text("2019 \u2013 2021 \u201cLead\u201d") == "2019 \u2013 2021 \u201cLead\u201d"
+
+
+# ----------------------------------------------------------------- layout --
+
+def _words(lines, x0, top, size=10, pitch=14):
+    """Lay out lines of text as word boxes, roughly the way a PDF does."""
+    out = []
+    for row, line in enumerate(lines):
+        x = x0
+        for token in line.split():
+            width = len(token) * size * 0.5
+            out.append({"text": token, "x0": x, "x1": x + width,
+                        "top": top + row * pitch, "bottom": top + row * pitch + size})
+            x += width + size * 0.3
+    return out
+
+
+def test_layout_reads_two_columns_one_after_the_other():
+    left = ["SKILLS", "Python", "SQL and reporting", "Excel", "Tableau", "Power BI", "Jira"]
+    right = ["Analyst at Northwind Traders", "Built weekly sales reports for forty stores",
+             "and trained six store managers to use them", "Cut month end close from nine days",
+             "to four by automating reconciliations", "Presented findings to the regional director",
+             "and wrote the follow up action plan"]
+    words = _words(left, 40, 100) + _words(right, 220, 103)
+    text = layout_text(words)
+    assert text.index("Jira") < text.index("Analyst at Northwind")
+    assert "and trained six store managers to use them" in text.split("\n")
+    assert not any("Python" in ln and "Built" in ln for ln in text.split("\n"))
+
+
+def test_layout_keeps_right_aligned_dates_on_the_title_line():
+    """One column with dates pushed to the right margin is not two columns."""
+    body = []
+    for i in range(4):
+        body += [f"Job title number {i}", "Wrote and shipped the quarterly report", "Trained new starters"]
+    words = _words(body, 40, 100)
+    for i in range(4):
+        row_top = 100 + (i * 3) * 14
+        words += [{"text": "2019", "x0": 500, "x1": 520, "top": row_top, "bottom": row_top + 10},
+                  {"text": "2021", "x0": 530, "x1": 550, "top": row_top, "bottom": row_top + 10}]
+    lines = layout_text(words).split("\n")
+    assert "Job title number 0 2019 2021" in lines
+    assert "Job title number 3 2019 2021" in lines
+
+
+def test_rtf_and_html_helpers_drop_markup():
+    assert rtf_to_text(r"{\rtf1 A{\*\generator Word}B\par C}") == "AB\nC"
+    assert html_to_text("<p>a<br>b</p><script>x()</script>").split() == ["a", "b"]

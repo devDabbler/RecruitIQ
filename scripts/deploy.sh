@@ -21,6 +21,13 @@ as_app "git -C $APP pull --ff-only"
 echo "==> backend deps"
 as_app "cd $APP && nice -n 15 poetry install --no-interaction --sync"
 
+# Scans, photos and screenshots of resumes are read with OCR. It is a system
+# package, so this script only reports it: installing software on this shared
+# machine is a decision for a person (apt-get install tesseract-ocr).
+if ! command -v tesseract >/dev/null 2>&1; then
+  echo "    note: tesseract is not installed; scanned and photographed resumes will be refused with a clear message"
+fi
+
 echo "==> web deps + build (memory-fenced)"
 as_app "cd $APP/web && nice -n 15 npm ci --no-audit --no-fund"
 systemd-run --wait --collect --quiet \

@@ -1,0 +1,237 @@
+"""
+Turn an extractor's dictionary into ``ResumeData`` without losing anything.
+
+The model returns the ``ResumeV2`` contract; the rest of the application reads
+``ResumeData``. The two do not line up field for field, and every mismatch
+used to be resolved by dropping data: certifications and projects were set to
+empty lists, bullets the model filed under ``achievements`` vanished, and one
+entry with an awkward value (a GPA of "3.8/4.0") threw away the whole parse.
+"""
+from __future__ import annotations
+
+import logging
+import re
+from typing import Any, Dict, Iterable, List, Optional
+
+from .models.resume_schema import (
+    Certification, Education, Experience, Language, Military, PersonalInfo,
+    Project, ResumeData, Skill,
+)
+
+logger = logging.getLogger(__name__)
+
+_BULLET_LEAD = re.compile(r"^[\s\u2022\u25e6\u2043\u2219*\-+]+(?=\S)")
+
+
+def _text(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, (list, tuple)):
+        return " ".join(_text(v) for v in value if v not in (None, ""))
+    return str(value).strip()
+
+
+def _first(item: Dict[str, Any], *keys: str) -> Any:
+    for key in keys:
+        value = item.get(key)
+        if value not in (None, "", [], {}):
+            return value
+    return None
+
+
+def _key(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", value.lower())
+
+
+def _strings(value: Any) -> List[str]:
+    """A list of non-empty strings from a list, a string, or nothing."""
+    if value is None:
+        return []
+    if isinstance(value, str):
+        value = [line for line in value.split("\n")]
+    out = []
+    for item in value if isinstance(value, (list, tuple)) else []:
+        if isinstance(item, str) and item.strip():
+            out.append(_BULLET_LEAD.sub("", item.strip()))
+    return out
+
+
+def _merge(*groups: Iterable[str]) -> List[str]:
+    """Join lists in order, dropping repeats."""
+    seen = set()
+    out: List[str] = []
+    for group in groups:
+        for item in group:
+            key = _key(item)
+            if key and key not in seen:
+                seen.add(key)
+                out.append(item)
+    return out
+
+
+def _experience(raw: Dict[str, Any]) -> Experience:
+    exp = dict(raw)
+    # ResumeV2 files bullets under `responsibilities` and sometimes splits a
+    # few into `achievements`. Experience keeps one list: `highlights`.
+    bullets = _merge(
+        _strings(exp.get("highlights")),
+        _strings(exp.get("responsibilities")),
+        _strings(exp.get("achievements")),
+    )
+    if not bullets and isinstance(exp.get("description"), str):
+        # Some models put the duties in one string. Its lines are the bullets;
+        # a single paragraph stays one entry, never split by guesswork.
+        bullets = _merge(_strings(exp["description"]))
+    return Experience(
+        company=_text(exp.get("company")) or None,
+        title=_text(exp.get("title")) or None,
+        start_date=_text(exp.get("start_date")) or None,
+        end_date=_text(exp.get("end_date")) or None,
+        location=_text(exp.get("location")) or None,
+        description=exp.get("description") if isinstance(exp.get("description"), (str, list)) else None,
+        highlights=bullets or None,
+    )
+
+
+def _gpa(value: Any) -> Optional[float]:
+    if isinstance(value, (int, float)):
+        return float(value)
+    match = re.search(r"\d+(?:\.\d+)?", str(value or ""))
+    return float(match.group()) if match else None
+
+
+def _education(raw: Dict[str, Any]) -> Education:
+    return Education(
+        institution=_text(raw.get("institution")) or None,
+        degree=_text(raw.get("degree")) or None,
+        field_of_study=_text(raw.get("field_of_study")) or None,
+        start_date=_text(raw.get("start_date")) or None,
+        end_date=_text(raw.get("end_date")) or None,
+        gpa=_gpa(raw.get("gpa")),
+        location=_text(raw.get("location")) or None,
+        description=_text(raw.get("description")) or None,
+    )
+
+
+def _certifications(data: Dict[str, Any]) -> List[Certification]:
+    out: List[Certification] = []
+    seen = set()
+
+    def add(name: Any, issuer: Any = None, date: Any = None) -> None:
+        name = _text(name)
+        if not name or _key(name) in seen:
+            return
+        seen.add(_key(name))
+        out.append(Certification(name=name, issuer=_text(issuer) or None, date=_text(date) or None))
+
+    for cert in data.get("certifications") or []:
+        if isinstance(cert, str):
+            add(cert)
+        elif isinstance(cert, dict):
+            add(
+                _first(cert, "name", "title", "certification", "certificate"),
+                _first(cert, "issuer", "issuing_organization", "issued_by", "organization", "authority", "provider"),
+                _first(cert, "date", "year", "issued", "issue_date", "date_obtained", "date_earned"),
+            )
+    # The contract also lets the model list certifications under a school.
+    for edu in data.get("education") or []:
+        if isinstance(edu, dict):
+            for cert in edu.get("certifications") or []:
+                if isinstance(cert, str):
+                    add(cert)
+    return out
+
+
+def _projects(data: Dict[str, Any]) -> List[Project]:
+    out: List[Project] = []
+    for project in data.get("projects") or []:
+        if isinstance(project, str):
+            if project.strip():
+                out.append(Project(name=project.strip()))
+            continue
+        if not isinstance(project, dict):
+            continue
+        name = _text(_first(project, "name", "title", "project_name"))
+        description = _first(project, "description", "summary", "details")
+        if not name and not description:
+            continue
+        technologies = project.get("technologies")
+        out.append(Project(
+            name=name or _text(description)[:80],
+            description=_text(description) or None,
+            start_date=_text(project.get("start_date")) or None,
+            end_date=_text(project.get("end_date")) or None,
+            highlights=_strings(project.get("highlights")) or None,
+            url=_text(_first(project, "url", "link")) or None,
+            technologies=[t for t in technologies if isinstance(t, str)] if isinstance(technologies, list) else None,
+        ))
+    return out
+
+
+def _skills(data: Dict[str, Any]) -> List[Skill]:
+    out = []
+    for skill in data.get("skills") or []:
+        if isinstance(skill, str) and skill.strip():
+            out.append(Skill(name=skill.strip()))
+        elif isinstance(skill, dict) and _text(skill.get("name")):
+            out.append(Skill(name=_text(skill.get("name")), category=skill.get("category") or None))
+    return out
+
+
+def _each(items: Any, build, label: str) -> List[Any]:
+    """Build every entry it can. One bad entry costs that entry, not the resume."""
+    out = []
+    for item in items or []:
+        if not isinstance(item, dict):
+            continue
+        try:
+            out.append(build(item))
+        except Exception as exc:
+            logger.warning("Skipped one %s entry that did not validate: %s", label, exc)
+    return out
+
+
+def resume_from_extraction(data: Dict[str, Any], text: str) -> ResumeData:
+    """``ResumeData`` from an extractor's result, keeping every section."""
+    personal = data.get("personal_info") or {}
+    if not isinstance(personal, dict):
+        personal = {"name": str(personal)}
+    languages = []
+    for lang in data.get("languages") or []:
+        if isinstance(lang, str) and lang.strip():
+            languages.append(Language(name=lang.strip()))
+        elif isinstance(lang, dict) and _text(lang.get("name")):
+            languages.append(Language(name=_text(lang.get("name")), proficiency=lang.get("proficiency") or None))
+
+    return ResumeData(
+        personal_info=PersonalInfo(
+            name=_text(personal.get("name")),
+            email=_text(personal.get("email")),
+            phone=_text(personal.get("phone")),
+            location=_text(personal.get("location")),
+            linkedin=_text(personal.get("linkedin") or personal.get("linkedin_url")),
+            github=_text(personal.get("github")) or None,
+            website=_text(personal.get("website")) or None,
+            # The model extracts a summary; dropping it cost the candidate
+            # their headline (and its industry signal in the search embedding).
+            summary=_text(personal.get("summary")),
+        ),
+        education=_each(data.get("education"), _education, "education"),
+        experience=_each(data.get("experience"), _experience, "experience"),
+        skills=_skills(data),
+        projects=_projects(data),
+        certifications=_certifications(data),
+        languages=languages,
+        military=_each(data.get("military"), lambda m: Military(**m), "military"),
+        raw_text=text,
+    )
+
+
+def is_empty(resume: ResumeData) -> bool:
+    """True when an extractor returned a shell with nothing in it."""
+    info = resume.personal_info
+    has_person = bool(info and (info.name or info.email or info.phone))
+    return not (
+        has_person or resume.experience or resume.education or resume.skills
+        or resume.military or resume.certifications or resume.projects
+    )
