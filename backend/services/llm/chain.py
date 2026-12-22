@@ -98,3 +98,30 @@ def build_chain(settings, order: Optional[str] = None) -> ProviderChain:
             providers.append(available[name](model or None))
     logger.info("LLM provider chain: %s", [p.name for p in providers] or "EMPTY")
     return ProviderChain(providers)
+
+
+def build_image_chain(settings) -> ProviderChain:
+    """The providers that may be sent pictures of resume pages.
+
+    Scans, photos and screenshots have no text to send, so the page image goes
+    to a hosted model that can read it (utils/resume_parsing/image_reading.py).
+    Who may receive one is decided here and nowhere else:
+
+    * only a provider that is already in the resume-parsing chain, so an
+      image never reaches anyone the resume's text would not reach anyway. An
+      install that keeps parsing local (``LLM_PROVIDER_ORDER_RESUME_PARSING=ollama``)
+      sends no image, whatever other keys it holds;
+    * only a provider that declares ``accepts_images``;
+    * never Ollama, whatever the order says. The local model is not sent
+      images; such an install reads scans with OCR on its own hardware.
+
+    Empty when ``IMAGE_READING_ENABLED`` is false. An empty chain means OCR
+    alone, which is how every install behaved before this existed.
+    """
+    if not getattr(settings, "image_reading_enabled", True):
+        return ProviderChain([])
+    order = getattr(settings, "llm_provider_order_resume_parsing", "") or None
+    parsing = build_chain(settings, order=order)
+    return ProviderChain(
+        [p for p in parsing.providers if getattr(p, "accepts_images", False) and p.name != "ollama"]
+    )

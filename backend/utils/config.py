@@ -78,6 +78,12 @@ class Settings(BaseSettings):
             "openrouter:google/gemini-3.1-flash-lite,anthropic,ollama",
         )
     )
+    # Scans, photos and screenshots: send the page image to the hosted parsing
+    # model to be read, with OCR as a second reader (image_reading.py). Images
+    # only ever go to a hosted provider already in the parsing chain above and
+    # never to Ollama, so a local-only install sends none whatever this says.
+    # Set false to read pictures with OCR alone.
+    image_reading_enabled: bool = Field(default=os.getenv("IMAGE_READING_ENABLED", "true").lower() == "true")
     # ATS Phase E job description drafts. Empty means the default chain.
     llm_provider_order_job_description: str = Field(
         default=os.getenv("LLM_PROVIDER_ORDER_JOB_DESCRIPTION", "")

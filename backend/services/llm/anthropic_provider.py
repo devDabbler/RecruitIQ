@@ -46,6 +46,8 @@ class AnthropicProvider(LLMProvider):
     ) -> LLMResult:
         import anthropic
 
+        if kwargs.get("images"):
+            raise ProviderError(self.name, "this provider is not set up to read page images")
         client = self._get_client()
         use_model = model or self.model
         request: dict = {

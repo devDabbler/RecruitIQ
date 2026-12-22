@@ -60,6 +60,10 @@ class LLMProvider:
 
     name: str = "base"
     model: str = ""
+    # True only for a hosted provider whose ``generate`` takes ``images``
+    # (page pictures as data URLs). The image chain is built from this flag,
+    # so a provider that leaves it False is never handed a picture.
+    accepts_images: bool = False
 
     async def generate(
         self,

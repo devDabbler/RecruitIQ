@@ -55,7 +55,10 @@ loopback and there is no CORS configuration anywhere.
 test showed how much the old one got wrong. A file reader turns the upload
 into text without respelling anything: sidebars are read one column at a
 time, ruled tables row by row, old `.doc` and RTF files natively, and scans,
-phone photos and screenshots through OCR. A model then copies that text into
+phone photos and screenshots through OCR. A scanned page is also sent, as a
+picture, to the hosted model, whose reading is the one that gets parsed; the
+words it and OCR disagree on are stored with the result (a private install
+sends no picture and reads scans with OCR alone). A model then copies that text into
 a fixed answer format, word for word, and nothing rewrites its answer
 afterwards. spaCy and regex extractors run only when the model returns
 nothing usable. Last, a check with no model in it compares every job title,
@@ -236,6 +239,12 @@ OLLAMA_CHAT_TIMEOUT=120
 The last two are for parsing. Ollama's default context window is 4,096
 tokens, and it drops the start of anything longer without saying so; a small
 model also needs more than 20 seconds to write out a long resume.
+
+Scans and photos need nothing further. A picture of a page is only ever sent
+to a hosted provider that is in the parsing order, and never to Ollama, so
+with the settings above no picture leaves the server and scans are read with
+OCR (`tesseract`) on it. `IMAGE_READING_ENABLED=false` turns picture reading
+off on an install that does use a hosted model.
 
 Embeddings already run on Ollama. The transparency page reads this
 configuration and reports when no resume text leaves the server. The only

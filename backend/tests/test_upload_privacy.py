@@ -290,6 +290,13 @@ def test_demo_role_can_read_the_upload_policy(demo_client):
     assert policy["parse_writes_nothing"] is True
     assert policy["parser_providers"], "the parser's provider chain is published"
 
+    # Scans and photos: the page says pictures are sent exactly when a hosted
+    # provider can receive them, and never names one that does not already
+    # receive the resume text.
+    image = policy["image_reading"]
+    assert image["sends_images"] == bool(image["providers"])
+    assert {p.split(":")[0] for p in image["providers"]} <= set(policy["hosted_providers"])
+
 
 def test_policy_text_has_no_em_dashes(demo_client):
     body = demo_client.get("/api/transparency/upload-policy").text

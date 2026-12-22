@@ -12,7 +12,7 @@ import json
 import logging
 import random
 import time
-from typing import Any, Optional
+from typing import Any, List, Optional
 
 import httpx
 
@@ -22,6 +22,8 @@ logger = logging.getLogger(__name__)
 
 
 class OpenAICompatProvider(LLMProvider):
+    accepts_images = True
+
     def __init__(
         self,
         name: str,
@@ -54,8 +56,13 @@ class OpenAICompatProvider(LLMProvider):
         max_tokens: Optional[int] = None,
         json_schema: Optional[SchemaLike] = None,
         model: Optional[str] = None,
+        images: Optional[List[str]] = None,
+        temperature: Optional[float] = None,
         **kwargs: Any,
     ) -> LLMResult:
+        """``images`` are data URLs (``data:image/jpeg;base64,...``) attached
+        to the user message in the OpenAI content-parts format. They are used
+        for reading scanned resume pages and nothing else."""
         use_model = model or self.model
         messages = []
         if system:
@@ -67,11 +74,19 @@ class OpenAICompatProvider(LLMProvider):
                 f"{prompt}\n\nReturn ONLY a valid JSON object conforming to this JSON schema"
                 f" — no code fences, no explanations:\n{json.dumps(schema)}"
             )
-        messages.append({"role": "user", "content": user_content})
+        if images:
+            messages.append({"role": "user", "content": [
+                {"type": "text", "text": user_content},
+                *({"type": "image_url", "image_url": {"url": url}} for url in images),
+            ]})
+        else:
+            messages.append({"role": "user", "content": user_content})
 
         payload: dict = {"model": use_model, "messages": messages}
         if max_tokens:
             payload["max_tokens"] = int(max_tokens)
+        if temperature is not None:
+            payload["temperature"] = float(temperature)
 
         headers = {
             "Authorization": f"Bearer {self.api_key}",

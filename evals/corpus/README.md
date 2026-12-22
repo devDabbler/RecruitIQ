@@ -88,6 +88,15 @@ job, and original lines missing from the result. The eval judges those flags
 against the persona: how many wrong values were flagged, how many got through,
 and how many flags landed on values that were right.
 
+**Who read the pictures.** A scan, a photo or a screenshot has no text in it.
+OCR on the server reads it, and in a `production` run the page picture is
+also sent to the hosted model, whose reading is the one that gets parsed
+(`backend/utils/resume_parsing/image_reading.py`). The report counts how many
+picture files each reader read and how many places the two disagree. The
+check above compares a result with the text that was read, so it cannot see
+a misreading; the disagreement between two readers is what points at one.
+The free modes have no hosted model, so they read pictures with OCR alone.
+
 ## Running it
 
 ```powershell
@@ -102,9 +111,13 @@ poetry run python evals/run_corpus_eval.py --label baseline --mode perfect-model
 # free: local Ollama model only
 poetry run python evals/run_corpus_eval.py --label baseline --mode local
 
-# paid: the hosted model production uses (prints an estimate, needs the flag)
+# paid: the hosted model production uses (prints an estimate, needs the flag).
+# Scans and photos are sent to it as page pictures as well, as in production.
 poetry run python evals/run_corpus_eval.py --label baseline --mode production --confirm-spend
 ```
+
+To measure the hosted model with OCR as the only reader, set
+`IMAGE_READING_ENABLED=false` for the run.
 
 Each run is saved as `evals/corpus_results/<label>-<mode>.json`, and
 `evals/corpus_results.md` is rebuilt with one column per saved run. Use a new

@@ -3556,6 +3556,33 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /**
+         * ImageReadingPolicy
+         * @description Whether pictures of resume pages leave this server, and to whom.
+         *
+         *     Read from `build_image_chain`, the same function the parser asks, so the
+         *     page cannot say one thing while the parser does another.
+         *     `test_image_reading` checks both ends: a file with selectable text is
+         *     never rendered or sent, and no picture is ever offered to the local model.
+         */
+        ImageReadingPolicy: {
+            /** Applies To */
+            applies_to: string;
+            /** Max Pages */
+            max_pages: number;
+            /** Never Sent */
+            never_sent: string[];
+            /** Ocr Installed */
+            ocr_installed: boolean;
+            /** Providers */
+            providers: string[];
+            /** Second Reader */
+            second_reader: string;
+            /** Sends Images */
+            sends_images: boolean;
+            /** What Is Sent */
+            what_is_sent: string;
+        };
         /** InterviewListItem */
         InterviewListItem: {
             /** Application Id */
@@ -4976,6 +5003,7 @@ export interface components {
             hosted_providers: string[];
             /** Identifying Fields Removed */
             identifying_fields_removed: string[];
+            image_reading: components["schemas"]["ImageReadingPolicy"];
             /** Matching Reads */
             matching_reads: string[];
             /** Model Calls After Parse */
