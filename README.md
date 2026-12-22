@@ -98,7 +98,13 @@ repair layer is scoped to exactly the tier that needs it.
 
 **Which model parses resumes is decided by benchmark, not vibes.** The eval
 harness (`evals/`) runs 30 synthetic hand-labeled resumes through the exact
-production prompt, schema, and token budget, and scores field-by-field:
+production prompt, schema, and token budget, and scores field-by-field.
+That benchmark starts from plain text and checks eight summary fields, so it
+measures the model, not the parser. A second, harder eval
+(`evals/corpus/README.md`, results in `evals/corpus_results.md`) sends real
+PDF, Word, scanned and photographed files through the full upload path and
+checks every job title, employer, date and bullet, and it scores far lower.
+The parser rebuild is measured against that one. The model benchmark:
 
 | | overall | median latency | $/1k resumes |
 |---|---|---|---|
