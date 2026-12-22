@@ -1,0 +1,37 @@
+Priya Raman
+Austin, TX | (512) 555-0114 | priya.raman@example.com | linkedin.com/in/priya-raman-example
+
+SUMMARY
+Backend engineer with eleven years of experience building logistics and billing systems, most recently leading a platform team.
+
+EXPERIENCE
+Senior Software Engineer, BrightPath Logistics, Austin, TX
+Jun 2021 – Present
+- Led a team of 6 engineers rebuilding the dispatch platform in TypeScript and PostgreSQL, cutting median route-planning time from 14 seconds to 3
+- Designed an event-driven billing service on AWS Lambda that processes 2.4M invoices a month with 99.98% uptime
+- Introduced GitHub Actions pipelines and trunk-based development, reducing release lead time from 9 days to 1
+
+Software Engineer, DataForge Systems, Dallas, TX
+Feb 2018 – May 2021
+- Built a JavaScript SDK used by 140 customer integrations and wrote the public API reference
+- Migrated a MySQL monolith to PostgreSQL with zero downtime across 3 maintenance windows
+- Ran a pilot of feature flags that became the standard rollout process for 5 product teams
+
+Junior Developer, McAllister & Reyes Consulting, Houston, TX
+Aug 2015 – Jan 2018
+- Developed internal reporting tools in Python and Django for a 40-person consulting practice
+- Automated a weekly client data export that had taken an analyst 6 hours to prepare by hand
+
+EDUCATION
+Bachelor of Science in Computer Science, University of Houston, 2015
+
+CERTIFICATIONS
+AWS Certified Solutions Architect - Associate, Amazon Web Services, 2022
+Certified Kubernetes Application Developer, Cloud Native Computing Foundation, 2023
+
+PROJECTS
+OpenRoute Visualizer: Open-source map tool for comparing delivery routes, built with React and Mapbox
+PagerLite: On-call rotation bot for Slack used by 30 small teams
+
+SKILLS
+TypeScript, JavaScript, Python, PostgreSQL, AWS, Docker, Kubernetes, GitHub Actions

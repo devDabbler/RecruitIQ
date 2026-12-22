@@ -1,0 +1,232 @@
+[
+  {
+    "file": "c01-txt.txt",
+    "persona": "c01",
+    "variant": "txt"
+  },
+  {
+    "file": "c01-pdf-single.pdf",
+    "persona": "c01",
+    "variant": "pdf_single"
+  },
+  {
+    "file": "c01-pdf-two-column.pdf",
+    "persona": "c01",
+    "variant": "pdf_two_column"
+  },
+  {
+    "file": "c01-docx.docx",
+    "persona": "c01",
+    "variant": "docx"
+  },
+  {
+    "file": "c01-pdf-scan.pdf",
+    "persona": "c01",
+    "variant": "pdf_scan"
+  },
+  {
+    "file": "c02-pdf-single.pdf",
+    "persona": "c02",
+    "variant": "pdf_single"
+  },
+  {
+    "file": "c02-pdf-table.pdf",
+    "persona": "c02",
+    "variant": "pdf_table"
+  },
+  {
+    "file": "c02-docx-table.docx",
+    "persona": "c02",
+    "variant": "docx_table"
+  },
+  {
+    "file": "c02-docx-two-column.docx",
+    "persona": "c02",
+    "variant": "docx_two_column"
+  },
+  {
+    "file": "c03-pdf-single.pdf",
+    "persona": "c03",
+    "variant": "pdf_single"
+  },
+  {
+    "file": "c03-docx.docx",
+    "persona": "c03",
+    "variant": "docx"
+  },
+  {
+    "file": "c03-jpg-photo.jpg",
+    "persona": "c03",
+    "variant": "jpg_photo"
+  },
+  {
+    "file": "c03-doc-legacy.doc",
+    "persona": "c03",
+    "variant": "doc_legacy"
+  },
+  {
+    "file": "c04-pdf-two-column.pdf",
+    "persona": "c04",
+    "variant": "pdf_two_column"
+  },
+  {
+    "file": "c04-docx-two-column.docx",
+    "persona": "c04",
+    "variant": "docx_two_column"
+  },
+  {
+    "file": "c04-pdf-table.pdf",
+    "persona": "c04",
+    "variant": "pdf_table"
+  },
+  {
+    "file": "c05-txt.txt",
+    "persona": "c05",
+    "variant": "txt"
+  },
+  {
+    "file": "c05-pdf-single.pdf",
+    "persona": "c05",
+    "variant": "pdf_single"
+  },
+  {
+    "file": "c05-docx.docx",
+    "persona": "c05",
+    "variant": "docx"
+  },
+  {
+    "file": "c05-pdf-scan.pdf",
+    "persona": "c05",
+    "variant": "pdf_scan"
+  },
+  {
+    "file": "c06-pdf-single.pdf",
+    "persona": "c06",
+    "variant": "pdf_single"
+  },
+  {
+    "file": "c06-docx-table.docx",
+    "persona": "c06",
+    "variant": "docx_table"
+  },
+  {
+    "file": "c06-doc-legacy.doc",
+    "persona": "c06",
+    "variant": "doc_legacy"
+  },
+  {
+    "file": "c07-pdf-single.pdf",
+    "persona": "c07",
+    "variant": "pdf_single"
+  },
+  {
+    "file": "c07-pdf-two-column.pdf",
+    "persona": "c07",
+    "variant": "pdf_two_column"
+  },
+  {
+    "file": "c07-docx.docx",
+    "persona": "c07",
+    "variant": "docx"
+  },
+  {
+    "file": "c07-png-screenshot.png",
+    "persona": "c07",
+    "variant": "png_screenshot"
+  },
+  {
+    "file": "c08-pdf-single.pdf",
+    "persona": "c08",
+    "variant": "pdf_single"
+  },
+  {
+    "file": "c08-pdf-two-column.pdf",
+    "persona": "c08",
+    "variant": "pdf_two_column"
+  },
+  {
+    "file": "c08-docx.docx",
+    "persona": "c08",
+    "variant": "docx"
+  },
+  {
+    "file": "c08-jpg-photo.jpg",
+    "persona": "c08",
+    "variant": "jpg_photo"
+  },
+  {
+    "file": "c09-pdf-single.pdf",
+    "persona": "c09",
+    "variant": "pdf_single"
+  },
+  {
+    "file": "c09-pdf-table.pdf",
+    "persona": "c09",
+    "variant": "pdf_table"
+  },
+  {
+    "file": "c09-docx-table.docx",
+    "persona": "c09",
+    "variant": "docx_table"
+  },
+  {
+    "file": "c09-pdf-scan.pdf",
+    "persona": "c09",
+    "variant": "pdf_scan"
+  },
+  {
+    "file": "c10-pdf-single.pdf",
+    "persona": "c10",
+    "variant": "pdf_single"
+  },
+  {
+    "file": "c10-pdf-two-column.pdf",
+    "persona": "c10",
+    "variant": "pdf_two_column"
+  },
+  {
+    "file": "c10-docx-two-column.docx",
+    "persona": "c10",
+    "variant": "docx_two_column"
+  },
+  {
+    "file": "c10-doc-legacy.doc",
+    "persona": "c10",
+    "variant": "doc_legacy"
+  },
+  {
+    "file": "c11-docx.docx",
+    "persona": "c11",
+    "variant": "docx"
+  },
+  {
+    "file": "c11-pdf-table.pdf",
+    "persona": "c11",
+    "variant": "pdf_table"
+  },
+  {
+    "file": "c11-jpg-photo.jpg",
+    "persona": "c11",
+    "variant": "jpg_photo"
+  },
+  {
+    "file": "c12-txt.txt",
+    "persona": "c12",
+    "variant": "txt"
+  },
+  {
+    "file": "c12-pdf-single.pdf",
+    "persona": "c12",
+    "variant": "pdf_single"
+  },
+  {
+    "file": "c12-docx-header.docx",
+    "persona": "c12",
+    "variant": "docx_header"
+  },
+  {
+    "file": "c12-png-screenshot.png",
+    "persona": "c12",
+    "variant": "png_screenshot"
+  }
+]

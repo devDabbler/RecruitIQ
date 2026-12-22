@@ -1,0 +1,8 @@
+# The file-based parsing eval scores these files byte for byte, and some PDFs
+# are plain ASCII, so git must never convert their line endings.
+evals/corpus/files/*.pdf binary
+evals/corpus/files/*.docx binary
+evals/corpus/files/*.doc binary
+evals/corpus/files/*.jpg binary
+evals/corpus/files/*.png binary
+evals/corpus/files/*.txt text eol=lf
