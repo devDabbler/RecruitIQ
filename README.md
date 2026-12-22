@@ -126,9 +126,22 @@ rebuild was measured against that one:
 | Invented items, hosted `gemini-3.1-flash-lite` | 15 | 1 |
 | Invented items, local `qwen3:8b` | 264 | 1 |
 
-What is still wrong after the rebuild is almost all OCR: a scan that reads
-"Led a team" as "Leda team" is copied faithfully, and the check cannot see
-it because it compares against the same misread text.
+What was still wrong after the rebuild was almost all OCR: a scan read as
+"Leda team" for "Led a team" was copied faithfully, and the check could not
+see it because it compares against the same misread text. Scanned pages are
+now also read by the hosted model from the page picture, and OCR is kept as a
+second reader whose disagreements are stored with the result. With that, and
+an instruction about school names that wrap in a narrow column, the recorded
+hosted run gets all 46 files fully right with nothing invented (41 before),
+and the eight scans and photos go from 4 fully right to 8. Reading the
+picture costs under a tenth of a cent a page and adds about two seconds to a
+scan. The local-model rows were measured before this and read scans with OCR
+alone, which is also what a private install does.
+
+What that run cannot show: a scan where both readers misread the same word,
+a scanned PDF that carries its own (possibly wrong) text layer, which is
+trusted as text and never looked at as a picture, and anything about real
+resumes, since every file in the corpus is made up.
 
 The model benchmark below is older than the rebuild: it was measured in
 August 2026 with the previous prompt and has not been re-run with the

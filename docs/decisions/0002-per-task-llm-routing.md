@@ -70,6 +70,50 @@ prompt, and it is kept as the record of the original decision.
 The eval runner now reports any readable file the model gave no answer for,
 and refuses to save a run in which every model call failed.
 
+## Amendment, 2026-12-22: scans and photos are read from the page picture
+
+A scan, a photo or a screenshot has no text to send. OCR read those pages on
+the server and misread the odd word ("Led a team" as "Leda team"); the model
+copied the misreading and the accuracy check, which compares the result with
+the same text, could not see it. Four of the eight picture files in the
+file-based eval were imperfect for that reason alone.
+
+Pages with no text layer are now sent to the hosted parsing model as
+pictures, and its transcription is what gets parsed. OCR still runs as a
+second reader, and every word the two disagree on is stored with the parse.
+
+This is the first time anything but text leaves the server, so the routing
+rule is narrower than for text (`build_image_chain`):
+
+- A picture goes only to a hosted provider that is already in the
+  resume-parsing order. Nobody receives a picture who would not receive the
+  resume's text anyway, and an install whose parsing order is `ollama` sends
+  none, with no further setting.
+- Never to Ollama, wherever it sits in the order. A local-only install reads
+  scans with OCR alone.
+- Only the OpenAI-compatible provider is built to send pictures. Claude
+  stays in the parsing order as a text fallback and is not sent pictures.
+- `IMAGE_READING_ENABLED=false` turns it off without touching the order.
+
+A failed picture call falls back to OCR, and the parse records that it did.
+The earlier lesson applies: a hosted model that stops answering must not be
+replaced by something else without anyone being told.
+
+No new model was chosen. `gemini-3.1-flash-lite` accepts images and is on
+OpenRouter's zero-data-retention list (checked 2026-12-22).
+
+Measured on the same 46 files, hosted run before and after:
+
+| | facts correct | files fully right | scans and photos fully right | invented | cost for 46 files |
+|---|---|---|---|---|---|
+| OCR alone | 99.6% | 41 of 46 | 4 of 8 | 1 | $0.095 |
+| model reads the picture, OCR second | 100% | 46 of 46 | 8 of 8 | 0 | $0.103 |
+
+The eight picture calls cost $0.0066 together. The two readers disagreed in
+six places, and each one was an OCR misreading. The fifth file that used to
+be wrong was a school name wrapped onto two lines in a narrow sidebar; the
+parsing instructions now say how to read that.
+
 ## Consequences
 
 - A parsed resume is stored permanently, so the 13-point accuracy gap over
