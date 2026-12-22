@@ -70,7 +70,8 @@ original, then each fact is right or wrong:
 - Certifications and projects are matched by name (common short forms such as
   "PMP" are accepted).
 - Military service counts wherever the parser files it, under experience or
-  under military.
+  under military. A summary of service with no position, dates or duties
+  (branch, rank, clearance, awards) is not a job and is not counted as one.
 
 Anything in the output that the original does not say is counted as
 **invented**: extra jobs, bullets, certifications, projects and schools.
@@ -80,11 +81,23 @@ employers, start dates, end dates, bullets, certifications and projects. A
 file the parser cannot read counts as every fact missed. A file is "perfect"
 only when every one of those facts is right and nothing was invented.
 
+**The parser's own check.** After each parse the parser compares its result
+with the text it read (`backend/utils/resume_parsing/fidelity.py`) and flags
+values that are not there, values that were reworded, dates beside the wrong
+job, and original lines missing from the result. The eval judges those flags
+against the persona: how many wrong values were flagged, how many got through,
+and how many flags landed on values that were right.
+
 ## Running it
 
 ```powershell
 # free: AI switched off, shows text extraction and the non-AI backup path
 poetry run python evals/run_corpus_eval.py --label baseline
+
+# free: a stand-in model that always answers correctly. Whatever is still
+# wrong was done by the parser's own code, so this is the ceiling a real
+# model can reach.
+poetry run python evals/run_corpus_eval.py --label baseline --mode perfect-model
 
 # free: local Ollama model only
 poetry run python evals/run_corpus_eval.py --label baseline --mode local

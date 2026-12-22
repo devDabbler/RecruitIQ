@@ -51,10 +51,17 @@ PostgreSQL database with `pgvector`. The browser only ever talks to Next, which
 holds the session cookie and calls FastAPI server-side - so the API listens on
 loopback and there is no CORS configuration anywhere.
 
-**The resume parsing pipeline** is the part I am most confident in. LLM
-structured extraction against a Pydantic contract, falling back to a regex
-extractor, with a dedicated extractor for military service - because veteran
-resumes describe experience in a format civilian parsers reliably mangle.
+**The resume parsing pipeline** was rebuilt in December 2026, after a harder
+test showed how much the old one got wrong. A file reader turns the upload
+into text without respelling anything: sidebars are read one column at a
+time, ruled tables row by row, old `.doc` and RTF files natively, and scans,
+phone photos and screenshots through OCR. A model then copies that text into
+a fixed answer format, word for word, and nothing rewrites its answer
+afterwards. spaCy and regex extractors run only when the model returns
+nothing usable. Last, a check with no model in it compares every job title,
+employer, date and bullet in the result with the original text and flags
+what was reworded, what is not in the original, dates beside the wrong job,
+and original lines that are missing from the result.
 
 **Candidate-job matching** scores role fit, skill overlap and experience
 independently, then applies cross-domain penalties. A pre-K teacher does not
@@ -101,10 +108,22 @@ harness (`evals/`) runs 30 synthetic hand-labeled resumes through the exact
 production prompt, schema, and token budget, and scores field-by-field.
 That benchmark starts from plain text and checks eight summary fields, so it
 measures the model, not the parser. A second, harder eval
-(`evals/corpus/README.md`, results in `evals/corpus_results.md`) sends real
-PDF, Word, scanned and photographed files through the full upload path and
-checks every job title, employer, date and bullet, and it scores far lower.
-The parser rebuild is measured against that one. The model benchmark:
+(`evals/corpus/README.md`, results in `evals/corpus_results.md`) sends 46
+made-up PDF, Word, scanned and photographed files through the full upload
+path and checks every job title, employer, date and bullet. The parser
+rebuild was measured against that one:
+
+| | old parser | rebuilt parser |
+|---|---|---|
+| Files it could not read | 11 of 46 | 0 of 46 |
+| Facts that survive text extraction | 60% | 99.5% |
+| Facts correct, given a perfect model | 64% | 100% |
+| Facts correct, local `qwen3:8b` | 4% | 99.6% |
+| Invented items, local `qwen3:8b` | 264 | 1 |
+
+The hosted production model has not been scored on this eval yet. The model
+benchmark below is older than the rebuild: it was measured in August 2026
+with the previous prompt and has not been re-run with the current one.
 
 | | overall | median latency | $/1k resumes |
 |---|---|---|---|
@@ -200,15 +219,23 @@ hardware with two settings and an Ollama it runs:
 LLM_PROVIDER_ORDER=ollama
 LLM_PROVIDER_ORDER_RESUME_PARSING=ollama
 OLLAMA_BASE_URL=http://<your-ollama-host>:11434
+OLLAMA_NUM_CTX=8192
+OLLAMA_CHAT_TIMEOUT=120
 ```
+
+The last two are for parsing. Ollama's default context window is 4,096
+tokens, and it drops the start of anything longer without saying so; a small
+model also needs more than 20 seconds to write out a long resume.
 
 Embeddings already run on Ollama. The transparency page reads this
 configuration and reports when no resume text leaves the server. The only
 other outbound calls are the market and salary web searches, which send a job
 title, a place or an employer name, never candidate data, and are off when no
 search key is set.
-The trade-off is parse accuracy: the local 8b model scored 86% of fields in
-the eval against 99% for the hosted winner (`evals/results.md`).
+The trade-off used to be parse accuracy. On the file-based eval the local 8b
+model now gets 99.6% of facts right with those settings
+(`evals/corpus_results.md`); the hosted model has not been scored on that
+eval yet.
 
 An install that holds real candidates also sets `DEPLOYMENT_MODE=internal`
 for both the API and the web process. That turns off the credential-less

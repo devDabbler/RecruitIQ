@@ -6,20 +6,22 @@ checked against the made-up person the file was rendered from. Rebuilt by
 See `evals/corpus/README.md` for what is in the corpus and how scoring works.
 
 A column is one run. `no-ai` runs cost nothing and show what the parser
-does before any model is involved. `production` uses the hosted model the
-live site uses for parsing.
+does before any model is involved. `perfect-model` swaps the model for one
+that always answers correctly, so whatever is still wrong was done by the
+parser's own code. `production` uses the hosted model the live site uses
+for parsing.
 
 ## Headline
 
-| | baseline / no-ai | baseline / local |
-|---|---|---|
-| Recorded | 2026-12-22 15:15 UTC | 2026-12-22 15:20 UTC |
-| Files | 46 | 46 |
-| Files the parser could not read at all | 26 | 11 |
-| Facts that survive text extraction | 60% | 60% |
-| **Final result: facts correct** | **0%** | **4%** |
-| Items in the output that are not in the original | 33 | 264 |
-| Files with every fact right and nothing invented | 0 of 46 | 0 of 46 |
+| | baseline / no-ai | baseline / perfect-model | baseline / local | rebuild / no-ai | rebuild / perfect-model | rebuild / local |
+|---|---|---|---|---|---|---|
+| Recorded | 2026-12-22 15:15 UTC | 2026-12-22 19:55 UTC | 2026-12-22 15:20 UTC | 2026-12-22 20:23 UTC | 2026-12-22 20:22 UTC | 2026-12-22 20:28 UTC |
+| Files | 46 | 46 | 46 | 46 | 46 | 46 |
+| Files the parser could not read at all | 26 | 11 | 11 | 0 | 0 | 0 |
+| Facts that survive text extraction | 60% | 60% | 60% | 99.5% | 99.5% | 99.5% |
+| **Final result: facts correct** | **0%** | **64%** | **4%** | **1%** | **100%** | **99.6%** |
+| Items in the output that are not in the original | 33 | 11 | 264 | 19 | 0 | 1 |
+| Files with every fact right and nothing invented | 0 of 46 | 3 of 46 | 0 of 46 | 0 of 46 | 46 of 46 | 41 of 46 |
 
 "Facts" are job titles, employers, start dates, end dates, bullets,
 certifications and projects. A file the parser could not read counts as
@@ -27,40 +29,63 @@ every fact missed.
 
 ## Final result by kind of fact
 
-| | baseline / no-ai | baseline / local |
-|---|---|---|
-| Job titles | 0% (0/146) | 15% (22/146) |
-| Employers | 0% (0/146) | 6% (9/146) |
-| Start dates | 0% (0/146) | 1% (2/146) |
-| End dates | 0% (0/146) | 3% (5/146) |
-| Bullets (exact wording, right job) | 0% (0/311) | 0% (0/311) |
-| Certifications | 0% (0/80) | 0% (0/80) |
-| Projects | 0% (0/18) | 0% (0/18) |
-| Contact details | 29% (53/184) | 37% (68/184) |
-| Education | 0% (0/150) | 4% (6/150) |
-| Skills | 34% (93/275) | 17% (46/275) |
+| | baseline / no-ai | baseline / perfect-model | baseline / local | rebuild / no-ai | rebuild / perfect-model | rebuild / local |
+|---|---|---|---|---|---|---|
+| Job titles | 0% (0/146) | 73% (106/146) | 15% (22/146) | 0% (0/146) | 100% (146/146) | 100% (146/146) |
+| Employers | 0% (0/146) | 73% (106/146) | 6% (9/146) | 5% (7/146) | 100% (146/146) | 100% (146/146) |
+| Start dates | 0% (0/146) | 73% (106/146) | 1% (2/146) | 0% (0/146) | 100% (146/146) | 100% (146/146) |
+| End dates | 0% (0/146) | 73% (106/146) | 3% (5/146) | 0% (0/146) | 100% (146/146) | 100% (146/146) |
+| Bullets (exact wording, right job) | 0% (0/311) | 69% (216/311) | 0% (0/311) | 0% (0/311) | 100% (311/311) | 99% (307/311) |
+| Certifications | 0% (0/80) | 0% (0/80) | 0% (0/80) | 0% (0/80) | 100% (80/80) | 100% (80/80) |
+| Projects | 0% (0/18) | 0% (0/18) | 0% (0/18) | 0% (0/18) | 100% (18/18) | 100% (18/18) |
+| Contact details | 29% (53/184) | 71% (131/184) | 37% (68/184) | 70% (128/184) | 100% (184/184) | 99% (182/184) |
+| Education | 0% (0/150) | 44% (66/150) | 4% (6/150) | 0% (0/150) | 100% (150/150) | 98% (147/150) |
+| Skills | 34% (93/275) | 74% (203/275) | 17% (46/275) | 92% (253/275) | 100% (275/275) | 100% (275/275) |
 
 ## What happened to the bullets
 
-| | baseline / no-ai | baseline / local |
-|---|---|---|
-| Kept word for word, under the right job | 0 | 0 |
-| Small wording or spelling change | 1 | 1 |
-| Joined to another bullet or cut in pieces | 0 | 0 |
-| Filed under the wrong job | 5 | 2 |
-| Rewritten or damaged | 15 | 7 |
-| Missing | 290 | 301 |
+| | baseline / no-ai | baseline / perfect-model | baseline / local | rebuild / no-ai | rebuild / perfect-model | rebuild / local |
+|---|---|---|---|---|---|---|
+| Kept word for word, under the right job | 0 | 216 | 0 | 0 | 311 | 307 |
+| Small wording or spelling change | 1 | 0 | 1 | 0 | 0 | 4 |
+| Joined to another bullet or cut in pieces | 0 | 0 | 0 | 0 | 0 | 0 |
+| Filed under the wrong job | 5 | 1 | 2 | 33 | 0 | 0 |
+| Rewritten or damaged | 15 | 0 | 7 | 9 | 0 | 0 |
+| Missing | 290 | 94 | 301 | 269 | 0 | 0 |
 
 ## Invented items (in the output, not in the original)
 
-| | baseline / no-ai | baseline / local |
-|---|---|---|
-| Jobs | 26 | 40 |
-| Bullets | 7 | 193 |
-| Certifications | 0 | 0 |
-| Projects | 0 | 0 |
-| Education | 0 | 31 |
-| Skills (listed separately, not in the total) | 13 | 77 |
+| | baseline / no-ai | baseline / perfect-model | baseline / local | rebuild / no-ai | rebuild / perfect-model | rebuild / local |
+|---|---|---|---|---|---|---|
+| Jobs | 26 | 11 | 40 | 18 | 0 | 0 |
+| Bullets | 7 | 0 | 193 | 1 | 0 | 0 |
+| Certifications | 0 | 0 | 0 | 0 | 0 | 0 |
+| Projects | 0 | 0 | 0 | 0 | 0 | 0 |
+| Education | 0 | 0 | 31 | 0 | 0 | 1 |
+| Skills (listed separately, not in the total) | 13 | 2 | 77 | 0 | 0 | 0 |
+
+## The parser's own check
+
+After each parse the parser compares its result with the text it read
+and flags values that are not there, values that were reworded, dates
+beside the wrong job, and original lines missing from the result. This
+table judges those flags against the made-up person: a wrong value is
+one the original does not say. The check reads the same extracted text
+the model did, so it cannot see an OCR misreading; those are the wrong
+values it lets through. In a `perfect-model` run the same misreadings
+show up the other way round, as flags on values that were right: the
+answer is correct and the text it is compared with is not. Runs
+recorded before the check existed show
+"not run".
+
+| | baseline / no-ai | baseline / perfect-model | baseline / local | rebuild / no-ai | rebuild / perfect-model | rebuild / local |
+|---|---|---|---|---|---|---|
+| Values checked | not run | not run | not run | 420 | 1802 | 1761 |
+| Wrong values in the output | not run | not run | not run | 10 | 0 | 5 |
+| Wrong values the check flagged | not run | not run | not run | 80% (8/10) | none to flag | 0% (0/5) |
+| Wrong values it let through | not run | not run | not run | 2 | 0 | 5 |
+| Flags on values that were right | not run | not run | not run | 0 | 6 | 0 |
+| Original lines flagged as missing | not run | not run | not run | 868 | 0 | 21 |
 
 ## By file type: baseline / no-ai
 
@@ -108,6 +133,37 @@ Files the parser could not read:
 - `c11-jpg-photo.jpg`: ValueError: Failed to parse resume: Unsupported file type: c11-jpg-photo.jpg
 - `c12-png-screenshot.png`: ValueError: Failed to parse resume: Unsupported file type: c12-png-screenshot.png
 
+## By file type: baseline / perfect-model
+
+| File type | Files | Could not read | Facts in text | Final result | Invented | Perfect |
+|---|---|---|---|---|---|---|
+| plain text file | 3 | 0 | 100% | 90% | 1 | 1 |
+| PDF, one column, dates right-aligned | 10 | 0 | 63% | 83% | 5 | 1 |
+| PDF with a sidebar next to the job history | 5 | 0 | 50% | 72% | 2 | 0 |
+| PDF where jobs sit in a table with borders | 4 | 0 | 63% | 90% | 0 | 0 |
+| scanned PDF (pictures of pages, no text inside) | 3 | 3 | 0% | 0% | 0 | 0 |
+| Word file, one column | 6 | 0 | 100% | 71% | 2 | 0 |
+| Word file where jobs sit in a table | 3 | 0 | 100% | 90% | 1 | 0 |
+| Word file with a sidebar (two-cell table) | 3 | 0 | 100% | 93% | 0 | 0 |
+| Word file with contact details in the page header | 1 | 0 | 100% | 100% | 0 | 1 |
+| old Word .doc file | 3 | 3 | 0% | 0% | 0 | 0 |
+| phone photo of a printed page (JPG) | 3 | 3 | 0% | 0% | 0 | 0 |
+| screenshot of a resume (PNG) | 2 | 2 | 0% | 0% | 0 | 0 |
+
+Files the parser could not read:
+
+- `c01-pdf-scan.pdf`: ValueError: Failed to parse resume: Insufficient text extracted from file: 0 characters
+- `c03-jpg-photo.jpg`: ValueError: Failed to parse resume: Unsupported file type: c03-jpg-photo.jpg
+- `c03-doc-legacy.doc`: ValueError: Failed to parse resume: "There is no item named 'word/document.xml' in the archive"
+- `c05-pdf-scan.pdf`: ValueError: Failed to parse resume: Insufficient text extracted from file: 0 characters
+- `c06-doc-legacy.doc`: ValueError: Failed to parse resume: "There is no item named 'word/document.xml' in the archive"
+- `c07-png-screenshot.png`: ValueError: Failed to parse resume: Unsupported file type: c07-png-screenshot.png
+- `c08-jpg-photo.jpg`: ValueError: Failed to parse resume: Unsupported file type: c08-jpg-photo.jpg
+- `c09-pdf-scan.pdf`: ValueError: Failed to parse resume: Insufficient text extracted from file: 0 characters
+- `c10-doc-legacy.doc`: ValueError: Failed to parse resume: "There is no item named 'word/document.xml' in the archive"
+- `c11-jpg-photo.jpg`: ValueError: Failed to parse resume: Unsupported file type: c11-jpg-photo.jpg
+- `c12-png-screenshot.png`: ValueError: Failed to parse resume: Unsupported file type: c12-png-screenshot.png
+
 ## By file type: baseline / local
 
 | File type | Files | Could not read | Facts in text | Final result | Invented | Perfect |
@@ -140,3 +196,56 @@ Files the parser could not read:
 - `c12-png-screenshot.png`: ValueError: Failed to parse resume: Unsupported file type: c12-png-screenshot.png
 
 AI calls: 35 (ollama:qwen3:8b x35), 0 tokens in, 0 out, $0.0000. Provider order: `ollama`.
+
+## By file type: rebuild / no-ai
+
+| File type | Files | Could not read | Facts in text | Final result | Invented | Perfect |
+|---|---|---|---|---|---|---|
+| plain text file | 3 | 0 | 100% | 2% | 0 | 0 |
+| PDF, one column, dates right-aligned | 10 | 0 | 100% | 1% | 2 | 0 |
+| PDF with a sidebar next to the job history | 5 | 0 | 100% | 0% | 2 | 0 |
+| PDF where jobs sit in a table with borders | 4 | 0 | 100% | 0% | 7 | 0 |
+| scanned PDF (pictures of pages, no text inside) | 3 | 0 | 99% | 1% | 0 | 0 |
+| Word file, one column | 6 | 0 | 100% | 1% | 3 | 0 |
+| Word file where jobs sit in a table | 3 | 0 | 100% | 1% | 0 | 0 |
+| Word file with a sidebar (two-cell table) | 3 | 0 | 100% | 0% | 1 | 0 |
+| Word file with contact details in the page header | 1 | 0 | 100% | 0% | 0 | 0 |
+| old Word .doc file | 3 | 0 | 100% | 2% | 1 | 0 |
+| phone photo of a printed page (JPG) | 3 | 0 | 98% | 0% | 3 | 0 |
+| screenshot of a resume (PNG) | 2 | 0 | 91% | 0% | 0 | 0 |
+
+## By file type: rebuild / perfect-model
+
+| File type | Files | Could not read | Facts in text | Final result | Invented | Perfect |
+|---|---|---|---|---|---|---|
+| plain text file | 3 | 0 | 100% | 100% | 0 | 3 |
+| PDF, one column, dates right-aligned | 10 | 0 | 100% | 100% | 0 | 10 |
+| PDF with a sidebar next to the job history | 5 | 0 | 100% | 100% | 0 | 5 |
+| PDF where jobs sit in a table with borders | 4 | 0 | 100% | 100% | 0 | 4 |
+| scanned PDF (pictures of pages, no text inside) | 3 | 0 | 99% | 100% | 0 | 3 |
+| Word file, one column | 6 | 0 | 100% | 100% | 0 | 6 |
+| Word file where jobs sit in a table | 3 | 0 | 100% | 100% | 0 | 3 |
+| Word file with a sidebar (two-cell table) | 3 | 0 | 100% | 100% | 0 | 3 |
+| Word file with contact details in the page header | 1 | 0 | 100% | 100% | 0 | 1 |
+| old Word .doc file | 3 | 0 | 100% | 100% | 0 | 3 |
+| phone photo of a printed page (JPG) | 3 | 0 | 98% | 100% | 0 | 3 |
+| screenshot of a resume (PNG) | 2 | 0 | 91% | 100% | 0 | 2 |
+
+## By file type: rebuild / local
+
+| File type | Files | Could not read | Facts in text | Final result | Invented | Perfect |
+|---|---|---|---|---|---|---|
+| plain text file | 3 | 0 | 100% | 100% | 0 | 3 |
+| PDF, one column, dates right-aligned | 10 | 0 | 100% | 100% | 0 | 10 |
+| PDF with a sidebar next to the job history | 5 | 0 | 100% | 100% | 1 | 4 |
+| PDF where jobs sit in a table with borders | 4 | 0 | 100% | 100% | 0 | 4 |
+| scanned PDF (pictures of pages, no text inside) | 3 | 0 | 99% | 99% | 0 | 2 |
+| Word file, one column | 6 | 0 | 100% | 100% | 0 | 6 |
+| Word file where jobs sit in a table | 3 | 0 | 100% | 100% | 0 | 3 |
+| Word file with a sidebar (two-cell table) | 3 | 0 | 100% | 100% | 0 | 3 |
+| Word file with contact details in the page header | 1 | 0 | 100% | 100% | 0 | 1 |
+| old Word .doc file | 3 | 0 | 100% | 100% | 0 | 3 |
+| phone photo of a printed page (JPG) | 3 | 0 | 98% | 98% | 0 | 2 |
+| screenshot of a resume (PNG) | 2 | 0 | 91% | 92% | 0 | 0 |
+
+AI calls: 46 (ollama:qwen3:8b x46), 0 tokens in, 0 out, $0.0000. Provider order: `ollama`.
