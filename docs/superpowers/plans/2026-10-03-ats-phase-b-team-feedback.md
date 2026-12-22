@@ -6840,9 +6840,9 @@ git fetch origin
 Deploy with the Bash tool:
 
 ```bash
-ssh root@157.245.233.229 "free -h"
-ssh root@157.245.233.229 "pgrep -fa '[d]eploy.sh' || echo none"
-ssh root@157.245.233.229 "/opt/recruitiq/app/scripts/deploy.sh"
+ssh recruitiq-prod "free -h"
+ssh recruitiq-prod "pgrep -fa '[d]eploy.sh' || echo none"
+ssh recruitiq-prod "/opt/recruitiq/app/scripts/deploy.sh"
 ```
 
 Expected: at least 500M available; no deploy running; `==> deployed <sha>` matching `git rev-parse --short origin/main`. The deploy runs `alembic upgrade head` (d5f9b2c3e4a5).
@@ -6850,7 +6850,7 @@ Expected: at least 500M available; no deploy running; `==> deployed <sha>` match
 Then the non-destructive prod follow-up:
 
 ```bash
-ssh root@157.245.233.229 "sudo -u recruitiq bash -c 'set -a; . /etc/recruitiq/env; set +a; cd /opt/recruitiq/app && .venv/bin/python scripts/seed_demo.py --team-only'"
+ssh recruitiq-prod "sudo -u recruitiq bash -c 'set -a; . /etc/recruitiq/env; set +a; cd /opt/recruitiq/app && .venv/bin/python scripts/seed_demo.py --team-only'"
 ```
 
 Expected: a `team: 6  interviews: N  feedback: M` line with N and M above zero.
@@ -6859,7 +6859,7 @@ Expected: a `team: 6  interviews: N  feedback: M` line with N and M above zero.
 
 ```bash
 curl -sS -o /dev/null -w "home %{http_code}\n" https://recruitiq.io/
-ssh root@157.245.233.229 'curl -sS http://127.0.0.1:8020/health; echo
+ssh recruitiq-prod 'curl -sS http://127.0.0.1:8020/health; echo
 TOKEN=$(curl -s -X POST http://127.0.0.1:8020/auth/demo | grep -o "\"access_token\":\"[^\"]*\"" | cut -d\" -f4)
 echo "team (expect no @):"; curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8020/api/team/users | grep -c "@" || true
 echo "interviews:"; curl -s -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:8020/api/interviews?scope=pending" | head -c 300; echo

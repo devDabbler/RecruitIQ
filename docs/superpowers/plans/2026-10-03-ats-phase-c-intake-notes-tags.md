@@ -5020,8 +5020,8 @@ git fetch origin
 Deploy with the Bash tool:
 
 ```bash
-ssh root@157.245.233.229 "free -h; pgrep -fa '[d]eploy.sh' || echo no-deploy-running"
-ssh root@157.245.233.229 "/opt/recruitiq/app/scripts/deploy.sh"
+ssh recruitiq-prod "free -h; pgrep -fa '[d]eploy.sh' || echo no-deploy-running"
+ssh recruitiq-prod "/opt/recruitiq/app/scripts/deploy.sh"
 ```
 
 Expected: at least 500M available first, no deploy already running, and `==> deployed <sha>` matching `git rev-parse --short origin/main`.
@@ -5030,7 +5030,7 @@ Expected: at least 500M available first, no deploy already running, and `==> dep
 
 ```bash
 curl -sS -o /dev/null -w "home %{http_code}\n" https://recruitiq.io/
-ssh root@157.245.233.229 'curl -sS http://127.0.0.1:8020/health; echo; J=$(curl -s "http://127.0.0.1:8020/api/jobs/?page_size=1" | grep -o "\"id\":[0-9]*" | head -1 | cut -d: -f2); echo "job=$J"; curl -s "http://127.0.0.1:8020/api/jobs/$J" | grep -o "\"active_applications\":[0-9]*"; curl -s "http://127.0.0.1:8020/api/candidates/export.csv?job_id=$J" | head -2; curl -s http://127.0.0.1:8020/api/tags | head -c 200; echo'
+ssh recruitiq-prod 'curl -sS http://127.0.0.1:8020/health; echo; J=$(curl -s "http://127.0.0.1:8020/api/jobs/?page_size=1" | grep -o "\"id\":[0-9]*" | head -1 | cut -d: -f2); echo "job=$J"; curl -s "http://127.0.0.1:8020/api/jobs/$J" | grep -o "\"active_applications\":[0-9]*"; curl -s "http://127.0.0.1:8020/api/candidates/export.csv?job_id=$J" | head -2; curl -s http://127.0.0.1:8020/api/tags | head -c 200; echo'
 curl -sS -o /dev/null -w "candidates %{http_code}\n" https://recruitiq.io/candidates
 curl -sS -o /dev/null -w "upload %{http_code}\n" https://recruitiq.io/upload
 ```

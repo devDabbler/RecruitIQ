@@ -10,8 +10,8 @@
 # exists to prevent. Run --check from time to time rather than assuming.
 #
 # After updating, copy to the droplet and reload:
-#   scp deploy/cloudflare-realip.conf root@HOST:/etc/nginx/snippets/
-#   ssh root@HOST 'nginx -t && systemctl reload nginx'
+#   scp deploy/cloudflare-realip.conf recruitiq-prod:/etc/nginx/snippets/
+#   ssh recruitiq-prod 'nginx -t && systemctl reload nginx'
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

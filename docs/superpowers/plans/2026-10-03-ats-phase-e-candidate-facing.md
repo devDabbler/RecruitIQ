@@ -5421,8 +5421,8 @@ git fetch origin
 Deploy with the Bash tool:
 
 ```bash
-ssh root@157.245.233.229 "free -h; pgrep -fa '[d]eploy.sh' || echo no-deploy-running"
-ssh root@157.245.233.229 "/opt/recruitiq/app/scripts/deploy.sh"
+ssh recruitiq-prod "free -h; pgrep -fa '[d]eploy.sh' || echo no-deploy-running"
+ssh recruitiq-prod "/opt/recruitiq/app/scripts/deploy.sh"
 ```
 
 Expected: at least 500M available and no other deploy running first; `==> deployed <sha>` matching `git rev-parse --short origin/main`.
@@ -5431,10 +5431,10 @@ Expected: at least 500M available and no other deploy running first; `==> deploy
 
 ```bash
 curl -sS -o /dev/null -w "home %{http_code}\n" https://recruitiq.io/
-ssh root@157.245.233.229 'curl -sS http://127.0.0.1:8020/health; echo; curl -sS http://127.0.0.1:8020/api/email-templates | head -c 200; echo; curl -sS -o /dev/null -w "public-404 %{http_code}\n" http://127.0.0.1:8020/api/public/status/not-a-real-token-000000'
+ssh recruitiq-prod 'curl -sS http://127.0.0.1:8020/health; echo; curl -sS http://127.0.0.1:8020/api/email-templates | head -c 200; echo; curl -sS -o /dev/null -w "public-404 %{http_code}\n" http://127.0.0.1:8020/api/public/status/not-a-real-token-000000'
 curl -sS -o /dev/null -w "status-page %{http_code}\n" https://recruitiq.io/c/not-a-real-token-000000
 curl -sS -D - -o /dev/null https://recruitiq.io/c/not-a-real-token-000000 | grep -i "set-cookie" || echo "no set-cookie on /c/"
-J=$(ssh root@157.245.233.229 'curl -s "http://127.0.0.1:8020/api/jobs/?page_size=1" | grep -o "\"id\":[0-9]*" | head -1 | cut -d: -f2'); curl -sS -o /dev/null -w "job-stages-redirect %{http_code}\n" "https://recruitiq.io/jobs/$J/stages"
+J=$(ssh recruitiq-prod 'curl -s "http://127.0.0.1:8020/api/jobs/?page_size=1" | grep -o "\"id\":[0-9]*" | head -1 | cut -d: -f2'); curl -sS -o /dev/null -w "job-stages-redirect %{http_code}\n" "https://recruitiq.io/jobs/$J/stages"
 ```
 
 Expected: home 200; health ok; the templates JSON starts with `{"templates":[{"key":"interview_invite"`; public-404 404; status-page 200 (the "not active" page); "no set-cookie on /c/"; the stages page answers 307 or 200 for the demo (redirect back to the job).

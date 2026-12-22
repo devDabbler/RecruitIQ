@@ -324,7 +324,7 @@ def test_a_role_change_takes_effect_on_the_next_request(db_session, staff_users,
     assert client.put("/api/jobs/999999", json={}, headers=headers).status_code == 401
 
 
-# --- internal deployment mode (Fractal pilot, Track 1 #1) ---------------------
+# --- internal deployment mode (pilot plan Track 1 #1) -------------------------
 #
 # DEPLOYMENT_MODE=internal is a company install holding real candidates. The
 # public demo's conveniences (credential-less demo tokens, anonymous reads) are

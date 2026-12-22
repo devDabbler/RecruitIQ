@@ -16,8 +16,8 @@ What a row holds: actor id and role, an action, the subject type and id, the
 candidate it leads back to when one can be resolved, the route template
 ("PUT /api/candidates/{candidate_id}", never the raw URL, whose query string
 can carry a searched name), the field names a change touched, and the
-status code. Never values, never row copies: Slate's audit trigger stored
-full rows and turned its audit table into a second copy of every resume.
+status code. Never values, never row copies: storing full rows
+would turn the audit table into a second copy of every resume.
 
 Handlers that learn something the path does not say (the id of a candidate
 they just created, the fields an update set) call `note`.

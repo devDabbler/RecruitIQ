@@ -14,7 +14,9 @@ changing provider routing or deployment shape.
   another project), Redis on 6380. `.env` at repo root holds dev config.
   Backend: `cd backend && poetry run python -m uvicorn main:app --port 8010`.
   Web: `cd web && npm run dev`.
-- **Prod:** DigitalOcean droplet `157.245.233.229` (SSH as root), shared with
+- **Prod:** DigitalOcean droplet, reached as `ssh recruitiq-prod` (an alias in
+  your own `~/.ssh/config`; this repository is public, so never write the
+  address or login name into it), shared with
   the live SentientTrader trading system. RecruitIQ runs as the `recruitiq`
   user from `/opt/recruitiq/app` under two systemd units (`recruitiq-api` on
   127.0.0.1:8020, `recruitiq-web` on 127.0.0.1:3001) behind nginx. Secrets:
@@ -57,7 +59,7 @@ resumes, ever (spec §6).
 The droplet checkout tracks `main`. After a PR merges:
 
 ```powershell
-ssh root@157.245.233.229 "/opt/recruitiq/app/scripts/deploy.sh"
+ssh recruitiq-prod "/opt/recruitiq/app/scripts/deploy.sh"
 ```
 
 That script is the entire story: git pull, poetry/npm deps, memory-fenced

@@ -8,8 +8,8 @@ that the ranker did not read before: years of recorded work experience and
 the highest recognised degree.
 
 The rules flag, they never reject. A candidate missing a must-have is capped,
-not removed, and the decision stays with a person (Slate auto-rejects; we
-deliberately do not).
+not removed, and the decision stays with a person (auto-reject is
+deliberately not offered).
 
 Unknown is never held against anyone: a candidate with no dated experience has
 unknown years, and a degree the normalizer does not recognise is unknown, and

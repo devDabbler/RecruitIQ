@@ -2661,8 +2661,8 @@ git switch main; git pull --ff-only
 Deploy with the Bash tool:
 
 ```bash
-ssh root@157.245.233.229 "free -h"
-ssh root@157.245.233.229 "/opt/recruitiq/app/scripts/deploy.sh"
+ssh recruitiq-prod "free -h"
+ssh recruitiq-prod "/opt/recruitiq/app/scripts/deploy.sh"
 ```
 
 Expected: at least 500M available first; `==> deployed <sha>` matching `git rev-parse --short origin/main`.
@@ -2671,8 +2671,8 @@ Expected: at least 500M available first; `==> deployed <sha>` matching `git rev-
 
 ```bash
 curl -sS -o /dev/null -w "%{http_code}\n" https://recruitiq.io/
-ssh root@157.245.233.229 "curl -sS http://127.0.0.1:8020/health"
-ssh root@157.245.233.229 "curl -sS http://127.0.0.1:8020/api/jobs/1/pipeline | head -c 400"
+ssh recruitiq-prod "curl -sS http://127.0.0.1:8020/health"
+ssh recruitiq-prod "curl -sS http://127.0.0.1:8020/api/jobs/1/pipeline | head -c 400"
 curl -sS -o /dev/null -w "%{http_code}\n" https://recruitiq.io/jobs/1
 ```
 

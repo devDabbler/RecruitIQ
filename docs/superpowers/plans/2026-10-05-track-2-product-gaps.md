@@ -1,12 +1,12 @@
 # Track 2 - Product gaps, phase by phase
 
-Date: 2026-10-05. Source: gap table in `.claude/audits/2026-10-05-slate-source-review.md`
-(numbers in brackets below are that table's gap numbers) and Track 2 of
-`2026-10-05-fractal-pilot-and-gap-plan.md`.
+Date: 2026-10-05. Source: a private gap review (numbers in
+brackets below are that review's gap numbers) and Track 2 of the private
+pilot plan. Neither is kept in this repository.
 
 Goal: make RecruitIQ easy for a recruiting team to use day to day once it
 runs in house. Track 1 is done except SSO (#4), which is parked until this
-track finishes or Fractal sends identity-provider details.
+track finishes or identity-provider details are available.
 
 **How to run a phase:** one fresh session per phase, one PR per phase:
 
@@ -33,8 +33,7 @@ code says otherwise.
 | 8 | Daily no-movement email digest | 5 | S-M | 7 (shares staff-email plumbing) |
 
 Phases 3, 4 and 5 are independent and small; if a session finishes early,
-the next one can start. Phases 1 then 2 are the headline (Slate's best idea;
-credit Prasnajeet's design in the PR description).
+the next one can start. Phases 1 then 2 are the headline.
 
 Deferred, not in this track: JD from uploaded PDF/Word (10), in-app workflow
 guide (17), audit-trail UI page (14, the data already exists from PR #51),
@@ -96,8 +95,7 @@ transparency trace and "explain match" say exactly which cap applied and why.
   limits of 20 skills per list, 60 chars per skill.
 - Jobs without requirements score **exactly** as today. Pin that with a
   regression test over the seeded jobs before changing `score_pair`.
-- Caps flag, never auto-reject (Slate auto-rejects; we leave the decision to
-  a human).
+- Caps flag, never auto-reject (we leave the decision to a human).
 - Must-have match reuses the existing exact/partial skill matcher in
   `matching_enhancer.py`; a partial match counts as present.
 - Nice-to-haves add weight on top of the existing `skills` score; the legacy

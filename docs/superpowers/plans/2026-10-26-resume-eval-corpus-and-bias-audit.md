@@ -3,7 +3,7 @@
 Date: 2026-10-26
 Status: proposed, not started. Nothing here is built or collected until
 the gates in section 3 are met.
-Sources: `2026-10-05-fractal-pilot-and-gap-plan.md` (pilot controls),
+Sources: the private pilot plan (pilot controls, not in this repository),
 `docs/decisions/0001-llm-provider-chain.md` and `0002-per-task-llm-routing.md`
 (routing), `backend/tests/test_score_baseline.py` (current scoring golden),
 `evals/results.md` (parse eval, 99% hosted vs 86% local).

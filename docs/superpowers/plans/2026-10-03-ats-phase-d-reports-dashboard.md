@@ -3750,8 +3750,8 @@ git fetch origin
 Deploy with the Bash tool:
 
 ```bash
-ssh root@157.245.233.229 "free -h; pgrep -fa '[d]eploy.sh' || echo no-deploy-running"
-ssh root@157.245.233.229 "/opt/recruitiq/app/scripts/deploy.sh"
+ssh recruitiq-prod "free -h; pgrep -fa '[d]eploy.sh' || echo no-deploy-running"
+ssh recruitiq-prod "/opt/recruitiq/app/scripts/deploy.sh"
 ```
 
 Expected: at least 500M available; `==> deployed <sha>` matching `git rev-parse --short origin/main`.
@@ -3761,8 +3761,8 @@ Expected: at least 500M available; `==> deployed <sha>` matching `git rev-parse 
 ```bash
 curl -sS -o /dev/null -w "home %{http_code}\n" https://recruitiq.io/
 curl -sS -o /dev/null -w "reports %{http_code}\n" https://recruitiq.io/reports
-ssh root@157.245.233.229 'curl -sS http://127.0.0.1:8020/health; echo; curl -s http://127.0.0.1:8020/api/reports/dashboard | head -c 300; echo; T=$(curl -s -X POST http://127.0.0.1:8020/auth/demo | grep -o "\"access_token\":\"[^\"]*" | cut -d\" -f4); curl -s -H "Authorization: Bearer $T" http://127.0.0.1:8020/api/reports/summary | head -c 300; echo'
-J=$(ssh root@157.245.233.229 'curl -s "http://127.0.0.1:8020/api/jobs/?page_size=1" | grep -o "\"id\":[0-9]*" | head -1 | cut -d: -f2'); curl -sS -o /dev/null -w "reports for job $J %{http_code}\n" "https://recruitiq.io/reports?job=$J"
+ssh recruitiq-prod 'curl -sS http://127.0.0.1:8020/health; echo; curl -s http://127.0.0.1:8020/api/reports/dashboard | head -c 300; echo; T=$(curl -s -X POST http://127.0.0.1:8020/auth/demo | grep -o "\"access_token\":\"[^\"]*" | cut -d\" -f4); curl -s -H "Authorization: Bearer $T" http://127.0.0.1:8020/api/reports/summary | head -c 300; echo'
+J=$(ssh recruitiq-prod 'curl -s "http://127.0.0.1:8020/api/jobs/?page_size=1" | grep -o "\"id\":[0-9]*" | head -1 | cut -d: -f2'); curl -sS -o /dev/null -w "reports for job $J %{http_code}\n" "https://recruitiq.io/reports?job=$J"
 ```
 
 Expected: 200, 200, health ok, a dashboard body starting `{"generated_at":`, a summary body starting `{"generated_at":`, and 200 for the filtered page. The job id is looked up, never hard-coded (prod has no job 1).
@@ -3772,7 +3772,7 @@ Expected: 200, 200, health ok, a dashboard body starting `{"generated_at":`, a s
 Do not run the prod seed. Report it as pending, with the command for when Sean says yes:
 
 ```bash
-ssh root@157.245.233.229 "sudo -u recruitiq bash -c 'set -a; . /etc/recruitiq/env; set +a; cd /opt/recruitiq/app && .venv/bin/python scripts/seed_demo.py --no-embeddings'"
+ssh recruitiq-prod "sudo -u recruitiq bash -c 'set -a; . /etc/recruitiq/env; set +a; cd /opt/recruitiq/app && .venv/bin/python scripts/seed_demo.py --no-embeddings'"
 ```
 
 ---

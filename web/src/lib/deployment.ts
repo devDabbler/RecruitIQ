@@ -1,5 +1,5 @@
 /**
- * Deployment mode (Fractal pilot, Track 1 #1).
+ * Deployment mode (pilot plan Track 1 #1).
  *
  * `public` is recruitiq.io: a visitor is signed in as the read-only demo
  * account automatically and the shell says so. `internal` is a company

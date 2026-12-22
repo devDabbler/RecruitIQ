@@ -236,7 +236,7 @@ worth an explicit sweep in Phase 1.
 This is the key finding that shapes the deployment design. Sean already operates
 production infrastructure that RecruitIQ can reuse.
 
-### Droplet 1 — `sentient-trader` (157.245.233.229)
+### Droplet 1 — `sentient-trader`
 
 | Property | Value |
 |---|---|
@@ -248,7 +248,7 @@ production infrastructure that RecruitIQ can reuse.
 
 This is the live SentientTrader production host.
 
-### Droplet 2 — `wireguard-ams` (178.128.247.198)
+### Droplet 2 — `wireguard-ams`
 
 1 vCPU, 458 MB RAM, Amsterdam. WireGuard VPN box. **Unusable** for RecruitIQ —
 roughly 4× too small, wrong region, and repurposing kills the VPN.

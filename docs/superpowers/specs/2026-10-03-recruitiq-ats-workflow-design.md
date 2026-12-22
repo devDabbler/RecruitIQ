@@ -2,8 +2,8 @@
 
 Date: 2026-10-03
 Status: approved blueprint (decisions confirmed with Sean the same day)
-Source review: `.claude/audits/2026-10-03-slate-ats-review.md` (Slate, a
-colleague's internal hiring tracker at the same company)
+Source review: private notes on an existing hiring tracker ("the reference
+tracker" below), not kept in this repository
 Supersedes nothing. Extends the portfolio revival spec
 (`2026-08-26-recruitiq-portfolio-revival-design.md`) with a workflow layer.
 
@@ -11,11 +11,12 @@ Supersedes nothing. Extends the portfolio revival spec
 
 Turn RecruitIQ from an evaluation tool (parse, rank, explain) into an
 applicant tracking system that runs the company's real hiring process end to
-end, while keeping the things RecruitIQ already does better than Slate:
+end, while keeping the things RecruitIQ already does better than the
+reference tracker:
 explainable scores, de-identified prompts, a local-model option, and an
 assistant that does not fabricate.
 
-"Mirror Slate, but cleaner, less cluttered, in proper English."
+"Mirror it, but cleaner, less cluttered, in proper English."
 
 ## 2. Decisions
 
@@ -23,14 +24,14 @@ Confirmed with Sean on 2026-10-03:
 
 | Question | Decision |
 |---|---|
-| Default pipeline | Slate's 11 stages. Every job can turn stages off. |
+| Default pipeline | The reference tracker's 11 stages. Every job can turn stages off. |
 | Project layer above jobs | No. `department` on the job is the grouping. |
 | User roles | Four: Admin, Hiring Manager, Hiring Team, Interviewer. |
 | AI score visibility | Interviewers do not see the score until they have submitted feedback on that candidate. Admin, Hiring Manager, and Hiring Team always see it. |
 
 Design decisions made while writing this blueprint:
 
-1. **Rounds and outcomes are different kinds of stage.** Slate lists "Offer
+1. **Rounds and outcomes are different kinds of stage.** The reference tracker lists "Offer
    declined" and "Candidate joined" as stages 10 and 11 and lets you "advance"
    into them, which makes no sense (you cannot pass through "declined" to
    reach "hired"). RecruitIQ keeps all 11 names visible on the timeline, but
@@ -38,7 +39,7 @@ Design decisions made while writing this blueprint:
    the last enabled round lands on the Hired outcome. Reject at any round sets
    the Rejected outcome (an application status, not a stage). Decline is a
    separate action available only at Offer and Offer accepted.
-2. **One application per candidate per job.** Slate clones the candidate row
+2. **One application per candidate per job.** The reference tracker clones the candidate row
    for each role. RecruitIQ already has `job_applications` as the link table,
    so "consider for another role" creates a second application for the same
    candidate. One person, one profile, many pipelines.
@@ -177,7 +178,7 @@ last. That is acceptable for Phase A and revisited if it confuses anyone.
 ## 4. The 11 default stages
 
 Canonical keys, names, kinds, and candidate-facing descriptions. The names
-are the "proper English" versions of Slate's.
+are the "proper English" versions of the reference tracker's.
 
 | # | key | name | kind | description |
 |---|---|---|---|---|
@@ -297,7 +298,7 @@ page, feedback form (1 to 5, recommendation, notes), score hiding for
 interviewers, Team and Settings pages, sidebar navigation, assistant tool
 for pending feedback.
 
-Permission matrix (from Slate, adopted as is):
+Permission matrix (from the reference tracker, adopted as is):
 
 | Action | Admin | Hiring Manager | Hiring Team | Interviewer |
 |---|---|---|---|---|
@@ -369,8 +370,8 @@ Assistant page stays).
   Adding fields to `CandidateApplicationSummary` also requires
   `UPDATE_API_GOLDEN=1` and a line-by-line read of the golden diff.
 - Migrations are verified on a scratch database before the suite runs.
-- The seed script stays self-sufficient and fully synthetic. Slate's seed
-  data contains real names and real job descriptions; none of it is copied.
+- The seed script stays self-sufficient and fully synthetic. No
+  names or job descriptions are copied from any other system.
 - Embedded text does not change in Phases A to D, so no re-embed is needed.
 - The read-only demo must keep working on every screen, including the new
   ones, because visitors from Sean's resume land there.
