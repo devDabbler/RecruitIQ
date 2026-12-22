@@ -18,6 +18,10 @@ Modes
   local       The local Ollama model only. Costs nothing, needs the box up.
   production  The provider order production uses for parsing. This calls a
               paid hosted model, so it refuses to run without --confirm-spend.
+              Scans, photos and screenshots are also sent to that model as
+              page pictures to be read, as production does, with OCR as the
+              second reader; those calls are counted and priced with the rest.
+              Set IMAGE_READING_ENABLED=false to measure OCR alone.
 
 Results go to evals/corpus_results/<label>-<mode>.json, and
 evals/corpus_results.md is rebuilt from every result file in that folder, so
@@ -51,6 +55,10 @@ MODE_ORDER = ["no-ai", "perfect-model", "local", "production"]
 # Measured by evals/run_eval.py for the production parsing model; only used to
 # print a rough figure before a paid run. The real cost is measured afterwards.
 ROUGH_USD_PER_FILE = 0.002
+# Extra for a scan, photo or screenshot: one call that reads the page picture
+# (measured 2026-12-22 at under a tenth of a cent a page).
+ROUGH_USD_PER_PICTURE_FILE = 0.001
+PICTURE_VARIANTS = ("pdf_scan", "jpg_photo", "png_screenshot")
 
 FIELD_LABELS = {
     "job_title": "Job titles",
@@ -202,19 +210,29 @@ def _build_parser(mode: str, calls: List[Dict[str, Any]], seen: Dict[str, Any]):
     from backend.services.llm_service import get_llm_service
 
     service = get_llm_service()
-    chain = service.chain_for("resume_parsing")
-    original = chain.generate
 
-    async def recording_generate(*args, **kwargs):
-        result = await original(*args, **kwargs)
-        calls.append({
-            "provider": result.provider,
-            "model": result.model,
-            "usage": (result.extra or {}).get("usage") or {},
-        })
-        return result
+    def record(chain, kind: str) -> None:
+        original = chain.generate
 
-    chain.generate = recording_generate
+        async def recording_generate(*args, **kwargs):
+            result = await original(*args, **kwargs)
+            calls.append({
+                "kind": kind,
+                "provider": result.provider,
+                "model": result.model,
+                "usage": (result.extra or {}).get("usage") or {},
+            })
+            return result
+
+        chain.generate = recording_generate
+
+    record(service.chain_for("resume_parsing"), "parse")
+    # Production reads scans and photos from the page picture. Local mode has
+    # no provider for that (pictures are never sent to the local model, and
+    # the image chain is drawn from the parsing order set above), so it reads
+    # them with OCR alone.
+    if service.image_chain().providers:
+        record(service.image_chain(), "image")
     order = getattr(service.settings, "llm_provider_order_resume_parsing", "") or service.settings.llm_provider_order
     parser = ResumeParser(llm_service=service)
     _capture_text(parser, seen)
@@ -249,6 +267,7 @@ async def run(mode: str, label: str, only: Optional[List[str]], limit: Optional[
         seconds = time.monotonic() - started
 
         doc = scorer.score_document(result, truth)
+        fidelity = (result or {}).get("fidelity") or {}
         extracted_text = seen.get("text") or (result or {}).get("raw_text") or ""
         text = scorer.score_text(extracted_text, truth)
         record = {
@@ -262,7 +281,14 @@ async def run(mode: str, label: str, only: Optional[List[str]], limit: Optional[
             "ai_calls": list(calls),
             # None when the run has no real model; False when it has one and
             # every provider failed, so the score is the backup extractors'.
-            "model_answered": bool(calls) if mode in ("local", "production") else None,
+            # A call that only read the page picture is not an answer.
+            "model_answered": (any(c.get("kind") != "image" for c in calls)
+                               if mode in ("local", "production") else None),
+            # How the file was read, and for a scan or photo who read it and
+            # how many words the readers disagree on.
+            "read_method": fidelity.get("read_method"),
+            "readers": fidelity.get("readers") or [],
+            "reader_disagreements": fidelity.get("reader_disagreement_count", 0),
             "check": check_stats(result, truth),
         }
         record["notes"] = record["notes"][:60]
@@ -314,6 +340,22 @@ def summarise(files: List[Dict[str, Any]]) -> Dict[str, Any]:
         "no_answer": (sum(1 for f in files if f.get("model_answered") is False and not f["error"])
                       if any(f.get("model_answered") is not None for f in files) else None),
         "check": _sum_checks(files),
+        "pictures": _picture_readers(files),
+    }
+
+
+def _picture_readers(files: List[Dict[str, Any]]) -> Dict[str, int]:
+    """Who read the scans, photos and screenshots. A run recorded before the
+    hosted model read page pictures has no reader list: that was OCR alone."""
+    pictures = [f for f in files if f["variant"] in PICTURE_VARIANTS and not f["error"]]
+    readers = [tuple(f.get("readers") or ["ocr"]) for f in pictures]
+    return {
+        "files": len(pictures),
+        "both": sum(1 for r in readers if r == ("model", "ocr")),
+        "model_only": sum(1 for r in readers if r == ("model",)),
+        "ocr_only": sum(1 for r in readers if r == ("ocr",)),
+        "disagreements": sum(f.get("reader_disagreements") or 0 for f in pictures),
+        "perfect": sum(1 for f in pictures if f["perfect"]),
     }
 
 
@@ -326,11 +368,24 @@ def _sum_checks(files: List[Dict[str, Any]]) -> Optional[Dict[str, int]]:
 
 def _cost(run_data: Dict[str, Any]) -> Dict[str, Any]:
     """Token totals and, where pricing is known, the measured cost."""
-    tokens_in = tokens_out = n_calls = 0
+    tokens_in = tokens_out = n_calls = image_calls = 0
     by_model: Dict[str, List[int]] = {}
+    # What the provider itself says each call cost. Used when every hosted
+    # call reports it; otherwise the cost is worked out from token prices.
+    reported: Optional[float] = 0.0
+    image_usd = 0.0
     for f in run_data["files"]:
         for c in f["ai_calls"]:
             n_calls += 1
+            if c["provider"] != "ollama":
+                billed = c["usage"].get("cost")
+                if billed is None:
+                    reported = None
+                elif reported is not None:
+                    reported += float(billed)
+            if c.get("kind") == "image":
+                image_calls += 1
+                image_usd += float(c["usage"].get("cost") or 0)
             i = int(c["usage"].get("prompt_tokens") or 0)
             o = int(c["usage"].get("completion_tokens") or 0)
             tokens_in += i
@@ -339,7 +394,8 @@ def _cost(run_data: Dict[str, Any]) -> Dict[str, Any]:
             entry[0] += 1
             entry[1] += i
             entry[2] += o
-    return {"calls": n_calls, "input_tokens": tokens_in, "output_tokens": tokens_out, "by_model": by_model}
+    return {"calls": n_calls, "input_tokens": tokens_in, "output_tokens": tokens_out, "by_model": by_model,
+            "image_calls": image_calls, "image_usd": image_usd, "usd_reported": reported}
 
 
 def _price(cost: Dict[str, Any]) -> Optional[float]:
@@ -493,6 +549,29 @@ def write_report() -> None:
             "| Original lines flagged as missing | " + " | ".join(cell(t, lambda c: str(c["missing_flags"])) for t in totals) + " |",
         ]
 
+    lines += [
+        "",
+        "## Scans, photos and screenshots",
+        "",
+        "These files have no text in them, only a picture of text. OCR on the",
+        "server reads them and misreads the odd word. Where a hosted model that",
+        "reads images is configured, the page picture is sent to it as well, its",
+        "reading is the one that is parsed, and the words the two readers",
+        "disagree on are recorded with the result. With one reader there is",
+        "nothing to compare, and a misreading goes unseen.",
+        "",
+        "| | " + " | ".join(names) + " |",
+        "|" + "---|" * (len(names) + 1),
+        "| Picture files read | " + " | ".join(str(t["pictures"]["files"]) for t in totals) + " |",
+        "| Read by the hosted model and OCR | " + " | ".join(str(t["pictures"]["both"]) for t in totals) + " |",
+        "| Read by the hosted model alone | " + " | ".join(str(t["pictures"]["model_only"]) for t in totals) + " |",
+        "| Read by OCR alone | " + " | ".join(str(t["pictures"]["ocr_only"]) for t in totals) + " |",
+        "| Places the two readers disagree | "
+        + " | ".join(str(t["pictures"]["disagreements"]) if t["pictures"]["both"] else "n/a" for t in totals) + " |",
+        "| Picture files with every fact right | "
+        + " | ".join(f"{t['pictures']['perfect']} of {t['pictures']['files']}" for t in totals) + " |",
+    ]
+
     variants = list(VARIANT_NOTES)
     for r, name in zip(runs, names):
         lines += [
@@ -520,10 +599,14 @@ def write_report() -> None:
             price = cost.get("usd")
             price_text = "cost not priced" if price is None else f"${price:.4f}"
             models = ", ".join(f"{k} x{v[0]}" for k, v in cost["by_model"].items())
+            pictures = ""
+            if cost.get("image_calls"):
+                pictures = (f" Of those, {cost['image_calls']} read page pictures"
+                            f" (${cost.get('image_usd') or 0:.4f}).")
             lines += [
                 "",
                 f"AI calls: {cost['calls']} ({models}), {cost['input_tokens']:,} tokens in, "
-                f"{cost['output_tokens']:,} out, {price_text}. Provider order: `{r['provider_order']}`.",
+                f"{cost['output_tokens']:,} out, {price_text}.{pictures} Provider order: `{r['provider_order']}`.",
             ]
     REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(f"\nWrote {REPORT.relative_to(ROOT.parent)}")
@@ -550,17 +633,25 @@ def main() -> None:
 
     only = args.only.split(",") if args.only else None
     if args.mode == "production" and not args.confirm_spend:
-        n = len(_load_manifest(only, args.limit))
+        chosen = _load_manifest(only, args.limit)
+        n = len(chosen)
+        pictures = sum(1 for m in chosen if m["variant"] in PICTURE_VARIANTS)
+        rough = n * ROUGH_USD_PER_FILE + pictures * ROUGH_USD_PER_PICTURE_FILE
         print(
-            f"This run sends {n} files to a paid hosted model (roughly ${n * ROUGH_USD_PER_FILE:.2f} "
-            "at the rate last measured; the real cost is reported afterwards).\n"
+            f"This run sends {n} files to a paid hosted model, {pictures} of them as page pictures "
+            f"(roughly ${rough:.2f} at the rate last measured; the real cost is reported afterwards).\n"
             "Re-run with --confirm-spend to go ahead."
         )
         sys.exit(2)
 
     data = asyncio.run(run(args.mode, args.label, only, args.limit))
     cost = _cost(data)
-    cost["usd"] = _price(cost) if cost["calls"] else 0.0
+    if not cost["calls"]:
+        cost["usd"] = 0.0
+    elif cost["usd_reported"] is not None:
+        cost["usd"] = cost["usd_reported"]
+    else:
+        cost["usd"] = _price(cost)
     data["cost"] = cost
     total = summarise(data["files"])
     print(

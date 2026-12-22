@@ -9,6 +9,7 @@ from .processors.ocr_processor import OCRProcessor
 from .processors.markdown_processor import MarkdownProcessor
 from .processors.section_classifier_processor import SectionClassifierProcessor
 from .fidelity import check_fidelity
+from .image_reading import MAX_DISAGREEMENTS, ImageReader, read_pictures
 from .result_builder import is_empty as _is_empty, resume_from_extraction
 from .text_extraction import UnreadableFileError, extract_text
 
@@ -32,12 +33,15 @@ class ResumeParser:
 
     1. ``text_extraction.extract_text`` turns the file into text (PDF with
        columns and tables, Word .docx and .doc, RTF, plain text, and scans,
-       photos and screenshots through OCR).
+       photos and screenshots through OCR). Where a hosted model that reads
+       images is configured, ``image_reading.read_pictures`` has it read the
+       pages that are pictures, and OCR becomes the second reader.
     2. ``StructuredExtractor`` asks the LLM provider chain to copy that text
        into ``ExtractionContract``. Its answer is kept as it is.
     3. spaCy/regex extractors run only when the model returned nothing usable.
     4. ``fidelity.check_fidelity`` compares the result with the text and
-       records what is changed, invented, misplaced or missing.
+       records what is changed, invented, misplaced or missing. The words the
+       two readers of a scan disagree on are recorded next to it.
     """
     def __init__(self, *args, **kwargs):
         """
@@ -74,6 +78,9 @@ class ResumeParser:
         from .extractors.structured_extractor import StructuredExtractor
         self.structured_extractor = StructuredExtractor(llm_service)
         self.logger.info("Resume parser initialized with StructuredExtractor (provider chain)")
+        # Reads scans and photos from the page image when the service has a
+        # hosted provider for that; otherwise it reports itself unavailable.
+        self.image_reader = ImageReader(llm_service)
 
         self.processors = [
             OCRProcessor(),
@@ -118,7 +125,12 @@ class ResumeParser:
         try:
             self.logger.info("Starting resume parsing")
 
-            extracted = await asyncio.to_thread(extract_text, file_path)
+            # With a hosted image reader, a server without OCR can still read
+            # a scan, so a missing OCR engine is not yet a reason to refuse.
+            image_reader = self.image_reader if self.image_reader.available() else None
+            extracted = await asyncio.to_thread(extract_text, file_path, image_reader is None)
+            if image_reader is not None and extracted.picture_pages:
+                extracted = await read_pictures(file_path, extracted, image_reader)
             text = extracted.text
             if not text or len(text.strip()) < MIN_TEXT_CHARS:
                 raise UnreadableFileError(
@@ -175,6 +187,14 @@ class ResumeParser:
                 report["source"] = source
                 report["read_method"] = extracted.method
                 report["read_notes"] = list(extracted.notes)
+                # Who read the pages that are pictures ([] when there are
+                # none), and every word two readers disagree on. One reader
+                # alone leaves nothing to compare: its misreadings are then
+                # invisible to this report, which is what "readers" says.
+                report["readers"] = list(extracted.readers)
+                report["reading_model"] = extracted.reading_model
+                report["reader_disagreements"] = extracted.reader_disagreements[:MAX_DISAGREEMENTS]
+                report["reader_disagreement_count"] = len(extracted.reader_disagreements)
                 resume_data.fidelity = report
             except Exception as fid_exc:  # the check must never cost the parse
                 self.logger.warning(f"Fidelity check failed: {fid_exc}")

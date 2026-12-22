@@ -298,6 +298,27 @@ class PostParseModelCall(BaseModel):
     reads: str
 
 
+class ImageReadingPolicy(BaseModel):
+    """Whether pictures of resume pages leave this server, and to whom.
+
+    Read from `build_image_chain`, the same function the parser asks, so the
+    page cannot say one thing while the parser does another.
+    `test_image_reading` checks both ends: a file with selectable text is
+    never rendered or sent, and no picture is ever offered to the local model.
+    """
+    # True when a scan, photo or screenshot uploaded here is sent as a picture.
+    sends_images: bool
+    # Who receives it, in order, as "provider:model". Empty when nobody does.
+    providers: List[str]
+    applies_to: str
+    what_is_sent: str
+    never_sent: List[str]
+    # Whether OCR is installed on this server to read the same pages.
+    ocr_installed: bool
+    second_reader: str
+    max_pages: int
+
+
 class UploadPrivacyPolicy(BaseModel):
     """What happens to a resume between the upload and the screen.
 
@@ -309,6 +330,9 @@ class UploadPrivacyPolicy(BaseModel):
     """
     parser_reads: str
     parser_providers: List[str]
+    # Scans, photos and screenshots: the one case where more than text is
+    # sent to the parsing provider.
+    image_reading: ImageReadingPolicy
     identifying_fields_removed: List[str]
     dropped_keys: List[str]
     text_patterns_scrubbed: List[str]
@@ -342,6 +366,49 @@ def hosted_resume_providers(settings) -> List[str]:
     return names
 
 
+def image_reading_policy(settings) -> ImageReadingPolicy:
+    """What happens to a file with no text layer on this deployment."""
+    from backend.services.llm.chain import build_image_chain
+    from backend.utils.resume_parsing.text_extraction import MAX_OCR_PAGES, ocr_available
+
+    providers = [f"{p.name}:{p.model}" for p in build_image_chain(settings).providers]
+    ocr = ocr_available()
+    if providers and ocr:
+        second = (
+            "OCR on this server reads the same pages. The two readings are compared and every "
+            "word they disagree on is recorded with the result, so a person knows where to look."
+        )
+    elif providers:
+        second = (
+            "There is no second reader: OCR is not installed on this server, so the hosted "
+            "model reads alone and the result says so."
+        )
+    elif ocr:
+        second = "OCR on this server is the only reader."
+    else:
+        second = "OCR is not installed on this server, so scans and photos cannot be read at all."
+    return ImageReadingPolicy(
+        sends_images=bool(providers),
+        providers=providers,
+        applies_to=(
+            "a scanned PDF, a photo, a screenshot, or the scanned pages of a PDF that also has "
+            "ordinary pages"
+        ),
+        what_is_sent=(
+            "a picture of each page that has no selectable text, whole, so the provider sees "
+            "everything printed on it, name and contact details included"
+        ),
+        never_sent=[
+            "a picture of any page that has selectable text (those are read on this server and only their text is sent)",
+            "any picture to the local model",
+            "any picture to a provider that does not already receive the resume text for parsing",
+        ],
+        ocr_installed=ocr,
+        second_reader=second,
+        max_pages=MAX_OCR_PAGES,
+    )
+
+
 # --- endpoints --------------------------------------------------------------
 
 
@@ -357,6 +424,7 @@ def upload_privacy_policy() -> UploadPrivacyPolicy:
     return UploadPrivacyPolicy(
         parser_reads="the full resume text, once, to fill the contact, experience, education and skill fields",
         parser_providers=[p.strip() for p in order.split(",") if p.strip()],
+        image_reading=image_reading_policy(settings),
         identifying_fields_removed=list(IDENTIFYING_FIELDS),
         dropped_keys=list(DROPPED_KEYS),
         text_patterns_scrubbed=list(TEXT_PATTERNS_SCRUBBED),

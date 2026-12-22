@@ -17,7 +17,10 @@ Three kinds of flag:
 The comparison ignores case, punctuation, line wrapping and date format
 ("Jun 2021" and "2021-06" are the same date). It is made against the text the
 file reader produced, so it cannot see a reading error (OCR turning "Led a"
-into "Leda"); the report says when the text came from OCR for that reason.
+into "Leda"). For a scan or a photo the parser therefore records, next to this
+report, who read the page (``readers``) and every word two readers disagree on
+(``reader_disagreements``, from image_reading.py). With one reader, or where
+both misread the same word, a reading error is still invisible here.
 
 No model is involved. The check is deterministic and costs nothing to run.
 """

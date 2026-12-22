@@ -9,6 +9,8 @@ a fact that is broken here cannot be recovered by a model. The rules:
 * Read a page the way a person would: side-by-side columns one after the
   other, ruled tables row by row, never straight across unrelated blocks.
 * A file with no text layer (a scan, a photo, a screenshot) is read with OCR.
+  ``image_reading.py`` adds a hosted model as a second reader of those pages
+  where one is configured; nothing in this module sends anything anywhere.
 * The file's content decides how it is read, not its extension. A ``.doc``
   that is really RTF, HTML or a renamed ``.docx`` is common in staffing.
 
@@ -41,6 +43,8 @@ OCR_DPI = 300
 # Longest side, in pixels, an image is allowed to keep before OCR.
 MAX_IMAGE_SIDE = 4200
 
+SCANS_SKIPPED_NOTE = "some pages are scans and were skipped: OCR is not installed"
+
 IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png")
 SUPPORTED_EXTENSIONS = (".pdf", ".docx", ".doc", ".rtf", ".txt") + IMAGE_EXTENSIONS
 
@@ -57,9 +61,28 @@ class OcrUnavailableError(UnreadableFileError):
 class ExtractedText:
     text: str
     # How the text was obtained: pdf-text, pdf-ocr, pdf-mixed, image-ocr, docx,
-    # doc, rtf, html, txt.
+    # doc, rtf, html, txt. When a hosted model read the page images
+    # (image_reading.py) the picture methods become pdf-model, pdf-mixed-model
+    # and image-model.
     method: str
     notes: List[str] = field(default_factory=list)
+    # The text of each page, for a PDF or a single picture. Empty otherwise.
+    pages: List[str] = field(default_factory=list)
+    # Indexes into ``pages`` of the pages that are pictures of text (no text
+    # layer). These are the only pages a second reader is ever shown.
+    picture_pages: List[int] = field(default_factory=list)
+    # False when the picture pages were left unread because OCR is not
+    # installed here (only possible with ``require_ocr=False``).
+    ocr_ran: bool = True
+    # Notes that are not about who read the picture pages.
+    page_notes: List[str] = field(default_factory=list)
+    # Who read the picture pages, first the reader whose text is used:
+    # ["ocr"], ["model", "ocr"] or ["model"]. Empty for a file with none.
+    readers: List[str] = field(default_factory=list)
+    # The hosted model that read the page images, as "provider:model".
+    reading_model: Optional[str] = None
+    # Every word the two readers disagree on: {"ocr", "model", "line"}.
+    reader_disagreements: List[Dict[str, str]] = field(default_factory=list)
 
     @property
     def used_ocr(self) -> bool:
@@ -367,7 +390,7 @@ def _pdf_text_fallback(path: Path) -> List[str]:
     return [(page.extract_text() or "") for page in reader.pages]
 
 
-def _read_pdf(path: Path) -> ExtractedText:
+def _read_pdf(path: Path, require_ocr: bool = True) -> ExtractedText:
     notes: List[str] = []
     try:
         pages = _pdf_pages(path)
@@ -384,28 +407,41 @@ def _read_pdf(path: Path) -> ExtractedText:
     pages = [normalize_text(p) for p in pages]
     blank = [i for i, p in enumerate(pages) if len(p) < MIN_PAGE_CHARS]
     if not blank:
-        return ExtractedText("\n\n".join(pages), "pdf-text", notes)
+        return ExtractedText("\n\n".join(pages), "pdf-text", notes, pages=pages)
 
     # Pages without a text layer are pictures of text.
     todo = blank[:MAX_OCR_PAGES]
     if len(blank) > len(todo):
         notes.append(f"only the first {MAX_OCR_PAGES} scanned pages were read")
-    try:
-        images = _render_pdf_pages(path, todo)
-        for index, image in zip(todo, images):
-            pages[index] = _ocr_image(image, dpi=OCR_DPI)
-    except OcrUnavailableError:
-        if len(blank) == len(pages):
-            raise
-        notes.append("some pages are scans and were skipped: OCR is not installed")
-        return ExtractedText("\n\n".join(p for p in pages if p), "pdf-text", notes)
-    method = "pdf-ocr" if len(blank) == len(pages) else "pdf-mixed"
+    page_notes = list(notes)
+    all_pictures = len(blank) == len(pages)
+
+    if not ocr_available():
+        if not require_ocr:
+            # The caller has another reader for the picture pages. They are
+            # left empty here; it reads them or reports that nobody could.
+            return ExtractedText(
+                "\n\n".join(p for p in pages if p), "pdf-ocr" if all_pictures else "pdf-mixed",
+                notes, pages=pages, picture_pages=todo, ocr_ran=False, page_notes=page_notes,
+            )
+        if all_pictures:
+            _require_ocr()
+        notes.append(SCANS_SKIPPED_NOTE)
+        return ExtractedText("\n\n".join(p for p in pages if p), "pdf-text", notes, pages=pages)
+
+    images = render_pdf_pages(path, todo, OCR_DPI)
+    for index, image in zip(todo, images):
+        pages[index] = _ocr_image(image, dpi=OCR_DPI)
+    method = "pdf-ocr" if all_pictures else "pdf-mixed"
     notes.append(f"{len(todo)} page(s) read with OCR")
-    return ExtractedText("\n\n".join(p for p in pages if p), method, notes)
+    return ExtractedText(
+        "\n\n".join(p for p in pages if p), method, notes,
+        pages=pages, picture_pages=todo, page_notes=page_notes, readers=["ocr"],
+    )
 
 
-def _render_pdf_pages(path: Path, indexes: Sequence[int]) -> List[Any]:
-    _require_ocr()
+def render_pdf_pages(path: Path, indexes: Sequence[int], dpi: int) -> List[Any]:
+    """The given pages as grayscale pictures."""
     import pypdfium2
 
     images = []
@@ -413,7 +449,7 @@ def _render_pdf_pages(path: Path, indexes: Sequence[int]) -> List[Any]:
     try:
         for i in indexes:
             page = pdf[i]
-            images.append(page.render(scale=OCR_DPI / 72, grayscale=True).to_pil())
+            images.append(page.render(scale=dpi / 72, grayscale=True).to_pil())
     finally:
         pdf.close()
     return images
@@ -536,19 +572,23 @@ def _ocr_image(image: Any, dpi: Optional[int] = None) -> str:
     return normalize_text(layout_text(words))
 
 
-def _read_image(path: Path) -> ExtractedText:
-    _require_ocr()
+def _read_image(path: Path, require_ocr: bool = True) -> ExtractedText:
+    have_ocr = ocr_available()
+    if require_ocr:
+        _require_ocr()
     from PIL import Image
 
     try:
         with Image.open(str(path)) as image:
             image.load()
-            text = _ocr_image(image)
+            text = _ocr_image(image) if have_ocr else ""
     except UnreadableFileError:
         raise
     except Exception:
         raise UnreadableFileError("This image could not be opened.")
-    return ExtractedText(text, "image-ocr", ["read with OCR"])
+    if not have_ocr:
+        return ExtractedText("", "image-ocr", [], pages=[""], picture_pages=[0], ocr_ran=False)
+    return ExtractedText(text, "image-ocr", ["read with OCR"], pages=[text], picture_pages=[0], readers=["ocr"])
 
 
 # ---------------------------------------------------------------------------
@@ -844,11 +884,16 @@ def sniff_kind(path: Path) -> str:
     return "unknown"
 
 
-def extract_text(file_path: str) -> ExtractedText:
+def extract_text(file_path: str, require_ocr: bool = True) -> ExtractedText:
     """Read a resume file and return its text in reading order.
 
     Raises :class:`UnreadableFileError` with a message that is safe to show
     the person who uploaded the file. Messages never include the file path.
+
+    ``require_ocr=False`` is for a caller that has another reader for
+    pictures of text (image_reading.py). Where OCR is not installed, the
+    picture pages then come back unread (``ocr_ran`` is False) instead of the
+    file being refused.
     """
     path = Path(file_path)
     if not path.is_file():
@@ -858,13 +903,13 @@ def extract_text(file_path: str) -> ExtractedText:
 
     kind = sniff_kind(path)
     if kind == "pdf":
-        return _read_pdf(path)
+        return _read_pdf(path, require_ocr)
     if kind == "docx":
         return _read_docx(path)
     if kind == "doc":
         return _read_doc(path)
     if kind == "image":
-        return _read_image(path)
+        return _read_image(path, require_ocr)
     if kind == "rtf":
         return ExtractedText(normalize_text(rtf_to_text(_decode(path.read_bytes()))), "rtf")
     if kind == "html":

@@ -38,6 +38,10 @@ class OllamaProvider(LLMProvider):
         json_schema: Optional[SchemaLike] = None,
         **kwargs: Any,
     ) -> LLMResult:
+        # Page images of a resume are read by a hosted model or not at all.
+        # The image chain never includes this provider; this is the second lock.
+        if kwargs.get("images"):
+            raise ProviderError(self.name, "images are never sent to the local model")
         messages = []
         if system:
             messages.append({"role": "system", "content": system})

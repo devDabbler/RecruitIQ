@@ -8,10 +8,10 @@ sites depend on (``get_llm_service``, ``generate_text_async``,
 delegates the actual calls to :mod:`backend.services.llm`.
 """
 import logging
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
-from backend.services.llm.base import AllProvidersFailedError, SchemaLike
-from backend.services.llm.chain import ProviderChain, build_chain
+from backend.services.llm.base import AllProvidersFailedError, LLMResult, SchemaLike
+from backend.services.llm.chain import ProviderChain, build_chain, build_image_chain
 from backend.utils.config import Settings, get_settings
 
 logger = logging.getLogger(__name__)
@@ -30,6 +30,7 @@ class LLMService:
         self._embedding_model_loaded = False
         self._chain: Optional[ProviderChain] = None
         self._task_chains: Dict[str, ProviderChain] = {}
+        self._image_chain: Optional[ProviderChain] = None
 
     @property
     def chain(self) -> ProviderChain:
@@ -50,6 +51,24 @@ class LLMService:
         if order not in self._task_chains:
             self._task_chains[order] = build_chain(self.settings, order=order)
         return self._task_chains[order]
+
+    def image_chain(self) -> ProviderChain:
+        """Hosted providers that may be sent pictures of resume pages. Empty
+        on a local-only install. The rules are in ``build_image_chain``."""
+        if self._image_chain is None:
+            self._image_chain = build_image_chain(self.settings)
+        return self._image_chain
+
+    async def transcribe_images(self, prompt: str, images: List[str], *, max_tokens: int) -> LLMResult:
+        """Ask the image chain to read page pictures (data URLs) and return
+        the result, provider and model included.
+
+        Raises AllProvidersFailedError when no provider can: the caller falls
+        back to OCR and records that it did, so a failure here is never silent.
+        """
+        return await self.image_chain().generate(
+            prompt, max_tokens=max_tokens, images=images, temperature=0
+        )
 
     def get_embedding_model(self):
         """Return the shared 768-dim Ollama embedding adapter (loaded once)."""

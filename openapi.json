@@ -3349,6 +3349,61 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "ImageReadingPolicy": {
+        "description": "Whether pictures of resume pages leave this server, and to whom.\n\nRead from `build_image_chain`, the same function the parser asks, so the\npage cannot say one thing while the parser does another.\n`test_image_reading` checks both ends: a file with selectable text is\nnever rendered or sent, and no picture is ever offered to the local model.",
+        "properties": {
+          "applies_to": {
+            "title": "Applies To",
+            "type": "string"
+          },
+          "max_pages": {
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "never_sent": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Never Sent",
+            "type": "array"
+          },
+          "ocr_installed": {
+            "title": "Ocr Installed",
+            "type": "boolean"
+          },
+          "providers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Providers",
+            "type": "array"
+          },
+          "second_reader": {
+            "title": "Second Reader",
+            "type": "string"
+          },
+          "sends_images": {
+            "title": "Sends Images",
+            "type": "boolean"
+          },
+          "what_is_sent": {
+            "title": "What Is Sent",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sends_images",
+          "providers",
+          "applies_to",
+          "what_is_sent",
+          "never_sent",
+          "ocr_installed",
+          "second_reader",
+          "max_pages"
+        ],
+        "title": "ImageReadingPolicy",
+        "type": "object"
+      },
       "InterviewListItem": {
         "properties": {
           "application_id": {
@@ -7637,6 +7692,9 @@
             "title": "Identifying Fields Removed",
             "type": "array"
           },
+          "image_reading": {
+            "$ref": "#/components/schemas/ImageReadingPolicy"
+          },
           "matching_reads": {
             "items": {
               "type": "string"
@@ -7685,6 +7743,7 @@
         "required": [
           "parser_reads",
           "parser_providers",
+          "image_reading",
           "identifying_fields_removed",
           "dropped_keys",
           "text_patterns_scrubbed",

@@ -187,6 +187,9 @@ function UploadPrivacy({ policy }: { policy: UploadPolicy }) {
           The parser reads the whole file once, because extracting a name and an email is its
           job. Every model call after that reads a de-identified copy. A test uploads a resume
           full of contact details and fails if any of them reach a prompt or a web search.
+          {policy.image_reading.sends_images
+            ? " A scan or a photo is the one case where a picture of the page is sent, not only its text."
+            : null}
         </p>
       </CardHeader>
       <CardContent className="grid gap-6 lg:grid-cols-2">
@@ -196,20 +199,40 @@ function UploadPrivacy({ policy }: { policy: UploadPolicy }) {
             <span className="font-mono text-xs">{policy.parser_providers.join(" then ")}</span>.
             Nothing is written to the database.
           </Step>
-          <Step n={2} title="De-identify">
+          <Step n={2} title="Scans and photos">
+            {policy.image_reading.sends_images ? (
+              <>
+                A file with no selectable text has no text to send. For{" "}
+                {policy.image_reading.applies_to}, the parser sends{" "}
+                {policy.image_reading.what_is_sent}, to{" "}
+                <span className="font-mono text-xs">
+                  {policy.image_reading.providers.join(" then ")}
+                </span>
+                , which reads it (up to {policy.image_reading.max_pages} pages).{" "}
+                {policy.image_reading.second_reader} Never sent:{" "}
+                {policy.image_reading.never_sent.join("; ")}.
+              </>
+            ) : (
+              <>
+                No picture of a page leaves this server. That covers{" "}
+                {policy.image_reading.applies_to}. {policy.image_reading.second_reader}
+              </>
+            )}
+          </Step>
+          <Step n={3} title="De-identify">
             From the parse, these fields are removed:{" "}
             <span className="font-mono text-xs">{policy.identifying_fields_removed.join(", ")}</span>.
             The raw text and the file name are dropped (
             <span className="font-mono text-xs">{policy.dropped_keys.join(", ")}</span>). Inside
             every remaining sentence the scrubber replaces {policy.text_patterns_scrubbed.join("; ")}.
           </Step>
-          <Step n={3} title="Analyse">
+          <Step n={4} title="Analyse">
             {policy.model_calls_after_parse.length} model calls read the de-identified copy, listed
             on the right. {policy.web_lookups === 0
               ? "No web lookup of any kind runs on an upload; a LinkedIn URL is kept only if it is written on the resume."
               : `${policy.web_lookups} web lookups run.`}
           </Step>
-          <Step n={4} title="Store, only on request">
+          <Step n={5} title="Store, only on request">
             {policy.parse_writes_nothing
               ? "Parsing stores nothing. "
               : null}
@@ -244,8 +267,8 @@ function UploadPrivacy({ policy }: { policy: UploadPolicy }) {
             </p>
           ) : (
             <p className="mt-4 text-xs text-slate-500">
-              This deployment runs every model on hardware it controls, so no resume text
-              leaves the server. De-identification still applies: the quality scores feed the
+              This deployment runs every model on hardware it controls, so no resume text and
+              no picture of a resume leaves the server. De-identification still applies: the quality scores feed the
               fit score shown on the upload screen, and a name carries gender and ethnicity
               signal that must not move that number.
             </p>

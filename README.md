@@ -55,7 +55,10 @@ loopback and there is no CORS configuration anywhere.
 test showed how much the old one got wrong. A file reader turns the upload
 into text without respelling anything: sidebars are read one column at a
 time, ruled tables row by row, old `.doc` and RTF files natively, and scans,
-phone photos and screenshots through OCR. A model then copies that text into
+phone photos and screenshots through OCR. A scanned page is also sent, as a
+picture, to the hosted model, whose reading is the one that gets parsed; the
+words it and OCR disagree on are stored with the result (a private install
+sends no picture and reads scans with OCR alone). A model then copies that text into
 a fixed answer format, word for word, and nothing rewrites its answer
 afterwards. spaCy and regex extractors run only when the model returns
 nothing usable. Last, a check with no model in it compares every job title,
@@ -123,9 +126,22 @@ rebuild was measured against that one:
 | Invented items, hosted `gemini-3.1-flash-lite` | 15 | 1 |
 | Invented items, local `qwen3:8b` | 264 | 1 |
 
-What is still wrong after the rebuild is almost all OCR: a scan that reads
-"Led a team" as "Leda team" is copied faithfully, and the check cannot see
-it because it compares against the same misread text.
+What was still wrong after the rebuild was almost all OCR: a scan read as
+"Leda team" for "Led a team" was copied faithfully, and the check could not
+see it because it compares against the same misread text. Scanned pages are
+now also read by the hosted model from the page picture, and OCR is kept as a
+second reader whose disagreements are stored with the result. With that, and
+an instruction about school names that wrap in a narrow column, the recorded
+hosted run gets all 46 files fully right with nothing invented (41 before),
+and the eight scans and photos go from 4 fully right to 8. Reading the
+picture costs under a tenth of a cent a page and adds about two seconds to a
+scan. The local-model rows were measured before this and read scans with OCR
+alone, which is also what a private install does.
+
+What that run cannot show: a scan where both readers misread the same word,
+a scanned PDF that carries its own (possibly wrong) text layer, which is
+trusted as text and never looked at as a picture, and anything about real
+resumes, since every file in the corpus is made up.
 
 The model benchmark below is older than the rebuild: it was measured in
 August 2026 with the previous prompt and has not been re-run with the
@@ -236,6 +252,12 @@ OLLAMA_CHAT_TIMEOUT=120
 The last two are for parsing. Ollama's default context window is 4,096
 tokens, and it drops the start of anything longer without saying so; a small
 model also needs more than 20 seconds to write out a long resume.
+
+Scans and photos need nothing further. A picture of a page is only ever sent
+to a hosted provider that is in the parsing order, and never to Ollama, so
+with the settings above no picture leaves the server and scans are read with
+OCR (`tesseract`) on it. `IMAGE_READING_ENABLED=false` turns picture reading
+off on an install that does use a hosted model.
 
 Embeddings already run on Ollama. The transparency page reads this
 configuration and reports when no resume text leaves the server. The only
