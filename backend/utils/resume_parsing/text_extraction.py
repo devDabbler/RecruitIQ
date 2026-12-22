@@ -23,6 +23,7 @@ import re
 import shutil
 import statistics
 import struct
+import threading
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -421,7 +422,8 @@ def _render_pdf_pages(path: Path, indexes: Sequence[int]) -> List[Any]:
 # ---------------------------------------------------------------------------
 # OCR
 # ---------------------------------------------------------------------------
-_WINDOWS_TESSERACT = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+_OCR_LOCK = threading.Lock()
+_WINDOWS_TESSERACT =r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 
 
 def tesseract_path() -> Optional[str]:
@@ -471,7 +473,12 @@ def _ocr_words(image: Any) -> Tuple[List[Word], Dict[Tuple[int, int, int], List[
     import pytesseract
 
     pytesseract.pytesseract.tesseract_cmd = tesseract_path()
-    data = pytesseract.image_to_data(image, config="--psm 3", output_type=pytesseract.Output.DICT)
+    # tesseract starts one thread per core unless told otherwise. On a server
+    # shared with other software a scan must not take every core, so it gets
+    # one (OCR_THREADS to change), and one page is read at a time per worker.
+    os.environ.setdefault("OMP_THREAD_LIMIT", os.environ.get("OCR_THREADS", "1"))
+    with _OCR_LOCK:
+        data = pytesseract.image_to_data(image, config="--psm 3", output_type=pytesseract.Output.DICT)
     words: List[Word] = []
     by_line: Dict[Tuple[int, int, int], List[Word]] = {}
     for i, raw in enumerate(data["text"]):

@@ -68,10 +68,14 @@ class Settings(BaseSettings):
     # entry may pin a model (`openrouter:google/gemini-2.5-flash-lite`) — the
     # same spec syntax as `evals/run_eval.py --providers`. Any other task_type
     # becomes routable by adding `llm_provider_order_<task_type>`.
+    # gemini-3.1-flash-lite replaced gemini-2.5-flash-lite in December 2026:
+    # the older model has no zero-data-retention endpoint on OpenRouter, so an
+    # account that allows only such endpoints gets HTTP 404 on every call and
+    # the chain falls through to the local tier (ADR 0002, amendment).
     llm_provider_order_resume_parsing: str = Field(
         default=os.getenv(
             "LLM_PROVIDER_ORDER_RESUME_PARSING",
-            "openrouter:google/gemini-2.5-flash-lite,anthropic,ollama",
+            "openrouter:google/gemini-3.1-flash-lite,anthropic,ollama",
         )
     )
     # ATS Phase E job description drafts. Empty means the default chain.

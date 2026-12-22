@@ -42,6 +42,34 @@ pasted into config verbatim).
 - **Chat and everything else** (higher-volume, forgiving): unchanged
   local-first `ollama,openrouter,anthropic` per ADR 0001.
 
+## Amendment, 2026-12-22: the parsing model is now `gemini-3.1-flash-lite`
+
+Resume parsing routes to
+`openrouter:google/gemini-3.1-flash-lite,anthropic,ollama`.
+
+`gemini-2.5-flash-lite` has no zero-data-retention endpoint on OpenRouter.
+The OpenRouter account behind the live site allows only zero-data-retention
+endpoints, so every parsing call to it came back HTTP 404 ("0 endpoints
+available matching your data policy") and the chain fell through to the
+local model without anyone being told. The file-based eval found it: two
+paid runs scored exactly what the run with AI switched off scores.
+
+The replacement was chosen the way the original was, by measurement, on the
+harder file-based eval (`evals/corpus_results.md`, 46 files):
+
+| | facts correct | files fully right | invented | cost for 46 files |
+|---|---|---|---|---|
+| `google/gemini-3.1-flash-lite`, rebuilt parser | 99.6% | 41 of 46 | 1 | $0.095 |
+| `google/gemini-3.1-flash-lite`, old parser | 49% | 2 of 46 | 15 | $0.099 |
+| local `qwen3:8b`, rebuilt parser | 99.6% | 41 of 46 | 1 | $0 |
+
+That is about $2 per thousand resumes. The benchmark table above is the
+August 2026 measurement on the earlier, plain-text eval with the earlier
+prompt, and it is kept as the record of the original decision.
+
+The eval runner now reports any readable file the model gave no answer for,
+and refuses to save a run in which every model call failed.
+
 ## Consequences
 
 - A parsed resume is stored permanently, so the 13-point accuracy gap over

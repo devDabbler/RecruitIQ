@@ -260,6 +260,9 @@ async def run(mode: str, label: str, only: Optional[List[str]], limit: Optional[
             "text": text,
             **doc,
             "ai_calls": list(calls),
+            # None when the run has no real model; False when it has one and
+            # every provider failed, so the score is the backup extractors'.
+            "model_answered": bool(calls) if mode in ("local", "production") else None,
             "check": check_stats(result, truth),
         }
         record["notes"] = record["notes"][:60]
@@ -267,6 +270,8 @@ async def run(mode: str, label: str, only: Optional[List[str]], limit: Optional[
         core = scorer.core_rate(doc["counts"])
         text_pct = scorer.text_rate(text)
         status = "FAILED: " + error if error else f"facts in text {text_pct:.0%}, final result {core:.0%}, invented {doc['invented_total']}"
+        if record["model_answered"] is False and not error:
+            status += "  [NO MODEL ANSWER]"
         print(f"  {entry['file']:<28} {status}")
 
     return {
@@ -306,6 +311,8 @@ def summarise(files: List[Dict[str, Any]]) -> Dict[str, Any]:
         "core": scorer.core_rate(counts),
         "text_rate": scorer.text_rate(text),
         "seconds": sum(f["seconds"] for f in files),
+        "no_answer": (sum(1 for f in files if f.get("model_answered") is False and not f["error"])
+                      if any(f.get("model_answered") is not None for f in files) else None),
         "check": _sum_checks(files),
     }
 
@@ -406,6 +413,8 @@ def write_report() -> None:
         "| Recorded | " + " | ".join(r["created"] for r in runs) + " |",
         "| Files | " + " | ".join(str(t["files"]) for t in totals) + " |",
         "| Files the parser could not read at all | " + " | ".join(str(t["failed"]) for t in totals) + " |",
+        "| Readable files the model gave no answer for | "
+        + " | ".join("n/a" if t["no_answer"] is None else str(t["no_answer"]) for t in totals) + " |",
         "| Facts that survive text extraction | " + " | ".join(_pct(t["text_rate"]) for t in totals) + " |",
         "| **Final result: facts correct** | " + " | ".join(f"**{_pct(t['core'])}**" for t in totals) + " |",
         "| Items in the output that are not in the original | " + " | ".join(str(t["invented_total"]) for t in totals) + " |",
@@ -561,6 +570,12 @@ def main() -> None:
     if cost["calls"]:
         usd = "not priced" if cost["usd"] is None else f"${cost['usd']:.4f}"
         print(f"  AI calls {cost['calls']}, cost {usd}")
+    if total["no_answer"]:
+        print(f"  WARNING: the model gave no answer for {total['no_answer']} readable files; "
+              "their scores are the backup extractors', not the model's.")
+        if total["no_answer"] >= total["files"] - total["failed"]:
+            print("  Every model call failed, so this run measured nothing and was not saved.")
+            return
 
     if only or args.limit:
         print("  (partial run: not saved)")
