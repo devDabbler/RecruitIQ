@@ -474,7 +474,7 @@ def test_the_policy_says_nothing_is_sent_on_a_local_only_install():
     ))
     assert policy.sends_images is False
     assert policy.providers == []
-    assert policy.second_reader.startswith("none")
+    assert "only reader" in policy.second_reader or "cannot be read" in policy.second_reader
 
 
 def test_the_policy_names_the_second_reader_only_when_there_is_one(monkeypatch):
@@ -484,7 +484,7 @@ def test_the_policy_names_the_second_reader_only_when_there_is_one(monkeypatch):
     monkeypatch.setattr(tx, "ocr_available", lambda: True)
     assert "every word they disagree on is recorded" in image_reading_policy(settings).second_reader
     monkeypatch.setattr(tx, "ocr_available", lambda: False)
-    assert "only reader" in image_reading_policy(settings).second_reader
+    assert "no second reader" in image_reading_policy(settings).second_reader
 
 
 def test_policy_text_has_no_em_dashes():

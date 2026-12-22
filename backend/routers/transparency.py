@@ -376,30 +376,30 @@ def image_reading_policy(settings) -> ImageReadingPolicy:
     if providers and ocr:
         second = (
             "OCR on this server reads the same pages. The two readings are compared and every "
-            "word they disagree on is recorded with the result, so a person knows where to look"
+            "word they disagree on is recorded with the result, so a person knows where to look."
         )
     elif providers:
         second = (
-            "none: OCR is not installed on this server, so the hosted model is the only reader "
-            "and the result says so"
+            "There is no second reader: OCR is not installed on this server, so the hosted "
+            "model reads alone and the result says so."
         )
     elif ocr:
-        second = "none: OCR on this server is the only reader, and no picture of a page is sent anywhere"
+        second = "OCR on this server is the only reader."
     else:
-        second = "none: OCR is not installed on this server, so scans and photos cannot be read at all"
+        second = "OCR is not installed on this server, so scans and photos cannot be read at all."
     return ImageReadingPolicy(
         sends_images=bool(providers),
         providers=providers,
         applies_to=(
-            "pages with no selectable text: a scanned PDF, a photo, a screenshot, or the scanned "
-            "pages of a PDF that also has ordinary pages"
+            "a scanned PDF, a photo, a screenshot, or the scanned pages of a PDF that also has "
+            "ordinary pages"
         ),
         what_is_sent=(
-            "a picture of each such page, whole, so the provider sees everything printed on it, "
-            "name and contact details included"
+            "a picture of each page that has no selectable text, whole, so the provider sees "
+            "everything printed on it, name and contact details included"
         ),
         never_sent=[
-            "a picture of any page that has selectable text; those are read on this server and only their text is sent",
+            "a picture of any page that has selectable text (those are read on this server and only their text is sent)",
             "any picture to the local model",
             "any picture to a provider that does not already receive the resume text for parsing",
         ],

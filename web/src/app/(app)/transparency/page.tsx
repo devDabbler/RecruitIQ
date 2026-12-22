@@ -208,14 +208,14 @@ function UploadPrivacy({ policy }: { policy: UploadPolicy }) {
                 <span className="font-mono text-xs">
                   {policy.image_reading.providers.join(" then ")}
                 </span>
-                , which reads it (up to {policy.image_reading.max_pages} pages). Second reader:{" "}
-                {policy.image_reading.second_reader}. Never sent:{" "}
+                , which reads it (up to {policy.image_reading.max_pages} pages).{" "}
+                {policy.image_reading.second_reader} Never sent:{" "}
                 {policy.image_reading.never_sent.join("; ")}.
               </>
             ) : (
               <>
-                No picture of a page leaves this server. For {policy.image_reading.applies_to},
-                the second reader is {policy.image_reading.second_reader}.
+                No picture of a page leaves this server. That covers{" "}
+                {policy.image_reading.applies_to}. {policy.image_reading.second_reader}
               </>
             )}
           </Step>
