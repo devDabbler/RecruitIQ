@@ -1,0 +1,167 @@
+"""
+The shape a model is asked to fill in when it reads a resume.
+
+Kept apart from ``ResumeV2`` on purpose. ``ResumeV2`` describes a stored
+resume; as an answer format it had three problems:
+
+* Every field was optional in the JSON schema, so a model decoding against
+  the schema (Ollama ``format``) took the shortest legal answer: no dates, no
+  bullets, no skills.
+* Dates were ``string or date``, certifications and projects were free-form
+  objects. Small models skip what they cannot see the shape of.
+* A job title or employer could not be empty, so one job the resume itself
+  left incomplete failed validation and lost the whole parse.
+
+Here every key is **required in the advertised schema** (the model must write
+it, as a value, ``null`` or ``[]``) while validation stays lenient (a missing
+key gets its default), so a hosted model that leaves one out still parses.
+
+``raw_text`` is deliberately absent: the model must never be asked to retype
+the resume (see MODEL_EXCLUDED_FIELDS in structured_extractor).
+"""
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+def _require_every_key(schema: Dict[str, Any]) -> None:
+    schema["required"] = list(schema.get("properties", {}))
+
+
+class _Answer(BaseModel):
+    model_config = ConfigDict(json_schema_extra=_require_every_key, extra="ignore")
+
+
+def _as_text(value: Any) -> Any:
+    """Models return a year as a number and a missing value as ''."""
+    if value is None:
+        return None
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        value = str(int(value)) if float(value).is_integer() else str(value)
+    if isinstance(value, str):
+        value = value.strip()
+        return value or None
+    return value
+
+
+def _as_list(value: Any) -> Any:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [line.strip() for line in value.split("\n") if line.strip()]
+    if isinstance(value, list):
+        return [str(v).strip() for v in value if isinstance(v, (str, int, float)) and str(v).strip()]
+    return []
+
+
+class _TextFields(_Answer):
+    """Every plain field accepts a number or '' and stores text or None."""
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def _clean(cls, value: Any, info) -> Any:
+        annotation = str(cls.model_fields[info.field_name].annotation)
+        if annotation.startswith(("typing.List[str]", "List[str]", "list[str]")):
+            return _as_list(value)
+        if "List" in annotation or "list" in annotation:
+            return [] if value is None else value
+        return _as_text(value)
+
+
+class PersonalInfoAnswer(_TextFields):
+    name: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    location: Optional[str] = None
+    linkedin: Optional[str] = None
+    github: Optional[str] = None
+    website: Optional[str] = None
+    summary: Optional[str] = None
+
+
+class ExperienceAnswer(_TextFields):
+    title: Optional[str] = None
+    company: Optional[str] = None
+    location: Optional[str] = None
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+    responsibilities: List[str] = Field(default_factory=list)
+
+
+class EducationAnswer(_TextFields):
+    institution: Optional[str] = None
+    degree: Optional[str] = None
+    field_of_study: Optional[str] = None
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+    gpa: Optional[str] = None
+    location: Optional[str] = None
+
+
+class SkillAnswer(_TextFields):
+    name: Optional[str] = None
+
+
+class CertificationAnswer(_TextFields):
+    name: Optional[str] = None
+    issuer: Optional[str] = None
+    date: Optional[str] = None
+
+
+class ProjectAnswer(_TextFields):
+    name: Optional[str] = None
+    description: Optional[str] = None
+
+
+class LanguageAnswer(_TextFields):
+    name: Optional[str] = None
+    proficiency: Optional[str] = None
+
+
+class MilitaryAnswer(_TextFields):
+    branch: Optional[str] = None
+    rank: Optional[str] = None
+    title: Optional[str] = None
+    location: Optional[str] = None
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+    responsibilities: List[str] = Field(default_factory=list)
+    clearances: List[str] = Field(default_factory=list)
+    awards: List[str] = Field(default_factory=list)
+
+
+def _objects(value: Any, key: str = "name") -> Any:
+    """Lists of objects also arrive as lists of plain strings."""
+    if value is None:
+        return []
+    if isinstance(value, list):
+        return [{key: v} if isinstance(v, str) else v for v in value if v not in (None, "", {})]
+    return value
+
+
+class ExtractionContract(_Answer):
+    personal_info: PersonalInfoAnswer = Field(default_factory=PersonalInfoAnswer)
+    experience: List[ExperienceAnswer] = Field(default_factory=list)
+    education: List[EducationAnswer] = Field(default_factory=list)
+    skills: List[SkillAnswer] = Field(default_factory=list)
+    projects: List[ProjectAnswer] = Field(default_factory=list)
+    certifications: List[CertificationAnswer] = Field(default_factory=list)
+    languages: List[LanguageAnswer] = Field(default_factory=list)
+    military: List[MilitaryAnswer] = Field(default_factory=list)
+
+    @field_validator("personal_info", mode="before")
+    @classmethod
+    def _person(cls, value: Any) -> Any:
+        return {} if value is None else value
+
+    @field_validator("experience", "education", "military", mode="before")
+    @classmethod
+    def _lists(cls, value: Any) -> Any:
+        return [] if value is None else value
+
+    @field_validator("skills", "projects", "certifications", "languages", mode="before")
+    @classmethod
+    def _named(cls, value: Any) -> Any:
+        return _objects(value)

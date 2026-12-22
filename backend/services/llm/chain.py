@@ -63,6 +63,7 @@ def build_chain(settings, order: Optional[str] = None) -> ProviderChain:
             base_url=getattr(settings, "ollama_base_url", "https://ollama.sentienttrader.ai"),
             model=model or getattr(settings, "ollama_chat_model", "qwen3:8b"),
             timeout=getattr(settings, "ollama_chat_timeout", 20.0),
+            num_ctx=getattr(settings, "ollama_num_ctx", 0),
         )
 
     openrouter_key = getattr(settings, "openrouter_api_key", "")

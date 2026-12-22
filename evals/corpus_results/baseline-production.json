@@ -1,0 +1,6150 @@
+{
+ "label": "baseline",
+ "mode": "production",
+ "provider_order": "openrouter:google/gemini-3.1-flash-lite",
+ "settings": {},
+ "created": "2026-12-22 21:11 UTC",
+ "files": [
+  {
+   "file": "c01-txt.txt",
+   "persona": "c01",
+   "variant": "txt",
+   "error": null,
+   "seconds": 3.97,
+   "text_chars": 1839,
+   "name_returned": "Priya Raman",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     8,
+     8
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 3,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "bullet changed (Senior Software Engineer): Led a team of 6 engineers rebuilding the dispatch platform in TypeScri",
+    "bullet changed (Senior Software Engineer): Introduced GitHub Actions pipelines and trunk-based development, reduc",
+    "bullet changed (Software Engineer): Built a JavaScript SDK used by 140 customer integrations and wrote the",
+    "certification missing: AWS Certified Solutions Architect - Associate",
+    "certification missing: Certified Kubernetes Application Developer",
+    "project missing: OpenRoute Visualizer",
+    "project missing: PagerLite",
+    "year wrong for University of Houston: 2015 -> None"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6680,
+      "completion_tokens": 937,
+      "total_tokens": 7617,
+      "cost": 0.0030755,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0030755,
+       "upstream_inference_prompt_cost": 0.00167,
+       "upstream_inference_completions_cost": 0.0014055
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c01-pdf-single.pdf",
+   "persona": "c01",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 3.41,
+   "text_chars": 1908,
+   "name_returned": "Priya Raman",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     4,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     5,
+     8
+    ]
+   },
+   "bullets": {
+    "exact": 4,
+    "near": 1,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 3,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 3,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "employer changed for Senior Software Engineer: 'BrightPath Logistics' -> 'Bright Path Logistics'",
+    "bullet changed (Senior Software Engineer): Led a team of 6 engineers rebuilding the dispatch platform in TypeScri",
+    "bullet changed (Senior Software Engineer): Introduced GitHub Actions pipelines and trunk-based development, reduc",
+    "employer changed for Software Engineer: 'DataForge Systems' -> 'Data Forge Systems'",
+    "bullet changed (Software Engineer): Built a JavaScript SDK used by 140 customer integrations and wrote the",
+    "bullet near (Software Engineer): Migrated a MySQL monolith to PostgreSQL with zero downtime across 3 ma",
+    "employer changed for Junior Developer: 'McAllister & Reyes Consulting' -> 'Mc Allister & Reyes Consulting'",
+    "certification missing: AWS Certified Solutions Architect - Associate",
+    "certification missing: Certified Kubernetes Application Developer",
+    "project missing: OpenRoute Visualizer",
+    "project missing: PagerLite",
+    "year wrong for University of Houston: 2015 -> None",
+    "skill missing: TypeScript",
+    "skill missing: PostgreSQL",
+    "skill missing: GitHub Actions"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6737,
+      "completion_tokens": 959,
+      "total_tokens": 7696,
+      "cost": 0.00312275,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00312275,
+       "upstream_inference_prompt_cost": 0.00168425,
+       "upstream_inference_completions_cost": 0.0014385
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c01-pdf-two-column.pdf",
+   "persona": "c01",
+   "variant": "pdf_two_column",
+   "error": null,
+   "seconds": 3.17,
+   "text_chars": 1891,
+   "name_returned": "Priya Raman",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     4,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     5,
+     8
+    ]
+   },
+   "bullets": {
+    "exact": 4,
+    "near": 3,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 1,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 3,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "employer changed for Senior Software Engineer: 'BrightPath Logistics' -> 'Bright Path Logistics'",
+    "bullet changed (Senior Software Engineer): Led a team of 6 engineers rebuilding the dispatch platform in TypeScri",
+    "bullet near (Senior Software Engineer): Introduced GitHub Actions pipelines and trunk-based development, reduc",
+    "employer changed for Software Engineer: 'DataForge Systems' -> 'Data Forge Systems'",
+    "bullet near (Software Engineer): Built a JavaScript SDK used by 140 customer integrations and wrote the",
+    "bullet near (Software Engineer): Migrated a MySQL monolith to PostgreSQL with zero downtime across 3 ma",
+    "employer changed for Junior Developer: 'McAllister & Reyes Consulting' -> 'Mc Allister & Reyes Consulting'",
+    "certification missing: AWS Certified Solutions Architect - Associate",
+    "certification missing: Certified Kubernetes Application Developer",
+    "project missing: OpenRoute Visualizer",
+    "project missing: PagerLite",
+    "year wrong for University of Houston: 2015 -> None",
+    "skill missing: TypeScript",
+    "skill missing: PostgreSQL",
+    "skill missing: GitHub Actions"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6737,
+      "completion_tokens": 958,
+      "total_tokens": 7695,
+      "cost": 0.00312125,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00312125,
+       "upstream_inference_prompt_cost": 0.00168425,
+       "upstream_inference_completions_cost": 0.001437
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c01-docx.docx",
+   "persona": "c01",
+   "variant": "docx",
+   "error": null,
+   "seconds": 3.62,
+   "text_chars": 1842,
+   "name_returned": "Priya Raman",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     8,
+     8
+    ]
+   },
+   "bullets": {
+    "exact": 7,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 1,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "bullet changed (Senior Software Engineer): Led a team of 6 engineers rebuilding the dispatch platform in TypeScri",
+    "certification missing: AWS Certified Solutions Architect - Associate",
+    "certification missing: Certified Kubernetes Application Developer",
+    "project missing: OpenRoute Visualizer",
+    "project missing: PagerLite",
+    "year wrong for University of Houston: 2015 -> None"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6677,
+      "completion_tokens": 934,
+      "total_tokens": 7611,
+      "cost": 0.00307025,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00307025,
+       "upstream_inference_prompt_cost": 0.00166925,
+       "upstream_inference_completions_cost": 0.001401
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c01-pdf-scan.pdf",
+   "persona": "c01",
+   "variant": "pdf_scan",
+   "error": "ValueError: Failed to parse resume: Insufficient text extracted from file: 0 characters",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     8
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Senior Software Engineer at BrightPath Logistics",
+    "job missing: Software Engineer at DataForge Systems",
+    "job missing: Junior Developer at McAllister & Reyes Consulting",
+    "certification missing: AWS Certified Solutions Architect - Associate",
+    "certification missing: Certified Kubernetes Application Developer",
+    "project missing: OpenRoute Visualizer",
+    "project missing: PagerLite",
+    "education missing: University of Houston",
+    "name wrong: 'Priya Raman' -> None",
+    "email wrong: 'priya.raman@example.com' -> None",
+    "phone wrong: '(512) 555-0114' -> None",
+    "location wrong: 'Austin, TX' -> None",
+    "skill missing: TypeScript",
+    "skill missing: JavaScript",
+    "skill missing: Python",
+    "skill missing: PostgreSQL",
+    "skill missing: AWS",
+    "skill missing: Docker",
+    "skill missing: Kubernetes",
+    "skill missing: GitHub Actions"
+   ],
+   "ai_calls": [],
+   "model_answered": false,
+   "check": null
+  },
+  {
+   "file": "c02-pdf-single.pdf",
+   "persona": "c02",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 3.25,
+   "text_chars": 1747,
+   "name_returned": "Denise Okafor",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     3,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     2,
+     8
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     4,
+     4
+    ],
+    "job_employer": [
+     3,
+     4
+    ],
+    "job_start": [
+     4,
+     4
+    ],
+    "job_end": [
+     4,
+     4
+    ],
+    "bullets": [
+     6,
+     8
+    ],
+    "certifications": [
+     0,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     4,
+     6
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 6,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 1,
+    "missing": 1
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 4,
+   "jobs_expected": 4,
+   "perfect": false,
+   "notes": [
+    "bullet changed (Charge Nurse): Supervise a 28-bed medical-surgical unit and coordinate assignments fo",
+    "bullet missing (Charge Nurse): Cut patient falls 31% in one year by introducing hourly rounding and a",
+    "employer changed for Travel Nurse: 'NorthStar Health Staffing' -> 'North Star Health Staffing'",
+    "certification missing: Basic Life Support (BLS)",
+    "certification missing: Advanced Cardiovascular Life Support (ACLS)",
+    "certification missing: Certified Medical-Surgical Registered Nurse (CMSRN)",
+    "year wrong for Ohio State University: 2016 -> None",
+    "year wrong for Sinclair Community College: 2011 -> None"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6732,
+      "completion_tokens": 935,
+      "total_tokens": 7667,
+      "cost": 0.0030855,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0030855,
+       "upstream_inference_prompt_cost": 0.001683,
+       "upstream_inference_completions_cost": 0.0014025
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c02-pdf-table.pdf",
+   "persona": "c02",
+   "variant": "pdf_table",
+   "error": null,
+   "seconds": 3.61,
+   "text_chars": 1804,
+   "name_returned": "Denise Okafor",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     3,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     2,
+     8
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     4,
+     4
+    ],
+    "job_employer": [
+     3,
+     4
+    ],
+    "job_start": [
+     4,
+     4
+    ],
+    "job_end": [
+     4,
+     4
+    ],
+    "bullets": [
+     7,
+     8
+    ],
+    "certifications": [
+     0,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     4,
+     6
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 7,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 1
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 4,
+   "jobs_expected": 4,
+   "perfect": false,
+   "notes": [
+    "bullet missing (Charge Nurse): Cut patient falls 31% in one year by introducing hourly rounding and a",
+    "employer changed for Travel Nurse: 'NorthStar Health Staffing' -> 'North Star Health Staffing'",
+    "certification missing: Basic Life Support (BLS)",
+    "certification missing: Advanced Cardiovascular Life Support (ACLS)",
+    "certification missing: Certified Medical-Surgical Registered Nurse (CMSRN)",
+    "year wrong for Ohio State University: 2016 -> None",
+    "year wrong for Sinclair Community College: 2011 -> None"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6728,
+      "completion_tokens": 938,
+      "total_tokens": 7666,
+      "cost": 0.003089,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.003089,
+       "upstream_inference_prompt_cost": 0.001682,
+       "upstream_inference_completions_cost": 0.001407
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c02-docx-table.docx",
+   "persona": "c02",
+   "variant": "docx_table",
+   "error": null,
+   "seconds": 3.16,
+   "text_chars": 1775,
+   "name_returned": "Denise Okafor",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     4,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     4,
+     4
+    ],
+    "job_employer": [
+     4,
+     4
+    ],
+    "job_start": [
+     4,
+     4
+    ],
+    "job_end": [
+     4,
+     4
+    ],
+    "bullets": [
+     7,
+     8
+    ],
+    "certifications": [
+     0,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     4,
+     6
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 7,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 1
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 4,
+   "jobs_expected": 4,
+   "perfect": false,
+   "notes": [
+    "bullet missing (Charge Nurse): Cut patient falls 31% in one year by introducing hourly rounding and a",
+    "certification missing: Basic Life Support (BLS)",
+    "certification missing: Advanced Cardiovascular Life Support (ACLS)",
+    "certification missing: Certified Medical-Surgical Registered Nurse (CMSRN)",
+    "year wrong for Ohio State University: 2016 -> None",
+    "year wrong for Sinclair Community College: 2011 -> None"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6697,
+      "completion_tokens": 938,
+      "total_tokens": 7635,
+      "cost": 0.00308125,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00308125,
+       "upstream_inference_prompt_cost": 0.00167425,
+       "upstream_inference_completions_cost": 0.001407
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c02-docx-two-column.docx",
+   "persona": "c02",
+   "variant": "docx_two_column",
+   "error": null,
+   "seconds": 3.52,
+   "text_chars": 1708,
+   "name_returned": "Denise Okafor",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     4,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     4,
+     4
+    ],
+    "job_employer": [
+     4,
+     4
+    ],
+    "job_start": [
+     4,
+     4
+    ],
+    "job_end": [
+     4,
+     4
+    ],
+    "bullets": [
+     7,
+     8
+    ],
+    "certifications": [
+     0,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     4,
+     6
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 7,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 1
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 4,
+   "jobs_expected": 4,
+   "perfect": false,
+   "notes": [
+    "bullet missing (Charge Nurse): Cut patient falls 31% in one year by introducing hourly rounding and a",
+    "certification missing: Basic Life Support (BLS)",
+    "certification missing: Advanced Cardiovascular Life Support (ACLS)",
+    "certification missing: Certified Medical-Surgical Registered Nurse (CMSRN)",
+    "year wrong for Ohio State University: 2016 -> None",
+    "year wrong for Sinclair Community College: 2011 -> None"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6686,
+      "completion_tokens": 932,
+      "total_tokens": 7618,
+      "cost": 0.0030695,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0030695,
+       "upstream_inference_prompt_cost": 0.0016715,
+       "upstream_inference_completions_cost": 0.001398
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c03-pdf-single.pdf",
+   "persona": "c03",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 3.52,
+   "text_chars": 1037,
+   "name_returned": "Tomás Herrera",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     1,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     3,
+     5
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     1,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     3,
+     5
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 3,
+    "near": 2,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "bullet near (Warehouse Lead): Lead a crew of 12 on second shift handling 300 inbound pallets a night",
+    "employer changed for Forklift Operator: 'HighDesert Supply Co.' -> 'High Desert Supply Co.'",
+    "bullet near (Forklift Operator): Operated sit-down and reach forklifts in a 400,000 sq ft warehouse wit",
+    "employer changed for Picker / Packer: 'QuickShip Fulfillment' -> 'Quick Ship Fulfillment'",
+    "certification missing: OSHA 10-Hour General Industry",
+    "certification missing: Forklift Operator Certification",
+    "year wrong for Truckee Meadows High School: 2014 -> None"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6559,
+      "completion_tokens": 690,
+      "total_tokens": 7249,
+      "cost": 0.00267475,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00267475,
+       "upstream_inference_prompt_cost": 0.00163975,
+       "upstream_inference_completions_cost": 0.001035
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c03-docx.docx",
+   "persona": "c03",
+   "variant": "docx",
+   "error": null,
+   "seconds": 2.86,
+   "text_chars": 1004,
+   "name_returned": "Tomás Herrera",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "certification missing: OSHA 10-Hour General Industry",
+    "certification missing: Forklift Operator Certification",
+    "year wrong for Truckee Meadows High School: 2014 -> None"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6530,
+      "completion_tokens": 661,
+      "total_tokens": 7191,
+      "cost": 0.002624,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.002624,
+       "upstream_inference_prompt_cost": 0.0016325,
+       "upstream_inference_completions_cost": 0.0009915
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c03-jpg-photo.jpg",
+   "persona": "c03",
+   "variant": "jpg_photo",
+   "error": "ValueError: Failed to parse resume: Unsupported file type: c03-jpg-photo.jpg",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Warehouse Lead at Sierra Freight Distribution",
+    "job missing: Forklift Operator at HighDesert Supply Co.",
+    "job missing: Picker / Packer at QuickShip Fulfillment",
+    "certification missing: OSHA 10-Hour General Industry",
+    "certification missing: Forklift Operator Certification",
+    "education missing: Truckee Meadows High School",
+    "name wrong: 'Tomás Herrera' -> None",
+    "email wrong: 'tomas.herrera@example.com' -> None",
+    "phone wrong: '(775) 555-0167' -> None",
+    "location wrong: 'Reno, NV' -> None",
+    "skill missing: Forklift Operation",
+    "skill missing: RF Scanners",
+    "skill missing: Inventory Control",
+    "skill missing: Shipping and Receiving",
+    "skill missing: Bilingual English/Spanish"
+   ],
+   "ai_calls": [],
+   "model_answered": false,
+   "check": null
+  },
+  {
+   "file": "c03-doc-legacy.doc",
+   "persona": "c03",
+   "variant": "doc_legacy",
+   "error": "ValueError: Failed to parse resume: \"There is no item named 'word/document.xml' in the archive\"",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Warehouse Lead at Sierra Freight Distribution",
+    "job missing: Forklift Operator at HighDesert Supply Co.",
+    "job missing: Picker / Packer at QuickShip Fulfillment",
+    "certification missing: OSHA 10-Hour General Industry",
+    "certification missing: Forklift Operator Certification",
+    "education missing: Truckee Meadows High School",
+    "name wrong: 'Tomás Herrera' -> None",
+    "email wrong: 'tomas.herrera@example.com' -> None",
+    "phone wrong: '(775) 555-0167' -> None",
+    "location wrong: 'Reno, NV' -> None",
+    "skill missing: Forklift Operation",
+    "skill missing: RF Scanners",
+    "skill missing: Inventory Control",
+    "skill missing: Shipping and Receiving",
+    "skill missing: Bilingual English/Spanish"
+   ],
+   "ai_calls": [],
+   "model_answered": false,
+   "check": null
+  },
+  {
+   "file": "c04-pdf-two-column.pdf",
+   "persona": "c04",
+   "variant": "pdf_two_column",
+   "error": null,
+   "seconds": 3.19,
+   "text_chars": 1388,
+   "name_returned": "Hannah Lindqvist",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     0,
+     7
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     6,
+     7
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     4,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 6,
+    "near": 1,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 1,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "bullet near (Staff Accountant): Processed fixed asset additions and depreciation in QuickBooks Enterpr",
+    "certification missing: Certified Public Accountant (CPA)",
+    "year wrong for University of Minnesota: 2016 -> None",
+    "skill missing: Month-End Close",
+    "skill missing: QuickBooks"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6613,
+      "completion_tokens": 686,
+      "total_tokens": 7299,
+      "cost": 0.00268225,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00268225,
+       "upstream_inference_prompt_cost": 0.00165325,
+       "upstream_inference_completions_cost": 0.001029
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c04-docx-two-column.docx",
+   "persona": "c04",
+   "variant": "docx_two_column",
+   "error": null,
+   "seconds": 2.86,
+   "text_chars": 1360,
+   "name_returned": "Hannah Lindqvist",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     7
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 2,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "bullet changed (Senior Accountant): Own month-end close for 4 entities and shortened the close from 9 busi",
+    "bullet changed (Staff Accountant): Reconciled 45 general ledger accounts each month and cleared a 2-year ",
+    "certification missing: Certified Public Accountant (CPA)",
+    "year wrong for University of Minnesota: 2016 -> None"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6568,
+      "completion_tokens": 709,
+      "total_tokens": 7277,
+      "cost": 0.0027055,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0027055,
+       "upstream_inference_prompt_cost": 0.001642,
+       "upstream_inference_completions_cost": 0.0010635
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c04-pdf-table.pdf",
+   "persona": "c04",
+   "variant": "pdf_table",
+   "error": null,
+   "seconds": 3.19,
+   "text_chars": 1460,
+   "name_returned": "Hannah Lindqvist",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     1,
+     3
+    ],
+    "bullets": [
+     1,
+     7
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     4,
+     7
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     5,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 4,
+    "near": 1,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 2,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 1,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "bullet changed (Senior Accountant): Own month-end close for 4 entities and shortened the close from 9 busi",
+    "bullet changed (Staff Accountant): Reconciled 45 general ledger accounts each month and cleared a 2-year ",
+    "bullet near (Staff Accountant): Processed fixed asset additions and depreciation in QuickBooks Enterpr",
+    "certification missing: Certified Public Accountant (CPA)",
+    "year wrong for University of Minnesota: 2016 -> None",
+    "skill missing: QuickBooks"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6617,
+      "completion_tokens": 717,
+      "total_tokens": 7334,
+      "cost": 0.00272975,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00272975,
+       "upstream_inference_prompt_cost": 0.00165425,
+       "upstream_inference_completions_cost": 0.0010755
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c05-txt.txt",
+   "persona": "c05",
+   "variant": "txt",
+   "error": null,
+   "seconds": 3.33,
+   "text_chars": 1406,
+   "name_returned": "Darnell Whitaker",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     1,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     7
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     3,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 7
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 1,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Operations Supervisor at Lone Star Transit Authority",
+    "title changed: 'Unit Supply Sergeant' -> 'Staff Sergeant'",
+    "start date wrong for Unit Supply Sergeant at U.S. Army: '2017-06' -> ''",
+    "end date wrong for Unit Supply Sergeant at U.S. Army: '2022-03' -> ''",
+    "bullet missing (Unit Supply Sergeant): Accounted for $18M of equipment across a 140-soldier company with no l",
+    "bullet missing (Unit Supply Sergeant): Supervised and trained 5 supply specialists",
+    "bullet missing (Unit Supply Sergeant): Planned and ran a deployment of 12 shipping containers to Poland on a ",
+    "job missing: Supply Specialist at U.S. Army",
+    "certification missing: Certified Logistics Associate (CLA)",
+    "certification missing: Lean Six Sigma Green Belt",
+    "education missing: Central Texas College",
+    "location wrong: 'Killeen, TX' -> ''"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6617,
+      "completion_tokens": 770,
+      "total_tokens": 7387,
+      "cost": 0.00280925,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00280925,
+       "upstream_inference_prompt_cost": 0.00165425,
+       "upstream_inference_completions_cost": 0.001155
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c05-pdf-single.pdf",
+   "persona": "c05",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 3.11,
+   "text_chars": 1457,
+   "name_returned": "Darnell Whitaker",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     4,
+     7
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     1,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     7
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     3,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 3,
+    "changed": 1,
+    "missing": 3
+   },
+   "invented": {
+    "jobs": 3,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 3,
+   "invented_skills": 0,
+   "jobs_found": 1,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Operations Supervisor at Lone Star Transit Authority",
+    "title changed: 'Unit Supply Sergeant' -> 'Staff Sergeant'",
+    "start date wrong for Unit Supply Sergeant at U.S. Army: '2017-06' -> ''",
+    "end date wrong for Unit Supply Sergeant at U.S. Army: '2022-03' -> ''",
+    "bullet missing (Unit Supply Sergeant): Accounted for $18M of equipment across a 140-soldier company with no l",
+    "bullet wrong job (Unit Supply Sergeant): Supervised and trained 5 supply specialists",
+    "bullet changed (Unit Supply Sergeant): Planned and ran a deployment of 12 shipping containers to Poland on a ",
+    "job missing: Supply Specialist at U.S. Army",
+    "extra job not in the original: 'Lone Star Transit Authority' at 'Killeen'",
+    "extra job not in the original: '(cid:127) Accounted for $18M of equipment acrossa 140' at 'soldier company with no losses in 3 consecutive inventories'",
+    "extra job not in the original: 'U.S. Army' at 'Fort Bragg'",
+    "certification missing: Certified Logistics Associate (CLA)",
+    "certification missing: Lean Six Sigma Green Belt",
+    "education missing: Central Texas College",
+    "location wrong: 'Killeen, TX' -> ''"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6655,
+      "completion_tokens": 743,
+      "total_tokens": 7398,
+      "cost": 0.00277825,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00277825,
+       "upstream_inference_prompt_cost": 0.00166375,
+       "upstream_inference_completions_cost": 0.0011145
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c05-docx.docx",
+   "persona": "c05",
+   "variant": "docx",
+   "error": null,
+   "seconds": 3.26,
+   "text_chars": 1412,
+   "name_returned": "Darnell Whitaker",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     7
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 1,
+    "missing": 1
+   },
+   "invented": {
+    "jobs": 1,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 1,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "bullet missing (Operations Supervisor): Reduced missed pullouts 40% by rebuilding the standby roster",
+    "bullet changed (Unit Supply Sergeant): Accounted for $18M of equipment across a 140-soldier company with no l",
+    "extra job not in the original: 'Staff Sergeant (E-6)' at 'U.S. Army'",
+    "certification missing: Certified Logistics Associate (CLA)",
+    "certification missing: Lean Six Sigma Green Belt",
+    "year wrong for Central Texas College: 2021 -> None"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6612,
+      "completion_tokens": 799,
+      "total_tokens": 7411,
+      "cost": 0.0028515,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0028515,
+       "upstream_inference_prompt_cost": 0.001653,
+       "upstream_inference_completions_cost": 0.0011985
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c05-pdf-scan.pdf",
+   "persona": "c05",
+   "variant": "pdf_scan",
+   "error": "ValueError: Failed to parse resume: Insufficient text extracted from file: 0 characters",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     7
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     7
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 7
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Operations Supervisor at Lone Star Transit Authority",
+    "job missing: Unit Supply Sergeant at U.S. Army",
+    "job missing: Supply Specialist at U.S. Army",
+    "certification missing: Certified Logistics Associate (CLA)",
+    "certification missing: Lean Six Sigma Green Belt",
+    "education missing: Central Texas College",
+    "name wrong: 'Darnell Whitaker' -> None",
+    "email wrong: 'darnell.whitaker@example.com' -> None",
+    "phone wrong: '(254) 555-0128' -> None",
+    "location wrong: 'Killeen, TX' -> None",
+    "skill missing: Logistics",
+    "skill missing: Inventory Management",
+    "skill missing: GCSS-Army",
+    "skill missing: Dispatch",
+    "skill missing: Team Leadership",
+    "skill missing: Microsoft Excel"
+   ],
+   "ai_calls": [],
+   "model_answered": false,
+   "check": null
+  },
+  {
+   "file": "c06-pdf-single.pdf",
+   "persona": "c06",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 3.2,
+   "text_chars": 2047,
+   "name_returned": "Alicia Tran",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     3,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     1,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     3,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 2,
+    "changed": 2,
+    "missing": 4
+   },
+   "invented": {
+    "jobs": 2,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 2,
+   "invented_skills": 0,
+   "jobs_found": 1,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Program Analyst at Fleet Readiness Support Office",
+    "job missing: Logistics Specialist First Class at U.S. Navy",
+    "title changed: 'Logistics Specialist Third Class' -> 'Petty Officer'",
+    "start date wrong for Logistics Specialist Third Class at U.S. Navy: '2011-07' -> ''",
+    "end date wrong for Logistics Specialist Third Class at U.S. Navy: '2015-02' -> ''",
+    "bullet wrong job (Logistics Specialist Third Class): Received, stowed and issued material for an aviation squadron of 300 p",
+    "bullet changed (Logistics Specialist Third Class): Was a hazardous material coordinator and passed 3 safety audits with n",
+    "extra job not in the original: '(cid:127) Manageda shipboard inventory of 11,000 repair parts valued' at '$9M with 99% location accuracy'",
+    "extra job not in the original: 'Supervisor: Marcus Field, (904) 555' at '0103, do not contact'",
+    "certification missing: Project Management Professional (PMP)",
+    "certification missing: Certified Defense Financial Manager (CDFM)",
+    "education missing: Old Dominion University",
+    "location wrong: 'Norfolk, VA' -> ''"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6847,
+      "completion_tokens": 731,
+      "total_tokens": 7578,
+      "cost": 0.00280825,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00280825,
+       "upstream_inference_prompt_cost": 0.00171175,
+       "upstream_inference_completions_cost": 0.0010965
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c06-docx-table.docx",
+   "persona": "c06",
+   "variant": "docx_table",
+   "error": null,
+   "seconds": 3.14,
+   "text_chars": 2080,
+   "name_returned": "Alicia Tran",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     1,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     3,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 1,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Program Analyst at Fleet Readiness Support Office",
+    "job missing: Logistics Specialist First Class at U.S. Navy",
+    "title changed: 'Logistics Specialist Third Class' -> 'Petty Officer'",
+    "start date wrong for Logistics Specialist Third Class at U.S. Navy: '2011-07' -> ''",
+    "end date wrong for Logistics Specialist Third Class at U.S. Navy: '2015-02' -> ''",
+    "bullet missing (Logistics Specialist Third Class): Received, stowed and issued material for an aviation squadron of 300 p",
+    "bullet missing (Logistics Specialist Third Class): Was a hazardous material coordinator and passed 3 safety audits with n",
+    "certification missing: Project Management Professional (PMP)",
+    "certification missing: Certified Defense Financial Manager (CDFM)",
+    "education missing: Old Dominion University",
+    "location wrong: 'Norfolk, VA' -> ''"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6806,
+      "completion_tokens": 867,
+      "total_tokens": 7673,
+      "cost": 0.003002,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.003002,
+       "upstream_inference_prompt_cost": 0.0017015,
+       "upstream_inference_completions_cost": 0.0013005
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c06-doc-legacy.doc",
+   "persona": "c06",
+   "variant": "doc_legacy",
+   "error": "ValueError: Failed to parse resume: \"There is no item named 'word/document.xml' in the archive\"",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Program Analyst at Fleet Readiness Support Office",
+    "job missing: Logistics Specialist First Class at U.S. Navy",
+    "job missing: Logistics Specialist Third Class at U.S. Navy",
+    "certification missing: Project Management Professional (PMP)",
+    "certification missing: Certified Defense Financial Manager (CDFM)",
+    "education missing: Old Dominion University",
+    "name wrong: 'Alicia Tran' -> None",
+    "email wrong: 'alicia.tran@example.com' -> None",
+    "phone wrong: '(757) 555-0176' -> None",
+    "location wrong: 'Norfolk, VA' -> None",
+    "skill missing: Budget Analysis",
+    "skill missing: Contract Closeout",
+    "skill missing: Navy ERP",
+    "skill missing: Inventory Management",
+    "skill missing: Microsoft Power BI",
+    "skill missing: Briefing"
+   ],
+   "ai_calls": [],
+   "model_answered": false,
+   "check": null
+  },
+  {
+   "file": "c07-pdf-single.pdf",
+   "persona": "c07",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 2.61,
+   "text_chars": 781,
+   "name_returned": "Carol Ann Whitfield",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     1,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     2,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     1
+    ],
+    "job_employer": [
+     0,
+     1
+    ],
+    "job_start": [
+     0,
+     1
+    ],
+    "job_end": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     3,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 1,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 1,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 1,
+   "perfect": false,
+   "notes": [
+    "job missing: Administrative Assistant at Greenfield Family Dental",
+    "extra job not in the original: '(cid:127) Run the front desk fora 3' at 'dentist practice seeing 70 patientsa day'",
+    "education missing: Tulsa Community College",
+    "location wrong: 'Tulsa, OK' -> ''"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6462,
+      "completion_tokens": 413,
+      "total_tokens": 6875,
+      "cost": 0.002235,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.002235,
+       "upstream_inference_prompt_cost": 0.0016155,
+       "upstream_inference_completions_cost": 0.0006195
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c07-pdf-two-column.pdf",
+   "persona": "c07",
+   "variant": "pdf_two_column",
+   "error": null,
+   "seconds": 2.8,
+   "text_chars": 776,
+   "name_returned": "Tulsa, Ok",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     1,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     2,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     1
+    ],
+    "job_employer": [
+     0,
+     1
+    ],
+    "job_start": [
+     0,
+     1
+    ],
+    "job_end": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     2,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 1,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 1,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 1,
+   "perfect": false,
+   "notes": [
+    "job missing: Administrative Assistant at Greenfield Family Dental",
+    "extra job not in the original: 'Multi' at 'line Phones'",
+    "education missing: Tulsa Community College",
+    "name wrong: 'Carol Ann Whitfield' -> 'Tulsa, Ok'",
+    "location wrong: 'Tulsa, OK' -> ''",
+    "skill missing: Dentrix",
+    "skill missing: Insurance Verification",
+    "skill missing: Scheduling",
+    "skill missing: Microsoft Office",
+    "skill missing: Multi-line Phones"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6459,
+      "completion_tokens": 455,
+      "total_tokens": 6914,
+      "cost": 0.00229725,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00229725,
+       "upstream_inference_prompt_cost": 0.00161475,
+       "upstream_inference_completions_cost": 0.0006825
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c07-docx.docx",
+   "persona": "c07",
+   "variant": "docx",
+   "error": null,
+   "seconds": 2.47,
+   "text_chars": 743,
+   "name_returned": "Carol Ann Whitfield",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     1,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     1
+    ],
+    "job_employer": [
+     0,
+     1
+    ],
+    "job_start": [
+     0,
+     1
+    ],
+    "job_end": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     3,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 1,
+   "perfect": false,
+   "notes": [
+    "job missing: Administrative Assistant at Greenfield Family Dental",
+    "education missing: Tulsa Community College",
+    "location wrong: 'Tulsa, OK' -> ''"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6430,
+      "completion_tokens": 445,
+      "total_tokens": 6875,
+      "cost": 0.002275,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.002275,
+       "upstream_inference_prompt_cost": 0.0016075,
+       "upstream_inference_completions_cost": 0.0006675
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c07-png-screenshot.png",
+   "persona": "c07",
+   "variant": "png_screenshot",
+   "error": "ValueError: Failed to parse resume: Unsupported file type: c07-png-screenshot.png",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     1
+    ],
+    "employers": [
+     0,
+     1
+    ],
+    "dates": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     1
+    ],
+    "job_employer": [
+     0,
+     1
+    ],
+    "job_start": [
+     0,
+     1
+    ],
+    "job_end": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 1,
+   "perfect": false,
+   "notes": [
+    "job missing: Administrative Assistant at Greenfield Family Dental",
+    "education missing: Tulsa Community College",
+    "name wrong: 'Carol Ann Whitfield' -> None",
+    "email wrong: 'carol.whitfield@example.com' -> None",
+    "phone wrong: '(918) 555-0155' -> None",
+    "location wrong: 'Tulsa, OK' -> None",
+    "skill missing: Dentrix",
+    "skill missing: Insurance Verification",
+    "skill missing: Scheduling",
+    "skill missing: Microsoft Office",
+    "skill missing: Multi-line Phones"
+   ],
+   "ai_calls": [],
+   "model_answered": false,
+   "check": null
+  },
+  {
+   "file": "c08-pdf-single.pdf",
+   "persona": "c08",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 2.86,
+   "text_chars": 994,
+   "name_returned": "Jamal Edwards",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     0,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     0,
+     3
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     1
+    ],
+    "job_employer": [
+     0,
+     1
+    ],
+    "job_start": [
+     0,
+     1
+    ],
+    "job_end": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     3
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     3,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 1,
+    "changed": 0,
+    "missing": 2
+   },
+   "invented": {
+    "jobs": 2,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 2,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 1,
+   "perfect": false,
+   "notes": [
+    "job missing: Data Analyst Intern at PeachTree Mobility",
+    "extra job not in the original: '(cid:127) Wrote SQL queries againsta 60M' at 'row trips table to find the 5 lowest'",
+    "extra job not in the original: 'Military Service' at ''",
+    "certification missing: Google Data Analytics Certificate",
+    "project missing: Transit Delay Predictor",
+    "project missing: Campus Food Map",
+    "education missing: Georgia State University",
+    "location wrong: 'Atlanta, GA' -> ''"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6510,
+      "completion_tokens": 534,
+      "total_tokens": 7044,
+      "cost": 0.0024285,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0024285,
+       "upstream_inference_prompt_cost": 0.0016275,
+       "upstream_inference_completions_cost": 0.000801
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c08-pdf-two-column.pdf",
+   "persona": "c08",
+   "variant": "pdf_two_column",
+   "error": null,
+   "seconds": 3.11,
+   "text_chars": 981,
+   "name_returned": "Contact Jamal Edwards",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     0,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     0,
+     3
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     1
+    ],
+    "job_employer": [
+     0,
+     1
+    ],
+    "job_start": [
+     0,
+     1
+    ],
+    "job_end": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     3
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     1,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     3,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 3
+   },
+   "invented": {
+    "jobs": 1,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 1,
+   "invented_skills": 2,
+   "jobs_found": 0,
+   "jobs_expected": 1,
+   "perfect": false,
+   "notes": [
+    "job missing: Data Analyst Intern at PeachTree Mobility",
+    "extra job not in the original: 'Military Service' at ''",
+    "certification missing: Google Data Analytics Certificate",
+    "project missing: Transit Delay Predictor",
+    "project missing: Campus Food Map",
+    "education missing: Georgia State University",
+    "name wrong: 'Jamal Edwards' -> 'Contact Jamal Edwards'",
+    "email wrong: 'jamal.edwards@example.com' -> 'jamal.edwards@example.comlinkedin.com'",
+    "location wrong: 'Atlanta, GA' -> ''",
+    "skill missing: SQL",
+    "skill missing: Tableau",
+    "skill missing: Excel"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6508,
+      "completion_tokens": 604,
+      "total_tokens": 7112,
+      "cost": 0.002533,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.002533,
+       "upstream_inference_prompt_cost": 0.001627,
+       "upstream_inference_completions_cost": 0.000906
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c08-docx.docx",
+   "persona": "c08",
+   "variant": "docx",
+   "error": null,
+   "seconds": 3.09,
+   "text_chars": 976,
+   "name_returned": "Jamal Edwards",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     1,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     3,
+     3
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     1
+    ],
+    "job_employer": [
+     0,
+     1
+    ],
+    "job_start": [
+     0,
+     1
+    ],
+    "job_end": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     3
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     3,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 3
+   },
+   "invented": {
+    "jobs": 1,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 1,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 1,
+   "perfect": false,
+   "notes": [
+    "job missing: Data Analyst Intern at PeachTree Mobility",
+    "extra job not in the original: 'Military Service' at ''",
+    "certification missing: Google Data Analytics Certificate",
+    "project missing: Transit Delay Predictor",
+    "project missing: Campus Food Map",
+    "education missing: Georgia State University",
+    "location wrong: 'Atlanta, GA' -> ''"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6493,
+      "completion_tokens": 579,
+      "total_tokens": 7072,
+      "cost": 0.00249175,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00249175,
+       "upstream_inference_prompt_cost": 0.00162325,
+       "upstream_inference_completions_cost": 0.0008685
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c08-jpg-photo.jpg",
+   "persona": "c08",
+   "variant": "jpg_photo",
+   "error": "ValueError: Failed to parse resume: Unsupported file type: c08-jpg-photo.jpg",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     1
+    ],
+    "employers": [
+     0,
+     1
+    ],
+    "dates": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     3
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     1
+    ],
+    "job_employer": [
+     0,
+     1
+    ],
+    "job_start": [
+     0,
+     1
+    ],
+    "job_end": [
+     0,
+     1
+    ],
+    "bullets": [
+     0,
+     3
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     2
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 3
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 1,
+   "perfect": false,
+   "notes": [
+    "job missing: Data Analyst Intern at PeachTree Mobility",
+    "certification missing: Google Data Analytics Certificate",
+    "project missing: Transit Delay Predictor",
+    "project missing: Campus Food Map",
+    "education missing: Georgia State University",
+    "name wrong: 'Jamal Edwards' -> None",
+    "email wrong: 'jamal.edwards@example.com' -> None",
+    "phone wrong: '(404) 555-0131' -> None",
+    "location wrong: 'Atlanta, GA' -> None",
+    "skill missing: SQL",
+    "skill missing: Python",
+    "skill missing: Tableau",
+    "skill missing: scikit-learn",
+    "skill missing: Excel",
+    "skill missing: React"
+   ],
+   "ai_calls": [],
+   "model_answered": false,
+   "check": null
+  },
+  {
+   "file": "c09-pdf-single.pdf",
+   "persona": "c09",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 4.02,
+   "text_chars": 2118,
+   "name_returned": "Robert Nakamura",
+   "text": {
+    "titles": [
+     7,
+     7
+    ],
+    "employers": [
+     4,
+     7
+    ],
+    "dates": [
+     7,
+     7
+    ],
+    "bullets": [
+     2,
+     11
+    ],
+    "certifications": [
+     1,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     7,
+     7
+    ],
+    "job_employer": [
+     4,
+     7
+    ],
+    "job_start": [
+     7,
+     7
+    ],
+    "job_end": [
+     7,
+     7
+    ],
+    "bullets": [
+     10,
+     11
+    ],
+    "certifications": [
+     0,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     5,
+     7
+    ]
+   },
+   "bullets": {
+    "exact": 10,
+    "near": 1,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 2,
+   "jobs_found": 7,
+   "jobs_expected": 7,
+   "perfect": false,
+   "notes": [
+    "employer changed for Desktop Support Technician (Contract): 'SunPeak Insurance Group' -> 'Sun Peak Insurance Group'",
+    "bullet near (Desktop Support Technician (Contract)): Resolved 25 to 30 tickets a day for 900 users in ServiceNow",
+    "employer changed for Help Desk Analyst (Contract): 'DesertBloom Healthcare' -> 'Desert Bloom Healthcare'",
+    "employer changed for Field Technician (Contract): 'TechBridge Staffing' -> 'Tech Bridge Staffing'",
+    "certification missing: CompTIA A+",
+    "certification missing: CompTIA Network+",
+    "certification missing: CompTIA Security+",
+    "certification missing: Microsoft 365 Certified: Modern Desktop Administrator Associate",
+    "year wrong for Mesa Community College: 2016 -> None",
+    "skill missing: ServiceNow",
+    "skill missing: PowerShell"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6913,
+      "completion_tokens": 1198,
+      "total_tokens": 8111,
+      "cost": 0.00352525,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00352525,
+       "upstream_inference_prompt_cost": 0.00172825,
+       "upstream_inference_completions_cost": 0.001797
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c09-pdf-table.pdf",
+   "persona": "c09",
+   "variant": "pdf_table",
+   "error": null,
+   "seconds": 4.34,
+   "text_chars": 2176,
+   "name_returned": "Robert Nakamura",
+   "text": {
+    "titles": [
+     7,
+     7
+    ],
+    "employers": [
+     4,
+     7
+    ],
+    "dates": [
+     7,
+     7
+    ],
+    "bullets": [
+     2,
+     11
+    ],
+    "certifications": [
+     0,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     7,
+     7
+    ],
+    "job_employer": [
+     4,
+     7
+    ],
+    "job_start": [
+     7,
+     7
+    ],
+    "job_end": [
+     7,
+     7
+    ],
+    "bullets": [
+     10,
+     11
+    ],
+    "certifications": [
+     0,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     5,
+     7
+    ]
+   },
+   "bullets": {
+    "exact": 10,
+    "near": 1,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 2,
+   "jobs_found": 7,
+   "jobs_expected": 7,
+   "perfect": false,
+   "notes": [
+    "employer changed for Desktop Support Technician (Contract): 'SunPeak Insurance Group' -> 'Sun Peak Insurance Group'",
+    "bullet near (Desktop Support Technician (Contract)): Resolved 25 to 30 tickets a day for 900 users in ServiceNow",
+    "employer changed for Help Desk Analyst (Contract): 'DesertBloom Healthcare' -> 'Desert Bloom Healthcare'",
+    "employer changed for Field Technician (Contract): 'TechBridge Staffing' -> 'Tech Bridge Staffing'",
+    "certification missing: CompTIA A+",
+    "certification missing: CompTIA Network+",
+    "certification missing: CompTIA Security+",
+    "certification missing: Microsoft 365 Certified: Modern Desktop Administrator Associate",
+    "year wrong for Mesa Community College: 2016 -> None",
+    "skill missing: ServiceNow",
+    "skill missing: PowerShell"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6908,
+      "completion_tokens": 1200,
+      "total_tokens": 8108,
+      "cost": 0.003527,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.003527,
+       "upstream_inference_prompt_cost": 0.001727,
+       "upstream_inference_completions_cost": 0.0018
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c09-docx-table.docx",
+   "persona": "c09",
+   "variant": "docx_table",
+   "error": null,
+   "seconds": 3.77,
+   "text_chars": 2117,
+   "name_returned": "Robert Nakamura",
+   "text": {
+    "titles": [
+     7,
+     7
+    ],
+    "employers": [
+     7,
+     7
+    ],
+    "dates": [
+     7,
+     7
+    ],
+    "bullets": [
+     11,
+     11
+    ],
+    "certifications": [
+     4,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     7,
+     7
+    ],
+    "job_employer": [
+     7,
+     7
+    ],
+    "job_start": [
+     7,
+     7
+    ],
+    "job_end": [
+     7,
+     7
+    ],
+    "bullets": [
+     11,
+     11
+    ],
+    "certifications": [
+     0,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     7,
+     7
+    ]
+   },
+   "bullets": {
+    "exact": 11,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 7,
+   "jobs_expected": 7,
+   "perfect": false,
+   "notes": [
+    "certification missing: CompTIA A+",
+    "certification missing: CompTIA Network+",
+    "certification missing: CompTIA Security+",
+    "certification missing: Microsoft 365 Certified: Modern Desktop Administrator Associate",
+    "year wrong for Mesa Community College: 2016 -> None"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6844,
+      "completion_tokens": 1259,
+      "total_tokens": 8103,
+      "cost": 0.0035995,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0035995,
+       "upstream_inference_prompt_cost": 0.001711,
+       "upstream_inference_completions_cost": 0.0018885
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c09-pdf-scan.pdf",
+   "persona": "c09",
+   "variant": "pdf_scan",
+   "error": "ValueError: Failed to parse resume: Insufficient text extracted from file: 0 characters",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     7
+    ],
+    "employers": [
+     0,
+     7
+    ],
+    "dates": [
+     0,
+     7
+    ],
+    "bullets": [
+     0,
+     11
+    ],
+    "certifications": [
+     0,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     7
+    ],
+    "job_employer": [
+     0,
+     7
+    ],
+    "job_start": [
+     0,
+     7
+    ],
+    "job_end": [
+     0,
+     7
+    ],
+    "bullets": [
+     0,
+     11
+    ],
+    "certifications": [
+     0,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     7
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 11
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 7,
+   "perfect": false,
+   "notes": [
+    "job missing: Systems Administrator (Contract) at Cactus Valley Credit Union",
+    "job missing: Desktop Support Technician (Contract) at SunPeak Insurance Group",
+    "job missing: Network Technician (Contract) at Red Rock School District",
+    "job missing: Help Desk Analyst (Contract) at DesertBloom Healthcare",
+    "job missing: IT Support Specialist at Copper State Title Agency",
+    "job missing: Field Technician (Contract) at TechBridge Staffing",
+    "job missing: Computer Repair Technician at Valley PC Repair",
+    "certification missing: CompTIA A+",
+    "certification missing: CompTIA Network+",
+    "certification missing: CompTIA Security+",
+    "certification missing: Microsoft 365 Certified: Modern Desktop Administrator Associate",
+    "education missing: Mesa Community College",
+    "name wrong: 'Robert Nakamura' -> None",
+    "email wrong: 'robert.nakamura@example.com' -> None",
+    "phone wrong: '(602) 555-0189' -> None",
+    "location wrong: 'Phoenix, AZ' -> None",
+    "skill missing: Windows Server",
+    "skill missing: Active Directory",
+    "skill missing: VMware vSphere",
+    "skill missing: Microsoft 365",
+    "skill missing: ServiceNow",
+    "skill missing: PowerShell",
+    "skill missing: Cisco Meraki"
+   ],
+   "ai_calls": [],
+   "model_answered": false,
+   "check": null
+  },
+  {
+   "file": "c10-pdf-single.pdf",
+   "persona": "c10",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 3.41,
+   "text_chars": 1559,
+   "name_returned": "Siobhan O'Connell",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     0,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     5,
+     8
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     4,
+     4
+    ],
+    "job_employer": [
+     0,
+     4
+    ],
+    "job_start": [
+     4,
+     4
+    ],
+    "job_end": [
+     4,
+     4
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     5,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 1,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 3,
+    "missing": 4
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 3,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 3,
+   "invented_skills": 1,
+   "jobs_found": 4,
+   "jobs_expected": 4,
+   "perfect": false,
+   "notes": [
+    "employer changed for Regional Sales Manager: 'ClearWave Software' -> 'Clear Wave Software'",
+    "bullet changed (Regional Sales Manager): Manage 9 account executives covering New England and grew regional rev",
+    "bullet near (Regional Sales Manager): Rebuilt the territory plan in Salesforce so that each rep carries 60 t",
+    "bullet missing (Regional Sales Manager): Hired and ramped 5 reps, 4 of whom hit quota within their first 2 full",
+    "employer changed for Senior Account Executive: 'NetSpring Technologies' -> 'Net Spring Technologies'",
+    "bullet missing (Senior Account Executive): Closed $2.8M in new business in 2020 and finished at 134% of quota",
+    "bullet missing (Senior Account Executive): Won a 3-year, $1.1M contract with a regional hospital network after a ",
+    "employer changed for Account Executive: 'BlueHarbor Payments' -> 'Blue Harbor Payments'",
+    "bullet changed (Account Executive): Sold payment processing to restaurants and retailers and averaged 22 n",
+    "bullet missing (Account Executive): Ranked in the top 10% of 85 reps for 2 consecutive years",
+    "employer changed for Sales Development Representative: 'McKenna-Doyle Office Systems' -> 'Mc Kenna-Doyle Office Systems'",
+    "bullet changed (Sales Development Representative): Made 80 outbound calls a day and booked 15 qualified meetings a month",
+    "bullet not in the original: Hire and ramp 5 reps",
+    "bullet not in the original: Close new business accounts",
+    "bullet not in the original: Manage sales cycles for enterprise contracts",
+    "certification missing: Salesforce Certified Administrator",
+    "year wrong for University of Massachusetts Amherst: 2013 -> None",
+    "skill missing: HubSpot"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6702,
+      "completion_tokens": 888,
+      "total_tokens": 7590,
+      "cost": 0.0030075,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0030075,
+       "upstream_inference_prompt_cost": 0.0016755,
+       "upstream_inference_completions_cost": 0.001332
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c10-pdf-two-column.pdf",
+   "persona": "c10",
+   "variant": "pdf_two_column",
+   "error": null,
+   "seconds": 3.42,
+   "text_chars": 1546,
+   "name_returned": "Siobhan O'Connell",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     0,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     3,
+     8
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     4,
+     4
+    ],
+    "job_employer": [
+     0,
+     4
+    ],
+    "job_start": [
+     4,
+     4
+    ],
+    "job_end": [
+     4,
+     4
+    ],
+    "bullets": [
+     3,
+     8
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     5,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 3,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 4,
+    "missing": 1
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 1,
+   "jobs_found": 4,
+   "jobs_expected": 4,
+   "perfect": false,
+   "notes": [
+    "employer changed for Regional Sales Manager: 'ClearWave Software' -> 'Clear Wave Software'",
+    "bullet changed (Regional Sales Manager): Manage 9 account executives covering New England and grew regional rev",
+    "employer changed for Senior Account Executive: 'NetSpring Technologies' -> 'Net Spring Technologies'",
+    "bullet changed (Senior Account Executive): Closed $2.8M in new business in 2020 and finished at 134% of quota",
+    "employer changed for Account Executive: 'BlueHarbor Payments' -> 'Blue Harbor Payments'",
+    "bullet changed (Account Executive): Sold payment processing to restaurants and retailers and averaged 22 n",
+    "bullet missing (Account Executive): Ranked in the top 10% of 85 reps for 2 consecutive years",
+    "employer changed for Sales Development Representative: 'McKenna-Doyle Office Systems' -> 'Mc Kenna-Doyle Office Systems'",
+    "bullet changed (Sales Development Representative): Made 80 outbound calls a day and booked 15 qualified meetings a month",
+    "certification missing: Salesforce Certified Administrator",
+    "year wrong for University of Massachusetts Amherst: 2013 -> None",
+    "skill missing: HubSpot"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6707,
+      "completion_tokens": 872,
+      "total_tokens": 7579,
+      "cost": 0.00298475,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00298475,
+       "upstream_inference_prompt_cost": 0.00167675,
+       "upstream_inference_completions_cost": 0.001308
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c10-docx-two-column.docx",
+   "persona": "c10",
+   "variant": "docx_two_column",
+   "error": null,
+   "seconds": 3.38,
+   "text_chars": 1509,
+   "name_returned": "Siobhan O'Connell",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     4,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     4,
+     4
+    ],
+    "job_employer": [
+     4,
+     4
+    ],
+    "job_start": [
+     4,
+     4
+    ],
+    "job_end": [
+     4,
+     4
+    ],
+    "bullets": [
+     2,
+     8
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 2,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 4,
+    "missing": 2
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 4,
+   "jobs_expected": 4,
+   "perfect": false,
+   "notes": [
+    "bullet changed (Regional Sales Manager): Manage 9 account executives covering New England and grew regional rev",
+    "bullet missing (Regional Sales Manager): Hired and ramped 5 reps, 4 of whom hit quota within their first 2 full",
+    "bullet changed (Senior Account Executive): Closed $2.8M in new business in 2020 and finished at 134% of quota",
+    "bullet changed (Account Executive): Sold payment processing to restaurants and retailers and averaged 22 n",
+    "bullet missing (Account Executive): Ranked in the top 10% of 85 reps for 2 consecutive years",
+    "bullet changed (Sales Development Representative): Made 80 outbound calls a day and booked 15 qualified meetings a month",
+    "certification missing: Salesforce Certified Administrator",
+    "year wrong for University of Massachusetts Amherst: 2013 -> None"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6655,
+      "completion_tokens": 882,
+      "total_tokens": 7537,
+      "cost": 0.00298675,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00298675,
+       "upstream_inference_prompt_cost": 0.00166375,
+       "upstream_inference_completions_cost": 0.001323
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c10-doc-legacy.doc",
+   "persona": "c10",
+   "variant": "doc_legacy",
+   "error": "ValueError: Failed to parse resume: \"There is no item named 'word/document.xml' in the archive\"",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     4
+    ],
+    "employers": [
+     0,
+     4
+    ],
+    "dates": [
+     0,
+     4
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     4
+    ],
+    "job_employer": [
+     0,
+     4
+    ],
+    "job_start": [
+     0,
+     4
+    ],
+    "job_end": [
+     0,
+     4
+    ],
+    "bullets": [
+     0,
+     8
+    ],
+    "certifications": [
+     0,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 8
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 4,
+   "perfect": false,
+   "notes": [
+    "job missing: Regional Sales Manager at ClearWave Software",
+    "job missing: Senior Account Executive at NetSpring Technologies",
+    "job missing: Account Executive at BlueHarbor Payments",
+    "job missing: Sales Development Representative at McKenna-Doyle Office Systems",
+    "certification missing: Salesforce Certified Administrator",
+    "education missing: University of Massachusetts Amherst",
+    "name wrong: \"Siobhan O'Connell\" -> None",
+    "email wrong: 'siobhan.oconnell@example.com' -> None",
+    "phone wrong: '(617) 555-0147' -> None",
+    "location wrong: 'Boston, MA' -> None",
+    "skill missing: Salesforce",
+    "skill missing: Territory Planning",
+    "skill missing: Forecasting",
+    "skill missing: Contract Negotiation",
+    "skill missing: HubSpot",
+    "skill missing: MEDDIC"
+   ],
+   "ai_calls": [],
+   "model_answered": false,
+   "check": null
+  },
+  {
+   "file": "c11-docx.docx",
+   "persona": "c11",
+   "variant": "docx",
+   "error": null,
+   "seconds": 2.95,
+   "text_chars": 1258,
+   "name_returned": "Wayne Kowalczyk",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     6,
+     6
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     3,
+     6
+    ],
+    "certifications": [
+     0,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 3,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 2,
+    "missing": 1
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "bullet missing (Journeyman Electrician): Ran a crew of 4 on a 60,000 sq ft warehouse fit-out finished 2 weeks a",
+    "bullet changed (Journeyman Electrician): Read blueprints and bend conduit up to 4 inches",
+    "bullet changed (Apprentice Electrician): Pulled wire, mounted panels and terminated devices under a journeyman'",
+    "certification missing: Pennsylvania Journeyman Electrician License",
+    "certification missing: OSHA 30-Hour Construction",
+    "certification missing: NFPA 70E Electrical Safety",
+    "year wrong for Western Pennsylvania Electrical Training Center: 2019 -> None"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6566,
+      "completion_tokens": 722,
+      "total_tokens": 7288,
+      "cost": 0.0027245,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0027245,
+       "upstream_inference_prompt_cost": 0.0016415,
+       "upstream_inference_completions_cost": 0.001083
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c11-pdf-table.pdf",
+   "persona": "c11",
+   "variant": "pdf_table",
+   "error": null,
+   "seconds": 3.28,
+   "text_chars": 1357,
+   "name_returned": "Wayne Kowalczyk",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     2,
+     6
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     6
+    ],
+    "certifications": [
+     0,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 1
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "bullet missing (Journeyman Electrician): Ran a crew of 4 on a 60,000 sq ft warehouse fit-out finished 2 weeks a",
+    "certification missing: Pennsylvania Journeyman Electrician License",
+    "certification missing: OSHA 30-Hour Construction",
+    "certification missing: NFPA 70E Electrical Safety",
+    "year wrong for Western Pennsylvania Electrical Training Center: 2019 -> None"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6600,
+      "completion_tokens": 712,
+      "total_tokens": 7312,
+      "cost": 0.002718,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.002718,
+       "upstream_inference_prompt_cost": 0.00165,
+       "upstream_inference_completions_cost": 0.001068
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c11-jpg-photo.jpg",
+   "persona": "c11",
+   "variant": "jpg_photo",
+   "error": "ValueError: Failed to parse resume: Unsupported file type: c11-jpg-photo.jpg",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     6
+    ],
+    "certifications": [
+     0,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     6
+    ],
+    "certifications": [
+     0,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 6
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Journeyman Electrician at Three Rivers Electric Co.",
+    "job missing: Apprentice Electrician at Allegheny Power & Light Contractors",
+    "job missing: Electrical Helper at Steel City Home Services",
+    "certification missing: Pennsylvania Journeyman Electrician License",
+    "certification missing: OSHA 30-Hour Construction",
+    "certification missing: NFPA 70E Electrical Safety",
+    "education missing: Western Pennsylvania Electrical Training Center",
+    "name wrong: 'Wayne Kowalczyk' -> None",
+    "email wrong: 'wayne.kowalczyk@example.com' -> None",
+    "phone wrong: '(412) 555-0162' -> None",
+    "location wrong: 'Pittsburgh, PA' -> None",
+    "skill missing: Conduit Bending",
+    "skill missing: Blueprint Reading",
+    "skill missing: Motor Controls",
+    "skill missing: PLC Troubleshooting",
+    "skill missing: NEC Code"
+   ],
+   "ai_calls": [],
+   "model_answered": false,
+   "check": null
+  },
+  {
+   "file": "c12-txt.txt",
+   "persona": "c12",
+   "variant": "txt",
+   "error": null,
+   "seconds": 3.08,
+   "text_chars": 932,
+   "name_returned": "Mei-Ling Zhao",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [
+    "year wrong for Sacramento City College: 2019 -> None"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6500,
+      "completion_tokens": 619,
+      "total_tokens": 7119,
+      "cost": 0.0025535,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0025535,
+       "upstream_inference_prompt_cost": 0.001625,
+       "upstream_inference_completions_cost": 0.0009285
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c12-pdf-single.pdf",
+   "persona": "c12",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 2.95,
+   "text_chars": 968,
+   "name_returned": "Mei-Ling Zhao",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     1,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "employer changed for Customer Service Representative: 'GoldenState Utilities' -> 'Golden State Utilities'",
+    "employer changed for Customer Service Representative: 'HomeFirst Warranty' -> 'Home First Warranty'",
+    "employer changed for Cashier: 'FreshWay Markets' -> 'Fresh Way Markets'",
+    "year wrong for Sacramento City College: 2019 -> None"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6526,
+      "completion_tokens": 619,
+      "total_tokens": 7145,
+      "cost": 0.00256,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00256,
+       "upstream_inference_prompt_cost": 0.0016315,
+       "upstream_inference_completions_cost": 0.0009285
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c12-docx-header.docx",
+   "persona": "c12",
+   "variant": "docx_header",
+   "error": null,
+   "seconds": 3.11,
+   "text_chars": 934,
+   "name_returned": "Mei-Ling Zhao",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     2,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [
+    "year wrong for Sacramento City College: 2019 -> None"
+   ],
+   "ai_calls": [
+    {
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 6498,
+      "completion_tokens": 619,
+      "total_tokens": 7117,
+      "cost": 0.002553,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.002553,
+       "upstream_inference_prompt_cost": 0.0016245,
+       "upstream_inference_completions_cost": 0.0009285
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "check": null
+  },
+  {
+   "file": "c12-png-screenshot.png",
+   "persona": "c12",
+   "variant": "png_screenshot",
+   "error": "ValueError: Failed to parse resume: Unsupported file type: c12-png-screenshot.png",
+   "seconds": 0.0,
+   "text_chars": 0,
+   "name_returned": null,
+   "text": {
+    "titles": [
+     0,
+     3
+    ],
+    "employers": [
+     0,
+     3
+    ],
+    "dates": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     0,
+     3
+    ],
+    "job_employer": [
+     0,
+     3
+    ],
+    "job_start": [
+     0,
+     3
+    ],
+    "job_end": [
+     0,
+     3
+    ],
+    "bullets": [
+     0,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     0,
+     4
+    ],
+    "education": [
+     0,
+     3
+    ],
+    "skills": [
+     0,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 0,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 5
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 0,
+   "jobs_expected": 3,
+   "perfect": false,
+   "notes": [
+    "job missing: Customer Service Representative at GoldenState Utilities",
+    "job missing: Customer Service Representative at HomeFirst Warranty",
+    "job missing: Cashier at FreshWay Markets",
+    "education missing: Sacramento City College",
+    "name wrong: 'Mei-Ling Zhao' -> None",
+    "email wrong: 'meiling.zhao@example.com' -> None",
+    "phone wrong: '(916) 555-0119' -> None",
+    "location wrong: 'Sacramento, CA' -> None",
+    "skill missing: Zendesk",
+    "skill missing: Salesforce Service Cloud",
+    "skill missing: De-escalation",
+    "skill missing: Billing",
+    "skill missing: Bilingual English/Mandarin"
+   ],
+   "ai_calls": [],
+   "model_answered": false,
+   "check": null
+  }
+ ],
+ "cost": {
+  "calls": 35,
+  "input_tokens": 232379,
+  "output_tokens": 27524,
+  "by_model": {
+   "openrouter:google/gemini-3.1-flash-lite": [
+    35,
+    232379,
+    27524
+   ]
+  },
+  "usd": 0.09938075
+ }
+}

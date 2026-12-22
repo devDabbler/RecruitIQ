@@ -20,10 +20,14 @@ logger = logging.getLogger(__name__)
 class OllamaProvider(LLMProvider):
     name = "ollama"
 
-    def __init__(self, base_url: str, model: str = "qwen3:8b", timeout: float = 20.0):
+    def __init__(self, base_url: str, model: str = "qwen3:8b", timeout: float = 20.0, num_ctx: int = 0):
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.timeout = timeout
+        # Context window to ask for, in tokens. 0 leaves it to the server,
+        # whose default (4096 on current Ollama) silently drops the front of
+        # a longer prompt: the model then answers without having seen it.
+        self.num_ctx = int(num_ctx or 0)
 
     async def generate(
         self,
@@ -46,8 +50,13 @@ class OllamaProvider(LLMProvider):
             # qwen3 emits <think> blocks by default; we want plain answers.
             "think": False,
         }
+        options: dict = {}
         if max_tokens:
-            payload["options"] = {"num_predict": int(max_tokens)}
+            options["num_predict"] = int(max_tokens)
+        if self.num_ctx > 0:
+            options["num_ctx"] = self.num_ctx
+        if options:
+            payload["options"] = options
         if json_schema is not None:
             # Ollama >= 0.5 enforces a JSON schema via the format parameter.
             payload["format"] = schema_to_dict(json_schema)

@@ -417,7 +417,11 @@ class ResumeData(BaseModel):
     raw_text: Optional[Union[str, Dict[str, str]]] = None
     file_name: Optional[str] = None
     file_type: Optional[str] = None
-    parser_version: str = "1.0.0"
+    parser_version: str = "2.0.0"
+    # Result of comparing this parse with the text it came from: what was
+    # changed, what is not in the original, and which original lines are
+    # missing. Filled in by ResumeParser; see resume_parsing/fidelity.py.
+    fidelity: Optional[Dict[str, Any]] = None
     
     def to_dict(self) -> Dict[str, Any]:
         """Convert entire model to dictionary with proper handling of nested objects"""

@@ -1,20 +1,27 @@
 """
 ResumeParser class moved here to decouple from parser.py and resolve circular imports.
 """
-from typing import Any, Optional, TYPE_CHECKING, Dict
+from typing import Optional
 import logging
-import re
 import asyncio
-from .models.resume_schema import (
-    ResumeData, PersonalInfo, Education, Experience,
-    Skill, Project, Certification, Language
-)
-from .processors.base_processor import BaseProcessor
+from .models.resume_schema import ResumeData, PersonalInfo
 from .processors.ocr_processor import OCRProcessor
 from .processors.markdown_processor import MarkdownProcessor
 from .processors.section_classifier_processor import SectionClassifierProcessor
+from .fidelity import check_fidelity
+from .result_builder import is_empty as _is_empty, resume_from_extraction
+from .text_extraction import UnreadableFileError, extract_text
 
-from pydantic import ValidationError
+# Fewer characters than this is not a resume, whatever the file was.
+MIN_TEXT_CHARS = 50
+# An answer where more than this share of the values is not in the resume text
+# is an answer about some other resume. It is thrown away, not shown.
+FABRICATED_SHARE = 0.5
+
+
+def _is_fabricated(report: dict) -> bool:
+    checked = report["checked"]
+    return checked >= 8 and len(report["not_found"]) / checked > FABRICATED_SHARE
 
 logger = logging.getLogger(__name__)
 
@@ -23,9 +30,14 @@ class ResumeParser:
     """
     Main resume parser orchestrator.
 
-    Primary extraction goes through the StructuredExtractor, which calls the
-    LLM provider chain (Ollama -> OpenRouter -> Claude) with the ResumeV2
-    schema. spaCy/regex extractors remain as non-LLM fallbacks.
+    1. ``text_extraction.extract_text`` turns the file into text (PDF with
+       columns and tables, Word .docx and .doc, RTF, plain text, and scans,
+       photos and screenshots through OCR).
+    2. ``StructuredExtractor`` asks the LLM provider chain to copy that text
+       into ``ExtractionContract``. Its answer is kept as it is.
+    3. spaCy/regex extractors run only when the model returned nothing usable.
+    4. ``fidelity.check_fidelity`` compares the result with the text and
+       records what is changed, invented, misplaced or missing.
     """
     def __init__(self, *args, **kwargs):
         """
@@ -76,24 +88,17 @@ class ResumeParser:
             RegexExtractor(),  # regex fallback
         ]
 
-    # ------------------------------------------------------------------      
-    # Backward-compatibility helpers
-    # ------------------------------------------------------------------      
+    # ------------------------------------------------------------------
+    # File -> text
+    # ------------------------------------------------------------------
     async def read_resume_text(self, file_path: str) -> str:
-        """Extract raw text from a resume file (PDF/DOCX/TXT).
-        Maintained for backward-compatibility with legacy tools like
-        ``quick_extract.py`` and older tests which call
-        ``await ResumeParser.read_resume_text()`` directly.
-        The implementation mirrors the first part of ``parse_resume``.        
+        """Extract the text of a resume file, in reading order.
+
+        Kept for older tools and tests that call it directly. Reading runs in a
+        worker thread because OCR on a scanned file takes seconds.
         """
-        if file_path.lower().endswith('.pdf'):
-            return await self._extract_text_from_pdf(file_path)
-        if file_path.lower().endswith(('.doc', '.docx')):
-            return await self._extract_text_from_docx(file_path)
-        if file_path.lower().endswith('.txt'):
-            async with asyncio.to_thread(open, file_path, 'r', encoding='utf-8', errors='ignore') as f:
-                return f.read()
-        raise ValueError(f"Unsupported file type: {file_path}")
+        extracted = await asyncio.to_thread(extract_text, file_path)
+        return extracted.text
 
     async def parse_resume(self, file_path: str, strategy: str = 'fast') -> ResumeData:
         """Parse a resume file and return structured data.
@@ -103,308 +108,124 @@ class ResumeParser:
             strategy: Parsing strategy (currently not used, kept for backward compatibility)
 
         Returns:
-            ResumeData object containing structured resume information        
+            ResumeData object containing structured resume information
 
         Raises:
-            ValueError: If file cannot be processed
-            ValidationError: If extracted data doesn't match schema
+            UnreadableFileError: the file cannot be turned into text. It is a
+                ValueError whose message is safe to show the uploader.
+            ValueError: any other failure.
         """
         try:
-            self.logger.info(f"Starting resume parsing for {file_path}")      
+            self.logger.info("Starting resume parsing")
 
-            # Extract text from file
-            if file_path.lower().endswith('.pdf'):
-                text = await self._extract_text_from_pdf(file_path)
-            elif file_path.lower().endswith(('.doc', '.docx')):
-                text = await self._extract_text_from_docx(file_path)
-            elif file_path.lower().endswith('.txt'):
-                with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
-                    text = f.read()
-            else:
-                raise ValueError(f"Unsupported file type: {file_path}")       
-
-            # Validate extracted text
-            if not text or len(text.strip()) < 50:
-                raise ValueError(f"Insufficient text extracted from file: {len(text)} characters")
-
-            self.logger.info(f"Extracted {len(text)} characters from {file_path}")
+            extracted = await asyncio.to_thread(extract_text, file_path)
+            text = extracted.text
+            if not text or len(text.strip()) < MIN_TEXT_CHARS:
+                raise UnreadableFileError(
+                    "No readable text was found in this file. If it is a scan or a "
+                    "photo, try a clearer copy."
+                )
+            self.logger.info(f"Extracted {len(text)} characters ({extracted.method})")
 
             # ----------------------------------------------------------------
             # Primary: LLM structured extraction via the provider chain
             # ----------------------------------------------------------------
+            resume_data: Optional[ResumeData] = None
             try:
                 llm_result = await self.structured_extractor.extract(text, file_path)
                 if llm_result and isinstance(llm_result, dict):
-                    from backend.utils.resume_parsing.models.resume_schema import Military
-
-                    personal = llm_result.get('personal_info') or {}
-                    experiences = []
-                    for e in llm_result.get('experience', []):
-                        exp = dict(e)
-                        # ResumeV2 uses `responsibilities`; schema Experience uses `highlights`
-                        if exp.get('responsibilities') and not exp.get('highlights'):
-                            exp['highlights'] = exp['responsibilities']
-                        experiences.append(Experience(**exp))
-
-                    resume_data = ResumeData(
-                        personal_info=PersonalInfo(
-                            name=personal.get('name', ''),
-                            email=personal.get('email', ''),
-                            phone=personal.get('phone', ''),
-                            location=personal.get('location', ''),
-                            linkedin=personal.get('linkedin') or personal.get('linkedin_url', ''),
-                            # The LLM extracts a summary; dropping it here cost the
-                            # candidate their headline (and its industry signal in
-                            # the search embedding).
-                            summary=personal.get('summary', ''),
-                        ),
-                        education=[Education(**e) for e in llm_result.get('education', [])],
-                        experience=experiences,
-                        skills=[Skill(name=s['name'] if isinstance(s, dict) else s, category=s.get('category') if isinstance(s, dict) else None) for s in llm_result.get('skills', [])],
-                        projects=[],
-                        certifications=[],
-                        languages=[],
-                        military=[Military(**m) for m in llm_result.get('military', [])],
-                        raw_text=text,
-                    )
-                else:
-                    resume_data = None
+                    resume_data = resume_from_extraction(llm_result, text)
+                    # The comparison is CPU work; keep it off the event loop.
+                    first_look = await asyncio.to_thread(check_fidelity, resume_data.to_dict(), text)
+                    if _is_fabricated(first_look):
+                        # Seen with a local model whose context window cut the
+                        # resume off: it filled the form with "Tech Corp".
+                        self.logger.error("Model answer does not match the resume text; discarding it")
+                        resume_data = None
             except Exception as llm_exc:
                 self.logger.error(f"LLM structured extraction failed: {llm_exc}")
                 resume_data = None
 
             # ----------------------------------------------------------------
-            # Secondary & tertiary extractors if Nebius result missing OR insufficient
+            # Backup extractors, only when the model produced nothing usable.
+            # A short work history is not a failure: one-job resumes and
+            # students with no jobs are real, and replacing the model's reading
+            # of them with the regex reading made them worse.
             # ----------------------------------------------------------------
-            MIN_EXP = 2
-            if (not resume_data) or (not resume_data.experience) or (len(resume_data.experience) < MIN_EXP):
-                self.logger.info("Invoking secondary extractors due to incomplete LLM result")
-                aggregate: Dict[str, Any] = {}
-                for extractor in self.extractors:
-                    try:
-                        self.logger.info(f"Running extractor: {extractor.name}")
-                        result = await extractor.extract(text, file_path)     
-                        if result:
-                            aggregate = result  # simple strategy: take first successful
-                            break
-                    except Exception as ext_exc:
-                        self.logger.warning(f"Extractor {extractor.name} failed: {ext_exc}")
-                if aggregate:
-                    # Convert dict to minimal ResumeData so callers have consistent type
-                    resume_obj = ResumeData(
-                        personal_info=PersonalInfo(**aggregate.get("personal_info", {"name": "Unknown"})),
-                        education=[Education(**e) for e in aggregate.get("education", [])],
-                        experience=[Experience(**e) for e in aggregate.get("experience", [])],
-                        skills=[Skill(name=s.get('name', s) if isinstance(s, dict) else s, category=s.get('category') if isinstance(s, dict) else None) for s in aggregate.get("skills", [])],
-                        projects=[],
-                        certifications=[],
-                        languages=[],
-                        military=[Military(**m) for m in aggregate.get("military", [])],
-                        raw_text=text,
-                    )
-                    self._post_process_resume(resume_obj)
-                    return resume_obj
+            source = "ai"
+            if resume_data is None or _is_empty(resume_data):
+                self.logger.info("Model result missing or empty; running backup extractors")
+                resume_data = await self._backup_extraction(text, file_path)
+                source = "backup"
 
-            if not resume_data:
+            if resume_data is None:
                 self.logger.error("All extractors failed. Returning minimal ResumeData.")
-                resume_obj = ResumeData(
-                    personal_info=PersonalInfo(name="Extraction Failed"),     
-                    education=[],
-                    experience=[],
-                    skills=[],
-                    projects=[],
-                    certifications=[],
-                    languages=[],
+                resume_data = ResumeData(
+                    personal_info=PersonalInfo(name="Extraction Failed"),
                     raw_text=text,
                 )
-                self._post_process_resume(resume_obj)
-                return resume_obj
+                source = "none"
 
-            # --------------------------------------------------------------  
-            # Final post-processing (cleanup across all extractor outputs)    
-            # --------------------------------------------------------------  
             self._post_process_resume(resume_data)
 
-            self.logger.info(f"Successfully parsed resume from {file_path}")  
+            # Compare the result with the text it came from. The report is what
+            # lets a person trust the output without rereading the original.
+            try:
+                report = await asyncio.to_thread(check_fidelity, resume_data.to_dict(), text)
+                report["source"] = source
+                report["read_method"] = extracted.method
+                report["read_notes"] = list(extracted.notes)
+                resume_data.fidelity = report
+            except Exception as fid_exc:  # the check must never cost the parse
+                self.logger.warning(f"Fidelity check failed: {fid_exc}")
+
+            self.logger.info("Successfully parsed resume")
             return resume_data
 
+        except UnreadableFileError:
+            raise
         except Exception as e:
             self.logger.error(f"Error parsing resume: {e}")
             raise ValueError(f"Failed to parse resume: {str(e)}")
 
-    async def _extract_text_from_pdf(self, file_path: str) -> str:
-        """Extract text from PDF file with enhanced structure preservation using pdfplumber."""
-        text = ""
-        try:
-            # Use pdfplumber with layout-aware extraction
-            import pdfplumber
-            with pdfplumber.open(file_path) as pdf:
-                for page in pdf.pages:
-                    # Try layout-aware extraction first
-                    try:
-                        # Extract text with better word boundary detection    
-                        page_text = page.extract_text(
-                            x_tolerance=3,  # Horizontal tolerance for word grouping
-                            y_tolerance=3,  # Vertical tolerance for line grouping
-                            layout=True,    # Preserve layout
-                            x_density=7.25, # Character density
-                            y_density=13    # Line density
-                        )
-
-                        if not page_text:
-                            # Fallback to table extraction for structured content
-                            tables = page.extract_tables()
-                            if tables:
-                                table_text = []
-                                for table in tables:
-                                    for row in table:
-                                        if row:
-                                            table_text.append(' '.join(str(cell) for cell in row if cell))
-                                page_text = '\n'.join(table_text)
-                            else:
-                                # Final fallback to basic extraction
-                                page_text = page.extract_text() or ""
-
-                    except Exception as e:
-                        self.logger.warning(f"Layout extraction failed for page, using basic: {e}")
-                        page_text = page.extract_text() or ""
-
-                    if page_text:
-                        # Clean and preserve structure
-                        page_text = self._clean_extracted_text(page_text)     
-                        text += page_text + "\n\n"  # Double newline between pages
-        except Exception as e:
-            self.logger.warning(f"pdfplumber extraction failed: {e}")
-
-            # Try pypdf as fallback
+    async def _backup_extraction(self, text: str, file_path: str) -> Optional[ResumeData]:
+        """spaCy, then regex. Returns None when neither finds anything."""
+        for extractor in self.extractors:
             try:
-                import pypdf
-                with open(file_path, "rb") as f:
-                    pdf = pypdf.PdfReader(f)
-                    for page in pdf.pages:
-                        page_text = page.extract_text()
-                        if page_text:
-                            # Clean and preserve structure
-                            page_text = self._clean_extracted_text(page_text) 
-                            text += page_text + "\n\n"
-            except Exception as e2:
-                self.logger.error(f"pypdf extraction also failed: {e2}")      
-                raise
+                self.logger.info(f"Running extractor: {extractor.name}")
+                result = await extractor.extract(text, file_path)
+            except Exception as ext_exc:
+                self.logger.warning(f"Extractor {extractor.name} failed: {ext_exc}")
+                continue
+            if not result:
+                continue
+            try:
+                return resume_from_extraction(result, text)
+            except Exception as conv_exc:
+                self.logger.warning(f"Extractor {extractor.name} result unusable: {conv_exc}")
+        return None
 
-        # Final cleaning
-        text = self._clean_extracted_text(text)
-        return text
-
-    def _clean_extracted_text(self, text: str) -> str:
-        """Clean extracted text while preserving word boundaries and structure."""
-        if not text:
-            return text
-
-        # Replace common PDF artifacts
-        text = re.sub(r'\x00', '', text)  # Remove null bytes
-        text = re.sub(r'[\x01-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]', '', text)  # Remove control chars
-
-        # Fix broken word boundaries (common PDF extraction issue)
-        # Rejoin words that were split across lines without hyphens
-        text = re.sub(r'([a-z])\n([a-z])', r'\1\2', text)  # "Py\nthon" -> "Python"
-        text = re.sub(r'([a-z])\s+([a-z])(?=\s|$)', lambda m: m.group(1) + m.group(2) if len(m.group(1)) + len(m.group(2)) <= 15 else m.group(0), text)     
-
-        # Fix common word fragments
-        word_fixes = {
-            r'\bP\s+ython\b': 'Python',
-            r'\bJava\s+Script\b': 'JavaScript',
-            r'\bNode\s+js\b': 'Node.js',
-            r'\bMy\s+SQL\b': 'MySQL',
-            r'\bNum\s+Py\b': 'NumPy',
-            r'\bGit\s+Hub\b': 'GitHub',
-            r'\bambda\b': 'Lambda',
-            r'\bython\b': 'Python',
-            r'\bful\s+APIs\b': 'RESTful APIs',
-            r'\b([A-Z])\s+([a-z]+)\b': r'\1\2',  # "A WS" -> "AWS"
-        }
-
-        for pattern, replacement in word_fixes.items():
-            text = re.sub(pattern, replacement, text, flags=re.IGNORECASE)    
-
-        # Normalize Unicode dashes and quotes
-        text = re.sub(r'[\u2013\u2014\u2015]', '-', text)  # Em/en dashes to hyphens
-        text = re.sub(r'[\u2018\u2019]', "'", text)  # Smart quotes to straight
-        text = re.sub(r'[\u201c\u201d]', '"', text)  # Smart double quotes    
-        text = re.sub(r'[\u2022\u2023\u25e6\u2043\u2219]', '•', text)  # Normalize bullets
-
-        # Preserve newlines after bullet points and section headers
-        text = re.sub(r'(•[^\n]*)', r'\1\n', text)  # Ensure newline after bullets
-        text = re.sub(r'^([A-Z][A-Z\s]{3,}):?\s*$', r'\1\n', text, flags=re.MULTILINE)  # Section headers
-
-        # Fix common spacing issues
-        text = re.sub(r'([a-z])([A-Z])', r'\1 \2', text)  # Add space between camelCase
-        text = re.sub(r'(\d{4})([A-Za-z])', r'\1 \2', text)  # Space after years
-        text = re.sub(r'([a-z])([\(])', r'\1 \2', text)  # Space before parentheses
-
-        # Fix email and phone formatting
-        text = re.sub(r'([a-zA-Z0-9])@([a-zA-Z0-9])', r'\1@\2', text)  # Fix broken emails
-        text = re.sub(r'(\d{3})\s+(\d{3})\s+(\d{4})', r'\1-\2-\3', text)  # Phone numbers
-
-        # Normalize whitespace while preserving structure
-        text = re.sub(r'[ \t]+', ' ', text)  # Multiple spaces to single      
-        text = re.sub(r'\n[ \t]+', '\n', text)  # Remove leading whitespace on lines
-        text = re.sub(r'[ \t]+\n', '\n', text)  # Remove trailing whitespace on lines
-        text = re.sub(r'\n{3,}', '\n\n', text)  # Max 2 consecutive newlines  
-
-        return text.strip()
-
-    # ------------------------------------------------------------------      
+    # ------------------------------------------------------------------
     # Post-processing helpers
-    # ------------------------------------------------------------------      
-    _TRAILING_LOCATION_RE = re.compile(r"\s*[-,|]\s*[A-Z][A-Za-z\s]{2,}$")    
-    _SKILL_NORMALIZATION_MAP = {
-        "git hub": "GitHub",
-        "java script": "JavaScript",
-        "num py": "NumPy",
-        "my sql": "MySQL",
-        "shell scripting": "Shell Scripting",
-        "cdn caching": "CDN Caching",
-        "(i18n)": "Internationalization",
-    }
-
+    # ------------------------------------------------------------------
     def _post_process_resume(self, resume_data: ResumeData) -> None:
-        """Cleanup and schema consistency adjustments."""
-        # Ensure personal_info is the correct type (some extractors may provide a string)
+        """Type safety and duplicate skills. Nothing here rewrites a value:
+        the result should say what the resume says."""
         if not isinstance(resume_data.personal_info, PersonalInfo):
             try:
-                # If it's a dict, convert; if it's a str, wrap into name field
                 if isinstance(resume_data.personal_info, dict):
                     resume_data.personal_info = PersonalInfo(**resume_data.personal_info)
                 else:
                     resume_data.personal_info = PersonalInfo(name=str(resume_data.personal_info))
             except Exception as conv_e:
                 self.logger.warning(f"Failed to normalise personal_info type: {conv_e}")
-        """Lightweight cleanup for education institutions and skill names.""" 
-        # Education clean-up
-        for edu in resume_data.education or []:
-            if edu.institution:
-                edu.institution = re.sub(self._TRAILING_LOCATION_RE, "", edu.institution).strip()
-        # Skill normalisation & deduplication
-        seen = set()
-        cleaned_skills = []
-        for skill in resume_data.skills or []:
-            name = skill.name or ""
-            cleaned = re.sub(r"[^a-z0-9\+\.\- ]", "", name.lower()).strip()   
-            normalised = self._SKILL_NORMALIZATION_MAP.get(cleaned, name.strip())
-            normalised = re.sub(r"\s+", " ", normalised).strip()
-            if normalised.isupper() or len(normalised) <= 4:
-                normalised = normalised.upper()
-            if normalised.lower() not in seen:
-                seen.add(normalised.lower())
-                skill.name = normalised
-                cleaned_skills.append(skill)
-        resume_data.skills = cleaned_skills
 
-    async def _extract_text_from_docx(self, file_path: str) -> str:
-        """Extract text from DOCX file."""
-        try:
-            import docx2txt
-            return docx2txt.process(file_path)
-        except Exception as e:
-            self.logger.error(f"docx2txt extraction failed: {e}")
-            raise
+        seen = set()
+        unique_skills = []
+        for skill in resume_data.skills or []:
+            name = " ".join((skill.name or "").split())
+            if name and name.lower() not in seen:
+                seen.add(name.lower())
+                skill.name = name
+                unique_skills.append(skill)
+        resume_data.skills = unique_skills

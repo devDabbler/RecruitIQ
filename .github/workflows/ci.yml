@@ -44,6 +44,11 @@ jobs:
       - name: Install dependencies
         run: poetry install --no-interaction
 
+      # Scanned PDFs, photos and screenshots of resumes are read with OCR.
+      # Without this the OCR tests skip, and that path goes untested.
+      - name: Install OCR engine
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends tesseract-ocr
+
       - name: Lint (error-class rules)
         run: poetry run ruff check backend --select E9,F63,F7,F82 --exclude backend/tests
 
