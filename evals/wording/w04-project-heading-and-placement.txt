@@ -1,0 +1,29 @@
+Tomasz Wieczorek
+Austin, TX | tomasz.wieczorek@example.com | (512) 555-0176 | linkedin.com/in/tomasz-wieczorek-example
+
+PROFESSIONAL SUMMARY
+Data analyst with seven years in retail pricing and inventory analytics.
+
+CORE COMPETENCIES
+Pricing Analytics    Demand Forecasting    Inventory Optimization
+SQL & dbt Modelling    Dashboard Design    Stakeholder Reporting
+
+WORK EXPERIENCE
+Lone Star Grocers | Austin, TX | Feb 2020 - Present
+Senior Pricing Analyst
+- Built a markdown model that cut clearance losses by 18% across 140 stores
+- Own the weekly price-change file for 22,000 items
+
+Hill Country Outfitters | San Marcos, TX | Jul 2017 - Jan 2020
+Inventory Analyst
+- Reduced stock-outs on seasonal lines from 9% to 4%
+
+PROJECTS
+ShelfWatch - Open Price Tracker Independent Build | 2024 - Present
+Built and run a public tracker that records shelf prices for 300 staple items across four grocery chains.
+- Scrapes and reconciles 12,000 prices a week with a Python and Postgres pipeline
+- Publishes a weekly basket index used by two local newsrooms
+
+EDUCATION
+BS in Economics Texas State University 2017
+Retail Analytics Professional Certificate Lakeside Business School 2021

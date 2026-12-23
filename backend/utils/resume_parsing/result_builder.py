@@ -14,8 +14,8 @@ import re
 from typing import Any, Dict, Iterable, List, Optional
 
 from .models.resume_schema import (
-    Certification, Education, Experience, Language, Military, PersonalInfo,
-    Project, ResumeData, Skill,
+    Certification, Education, Experience, Language, Military, OtherEntry, OtherSection,
+    PersonalInfo, Project, ResumeData, Skill,
 )
 
 logger = logging.getLogger(__name__)
@@ -180,6 +180,103 @@ def _skills(data: Dict[str, Any]) -> List[Skill]:
     return out
 
 
+_EXPERIENCE_HEADINGS = frozenset((
+    "experience", "work experience", "professional experience", "employment", "employment history",
+    "work history", "career history", "relevant experience", "professional history", "career experience",
+))
+
+
+def _line_key(line: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", line.lower()).strip()
+
+
+def _stands_above_experience(heading: str, text: str, said: bool) -> bool:
+    """Whether a section comes before the work experience in the resume.
+
+    Read from the page, not taken on the model's word: asked the same
+    question, the model put a "Core competencies" section that sits under the
+    summary at the end. The first line that is the section's heading is
+    compared with the first line that is a heading for work experience. When
+    either cannot be found, the model's answer stands.
+    """
+    want = _line_key(heading)
+    section_at = experience_at = None
+    for number, line in enumerate((text or "").split("\n")):
+        key = _line_key(line)
+        if section_at is None and want and key == want:
+            section_at = number
+        if experience_at is None and key in _EXPERIENCE_HEADINGS:
+            experience_at = number
+    if section_at is None or experience_at is None:
+        return said
+    return section_at < experience_at
+
+
+def _other_sections(data: Dict[str, Any], text: str = "") -> List[OtherSection]:
+    """Sections the resume has that are none of the named ones, kept in the
+    order the resume gives them. An entry or a section with nothing in it is
+    left out; nothing else is."""
+    out: List[OtherSection] = []
+    for section in data.get("other_sections") or []:
+        if not isinstance(section, dict):
+            continue
+        entries: List[OtherEntry] = []
+        for raw in section.get("entries") or []:
+            if isinstance(raw, str):
+                raw = {"lines": [raw]}
+            if not isinstance(raw, dict):
+                continue
+            entry = OtherEntry(
+                title=_text(raw.get("title")) or None,
+                organization=_text(_first(raw, "organization", "organisation", "company")) or None,
+                location=_text(raw.get("location")) or None,
+                start_date=_text(raw.get("start_date")) or None,
+                end_date=_text(raw.get("end_date")) or None,
+                lines=_merge(_strings(raw.get("lines")), _strings(raw.get("bullets")), _strings(raw.get("responsibilities"))),
+            )
+            if entry.title or entry.organization or entry.lines or entry.start_date or entry.end_date:
+                entries.append(entry)
+        heading = _text(section.get("heading")).rstrip(":").strip()
+        if entries or heading:
+            above = _stands_above_experience(heading, text, bool(section.get("above_experience")))
+            out.append(OtherSection(heading=heading, above_experience=above, entries=entries))
+    return out
+
+
+_LINE_END_HYPHEN = re.compile(r"(?<![\w-])([^\W\d_][\w]*-)[ \t]*\n[ \t]*([a-z][\w]*)")
+# "short- and long-term" ends a line on a hyphen that belongs to no next word.
+_NOT_A_SECOND_HALF = frozenset(("and", "or", "nor", "to", "through", "versus", "vs"))
+
+
+def _broken_words(text: str) -> List[Any]:
+    """Words the page broke at a hyphen because the line ran out.
+
+    "cross-" at the end of one line and "functional" at the start of the next
+    is one word, "cross-functional". Told to join a wrapped bullet's lines with
+    a space, the model writes "cross- functional". Only a pair the page split
+    is mended, and not when the resume also writes the two apart on one line.
+    """
+    found = []
+    for head, tail in set(_LINE_END_HYPHEN.findall(text or "")):
+        if tail in _NOT_A_SECOND_HALF:
+            continue
+        apart = re.compile(rf"(?<![\w-]){re.escape(head)} {re.escape(tail)}(?!\w)")
+        if not any(apart.search(line) for line in text.split("\n")):
+            found.append((apart, head + tail))
+    return found
+
+
+def _mend(value: Any, broken: List[Any]) -> Any:
+    if isinstance(value, dict):
+        return {key: _mend(item, broken) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_mend(item, broken) for item in value]
+    if isinstance(value, str):
+        for apart, whole in broken:
+            value = apart.sub(whole, value)
+    return value
+
+
 def _each(items: Any, build, label: str) -> List[Any]:
     """Build every entry it can. One bad entry costs that entry, not the resume."""
     out = []
@@ -195,6 +292,9 @@ def _each(items: Any, build, label: str) -> List[Any]:
 
 def resume_from_extraction(data: Dict[str, Any], text: str) -> ResumeData:
     """``ResumeData`` from an extractor's result, keeping every section."""
+    broken = _broken_words(text)
+    if broken:
+        data = _mend(data, broken)
     personal = data.get("personal_info") or {}
     if not isinstance(personal, dict):
         personal = {"name": str(personal)}
@@ -225,6 +325,7 @@ def resume_from_extraction(data: Dict[str, Any], text: str) -> ResumeData:
         certifications=_certifications(data),
         languages=languages,
         military=_each(data.get("military"), lambda m: Military(**m), "military"),
+        other_sections=_other_sections(data, text),
         raw_text=text,
     )
 
@@ -235,5 +336,5 @@ def is_empty(resume: ResumeData) -> bool:
     has_person = bool(info and (info.name or info.email or info.phone))
     return not (
         has_person or resume.experience or resume.education or resume.skills
-        or resume.military or resume.certifications or resume.projects
+        or resume.military or resume.certifications or resume.projects or resume.other_sections
     )

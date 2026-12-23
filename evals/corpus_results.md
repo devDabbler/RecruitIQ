@@ -13,16 +13,16 @@ for parsing.
 
 ## Headline
 
-| | baseline / no-ai | baseline / perfect-model | baseline / local | baseline / production | rebuild / no-ai | rebuild / perfect-model | rebuild / local | rebuild / production | image-reading / perfect-model | image-reading / production | wording / production |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Recorded | 2026-12-22 15:15 UTC | 2026-12-22 19:55 UTC | 2026-12-22 15:20 UTC | 2026-12-22 21:11 UTC | 2026-12-22 20:23 UTC | 2026-12-22 20:22 UTC | 2026-12-22 20:28 UTC | 2026-12-22 21:11 UTC | 2026-12-22 22:06 UTC | 2026-12-22 22:20 UTC | 2026-12-23 04:18 UTC |
-| Files | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 |
-| Files the parser could not read at all | 26 | 11 | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Readable files the model gave no answer for | n/a | n/a | n/a | 0 | n/a | n/a | n/a | 0 | n/a | 0 | 0 |
-| Facts that survive text extraction | 60% | 60% | 60% | 60% | 99.5% | 99.5% | 99.5% | 99.5% | 99.5% | 100% | 100% |
-| **Final result: facts correct** | **0%** | **64%** | **4%** | **49%** | **1%** | **100%** | **99.6%** | **99.6%** | **100%** | **100%** | **100%** |
-| Items in the output that are not in the original | 33 | 11 | 264 | 15 | 19 | 0 | 1 | 1 | 0 | 0 | 0 |
-| Files with every fact right and nothing invented | 0 of 46 | 3 of 46 | 0 of 46 | 2 of 46 | 0 of 46 | 46 of 46 | 41 of 46 | 41 of 46 | 46 of 46 | 46 of 46 | 46 of 46 |
+| | baseline / no-ai | baseline / perfect-model | baseline / local | baseline / production | rebuild / no-ai | rebuild / perfect-model | rebuild / local | rebuild / production | image-reading / perfect-model | image-reading / production | wording / production | sections / perfect-model | sections / production | gaps / perfect-model | gaps / production |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Recorded | 2026-12-22 15:15 UTC | 2026-12-22 19:55 UTC | 2026-12-22 15:20 UTC | 2026-12-22 21:11 UTC | 2026-12-22 20:23 UTC | 2026-12-22 20:22 UTC | 2026-12-22 20:28 UTC | 2026-12-22 21:11 UTC | 2026-12-22 22:06 UTC | 2026-12-22 22:20 UTC | 2026-12-23 04:18 UTC | 2026-12-23 13:30 UTC | 2026-12-23 13:35 UTC | 2026-12-23 14:31 UTC | 2026-12-23 14:34 UTC |
+| Files | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 |
+| Files the parser could not read at all | 26 | 11 | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Readable files the model gave no answer for | n/a | n/a | n/a | 0 | n/a | n/a | n/a | 0 | n/a | 0 | 0 | n/a | 0 | n/a | 0 |
+| Facts that survive text extraction | 60% | 60% | 60% | 60% | 99.5% | 99.5% | 99.5% | 99.5% | 99.5% | 100% | 100% | 99.5% | 100% | 99.5% | 100% |
+| **Final result: facts correct** | **0%** | **64%** | **4%** | **49%** | **1%** | **100%** | **99.6%** | **99.6%** | **100%** | **100%** | **100%** | **100%** | **100%** | **100%** | **100%** |
+| Items in the output that are not in the original | 33 | 11 | 264 | 15 | 19 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Files with every fact right and nothing invented | 0 of 46 | 3 of 46 | 0 of 46 | 2 of 46 | 0 of 46 | 46 of 46 | 41 of 46 | 41 of 46 | 46 of 46 | 46 of 46 | 46 of 46 | 46 of 46 | 46 of 46 | 46 of 46 | 46 of 46 |
 
 "Facts" are job titles, employers, start dates, end dates, bullets,
 certifications and projects. A file the parser could not read counts as
@@ -30,40 +30,40 @@ every fact missed.
 
 ## Final result by kind of fact
 
-| | baseline / no-ai | baseline / perfect-model | baseline / local | baseline / production | rebuild / no-ai | rebuild / perfect-model | rebuild / local | rebuild / production | image-reading / perfect-model | image-reading / production | wording / production |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Job titles | 0% (0/146) | 73% (106/146) | 15% (22/146) | 64% (94/146) | 0% (0/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) |
-| Employers | 0% (0/146) | 73% (106/146) | 6% (9/146) | 49% (71/146) | 5% (7/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) |
-| Start dates | 0% (0/146) | 73% (106/146) | 1% (2/146) | 64% (94/146) | 0% (0/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) |
-| End dates | 0% (0/146) | 73% (106/146) | 3% (5/146) | 64% (94/146) | 0% (0/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) |
-| Bullets (exact wording, right job) | 0% (0/311) | 69% (216/311) | 0% (0/311) | 43% (134/311) | 0% (0/311) | 100% (311/311) | 99% (307/311) | 99% (307/311) | 100% (311/311) | 100% (311/311) | 100% (311/311) |
-| Certifications | 0% (0/80) | 0% (0/80) | 0% (0/80) | 0% (0/80) | 0% (0/80) | 100% (80/80) | 100% (80/80) | 100% (80/80) | 100% (80/80) | 100% (80/80) | 100% (80/80) |
-| Projects | 0% (0/18) | 0% (0/18) | 0% (0/18) | 0% (0/18) | 0% (0/18) | 100% (18/18) | 100% (18/18) | 100% (18/18) | 100% (18/18) | 100% (18/18) | 100% (18/18) |
-| Contact details | 29% (53/184) | 71% (131/184) | 37% (68/184) | 69% (127/184) | 70% (128/184) | 100% (184/184) | 99% (182/184) | 99% (182/184) | 100% (184/184) | 100% (184/184) | 100% (184/184) |
-| Education | 0% (0/150) | 44% (66/150) | 4% (6/150) | 39% (58/150) | 0% (0/150) | 100% (150/150) | 98% (147/150) | 98% (147/150) | 100% (150/150) | 100% (150/150) | 100% (150/150) |
-| Skills | 34% (93/275) | 74% (203/275) | 17% (46/275) | 68% (188/275) | 92% (253/275) | 100% (275/275) | 100% (275/275) | 100% (275/275) | 100% (275/275) | 100% (275/275) | 100% (275/275) |
+| | baseline / no-ai | baseline / perfect-model | baseline / local | baseline / production | rebuild / no-ai | rebuild / perfect-model | rebuild / local | rebuild / production | image-reading / perfect-model | image-reading / production | wording / production | sections / perfect-model | sections / production | gaps / perfect-model | gaps / production |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Job titles | 0% (0/146) | 73% (106/146) | 15% (22/146) | 64% (94/146) | 0% (0/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) |
+| Employers | 0% (0/146) | 73% (106/146) | 6% (9/146) | 49% (71/146) | 5% (7/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) |
+| Start dates | 0% (0/146) | 73% (106/146) | 1% (2/146) | 64% (94/146) | 0% (0/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) |
+| End dates | 0% (0/146) | 73% (106/146) | 3% (5/146) | 64% (94/146) | 0% (0/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) | 100% (146/146) |
+| Bullets (exact wording, right job) | 0% (0/311) | 69% (216/311) | 0% (0/311) | 43% (134/311) | 0% (0/311) | 100% (311/311) | 99% (307/311) | 99% (307/311) | 100% (311/311) | 100% (311/311) | 100% (311/311) | 100% (311/311) | 100% (311/311) | 100% (311/311) | 100% (311/311) |
+| Certifications | 0% (0/80) | 0% (0/80) | 0% (0/80) | 0% (0/80) | 0% (0/80) | 100% (80/80) | 100% (80/80) | 100% (80/80) | 100% (80/80) | 100% (80/80) | 100% (80/80) | 100% (80/80) | 100% (80/80) | 100% (80/80) | 100% (80/80) |
+| Projects | 0% (0/18) | 0% (0/18) | 0% (0/18) | 0% (0/18) | 0% (0/18) | 100% (18/18) | 100% (18/18) | 100% (18/18) | 100% (18/18) | 100% (18/18) | 100% (18/18) | 100% (18/18) | 100% (18/18) | 100% (18/18) | 100% (18/18) |
+| Contact details | 29% (53/184) | 71% (131/184) | 37% (68/184) | 69% (127/184) | 70% (128/184) | 100% (184/184) | 99% (182/184) | 99% (182/184) | 100% (184/184) | 100% (184/184) | 100% (184/184) | 100% (184/184) | 100% (184/184) | 100% (184/184) | 100% (184/184) |
+| Education | 0% (0/150) | 44% (66/150) | 4% (6/150) | 39% (58/150) | 0% (0/150) | 100% (150/150) | 98% (147/150) | 98% (147/150) | 100% (150/150) | 100% (150/150) | 100% (150/150) | 100% (150/150) | 100% (150/150) | 100% (150/150) | 100% (150/150) |
+| Skills | 34% (93/275) | 74% (203/275) | 17% (46/275) | 68% (188/275) | 92% (253/275) | 100% (275/275) | 100% (275/275) | 100% (275/275) | 100% (275/275) | 100% (275/275) | 100% (275/275) | 100% (275/275) | 100% (275/275) | 100% (275/275) | 100% (275/275) |
 
 ## What happened to the bullets
 
-| | baseline / no-ai | baseline / perfect-model | baseline / local | baseline / production | rebuild / no-ai | rebuild / perfect-model | rebuild / local | rebuild / production | image-reading / perfect-model | image-reading / production | wording / production |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Kept word for word, under the right job | 0 | 216 | 0 | 134 | 0 | 311 | 307 | 307 | 311 | 311 | 311 |
-| Small wording or spelling change | 1 | 0 | 1 | 11 | 0 | 0 | 4 | 4 | 0 | 0 | 0 |
-| Joined to another bullet or cut in pieces | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Filed under the wrong job | 5 | 1 | 2 | 6 | 33 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Rewritten or damaged | 15 | 0 | 7 | 30 | 9 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Missing | 290 | 94 | 301 | 130 | 269 | 0 | 0 | 0 | 0 | 0 | 0 |
+| | baseline / no-ai | baseline / perfect-model | baseline / local | baseline / production | rebuild / no-ai | rebuild / perfect-model | rebuild / local | rebuild / production | image-reading / perfect-model | image-reading / production | wording / production | sections / perfect-model | sections / production | gaps / perfect-model | gaps / production |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kept word for word, under the right job | 0 | 216 | 0 | 134 | 0 | 311 | 307 | 307 | 311 | 311 | 311 | 311 | 311 | 311 | 311 |
+| Small wording or spelling change | 1 | 0 | 1 | 11 | 0 | 0 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Joined to another bullet or cut in pieces | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Filed under the wrong job | 5 | 1 | 2 | 6 | 33 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Rewritten or damaged | 15 | 0 | 7 | 30 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Missing | 290 | 94 | 301 | 130 | 269 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## Invented items (in the output, not in the original)
 
-| | baseline / no-ai | baseline / perfect-model | baseline / local | baseline / production | rebuild / no-ai | rebuild / perfect-model | rebuild / local | rebuild / production | image-reading / perfect-model | image-reading / production | wording / production |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Jobs | 26 | 11 | 40 | 12 | 18 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Bullets | 7 | 0 | 193 | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Certifications | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Projects | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Education | 0 | 0 | 31 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 0 |
-| Skills (listed separately, not in the total) | 13 | 2 | 77 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| | baseline / no-ai | baseline / perfect-model | baseline / local | baseline / production | rebuild / no-ai | rebuild / perfect-model | rebuild / local | rebuild / production | image-reading / perfect-model | image-reading / production | wording / production | sections / perfect-model | sections / production | gaps / perfect-model | gaps / production |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Jobs | 26 | 11 | 40 | 12 | 18 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Bullets | 7 | 0 | 193 | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Certifications | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Projects | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Education | 0 | 0 | 31 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Skills (listed separately, not in the total) | 13 | 2 | 77 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## The parser's own check
 
@@ -79,14 +79,14 @@ answer is correct and the text it is compared with is not. Runs
 recorded before the check existed show
 "not run".
 
-| | baseline / no-ai | baseline / perfect-model | baseline / local | baseline / production | rebuild / no-ai | rebuild / perfect-model | rebuild / local | rebuild / production | image-reading / perfect-model | image-reading / production | wording / production |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Values checked | not run | not run | not run | not run | 420 | 1802 | 1761 | 1806 | 1802 | 1804 | 1802 |
-| Wrong values in the output | not run | not run | not run | not run | 10 | 0 | 5 | 5 | 0 | 0 | 0 |
-| Wrong values the check flagged | not run | not run | not run | not run | 80% (8/10) | none to flag | 0% (0/5) | 0% (0/5) | none to flag | none to flag | none to flag |
-| Wrong values it let through | not run | not run | not run | not run | 2 | 0 | 5 | 5 | 0 | 0 | 0 |
-| Flags on values that were right | not run | not run | not run | not run | 0 | 6 | 0 | 0 | 6 | 0 | 0 |
-| Original lines flagged as missing | not run | not run | not run | not run | 868 | 0 | 21 | 0 | 0 | 0 | 0 |
+| | baseline / no-ai | baseline / perfect-model | baseline / local | baseline / production | rebuild / no-ai | rebuild / perfect-model | rebuild / local | rebuild / production | image-reading / perfect-model | image-reading / production | wording / production | sections / perfect-model | sections / production | gaps / perfect-model | gaps / production |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Values checked | not run | not run | not run | not run | 420 | 1802 | 1761 | 1806 | 1802 | 1804 | 1802 | 1802 | 1790 | 1802 | 1792 |
+| Wrong values in the output | not run | not run | not run | not run | 10 | 0 | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| Wrong values the check flagged | not run | not run | not run | not run | 80% (8/10) | none to flag | 0% (0/5) | 0% (0/5) | none to flag | none to flag | none to flag | none to flag | none to flag | none to flag | 100% (1/1) |
+| Wrong values it let through | not run | not run | not run | not run | 2 | 0 | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Flags on values that were right | not run | not run | not run | not run | 0 | 6 | 0 | 0 | 6 | 0 | 0 | 6 | 0 | 6 | 0 |
+| Original lines flagged as missing | not run | not run | not run | not run | 868 | 0 | 21 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## Scans, photos and screenshots
 
@@ -97,14 +97,14 @@ reading is the one that is parsed, and the words the two readers
 disagree on are recorded with the result. With one reader there is
 nothing to compare, and a misreading goes unseen.
 
-| | baseline / no-ai | baseline / perfect-model | baseline / local | baseline / production | rebuild / no-ai | rebuild / perfect-model | rebuild / local | rebuild / production | image-reading / perfect-model | image-reading / production | wording / production |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Picture files read | 0 | 0 | 0 | 0 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
-| Read by the hosted model and OCR | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 8 |
-| Read by the hosted model alone | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Read by OCR alone | 0 | 0 | 0 | 0 | 8 | 8 | 8 | 8 | 8 | 0 | 0 |
-| Places the two readers disagree | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | 6 | 6 |
-| Picture files with every fact right | 0 of 0 | 0 of 0 | 0 of 0 | 0 of 0 | 0 of 8 | 8 of 8 | 4 of 8 | 4 of 8 | 8 of 8 | 8 of 8 | 8 of 8 |
+| | baseline / no-ai | baseline / perfect-model | baseline / local | baseline / production | rebuild / no-ai | rebuild / perfect-model | rebuild / local | rebuild / production | image-reading / perfect-model | image-reading / production | wording / production | sections / perfect-model | sections / production | gaps / perfect-model | gaps / production |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Picture files read | 0 | 0 | 0 | 0 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| Read by the hosted model and OCR | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 8 | 0 | 8 | 0 | 8 |
+| Read by the hosted model alone | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Read by OCR alone | 0 | 0 | 0 | 0 | 8 | 8 | 8 | 8 | 8 | 0 | 0 | 8 | 0 | 8 | 0 |
+| Places the two readers disagree | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | 6 | 6 | n/a | 6 | n/a | 6 |
+| Picture files with every fact right | 0 of 0 | 0 of 0 | 0 of 0 | 0 of 0 | 0 of 8 | 8 of 8 | 4 of 8 | 4 of 8 | 8 of 8 | 8 of 8 | 8 of 8 | 8 of 8 | 8 of 8 | 8 of 8 | 8 of 8 |
 
 ## By file type: baseline / no-ai
 
@@ -375,3 +375,75 @@ AI calls: 54 (openrouter:google/gemini-3.1-flash-lite x54), 161,832 tokens in, 4
 | screenshot of a resume (PNG) | 2 | 0 | 100% | 100% | 0 | 2 |
 
 AI calls: 54 (openrouter:google/gemini-3.1-flash-lite x54), 173,102 tokens in, 43,540 out, $0.1086. Of those, 8 read page pictures ($0.0066). Provider order: `openrouter:google/gemini-3.1-flash-lite,anthropic`.
+
+## By file type: sections / perfect-model
+
+| File type | Files | Could not read | Facts in text | Final result | Invented | Perfect |
+|---|---|---|---|---|---|---|
+| plain text file | 3 | 0 | 100% | 100% | 0 | 3 |
+| PDF, one column, dates right-aligned | 10 | 0 | 100% | 100% | 0 | 10 |
+| PDF with a sidebar next to the job history | 5 | 0 | 100% | 100% | 0 | 5 |
+| PDF where jobs sit in a table with borders | 4 | 0 | 100% | 100% | 0 | 4 |
+| scanned PDF (pictures of pages, no text inside) | 3 | 0 | 99% | 100% | 0 | 3 |
+| Word file, one column | 6 | 0 | 100% | 100% | 0 | 6 |
+| Word file where jobs sit in a table | 3 | 0 | 100% | 100% | 0 | 3 |
+| Word file with a sidebar (two-cell table) | 3 | 0 | 100% | 100% | 0 | 3 |
+| Word file with contact details in the page header | 1 | 0 | 100% | 100% | 0 | 1 |
+| old Word .doc file | 3 | 0 | 100% | 100% | 0 | 3 |
+| phone photo of a printed page (JPG) | 3 | 0 | 98% | 100% | 0 | 3 |
+| screenshot of a resume (PNG) | 2 | 0 | 91% | 100% | 0 | 2 |
+
+## By file type: sections / production
+
+| File type | Files | Could not read | Facts in text | Final result | Invented | Perfect |
+|---|---|---|---|---|---|---|
+| plain text file | 3 | 0 | 100% | 100% | 0 | 3 |
+| PDF, one column, dates right-aligned | 10 | 0 | 100% | 100% | 0 | 10 |
+| PDF with a sidebar next to the job history | 5 | 0 | 100% | 100% | 0 | 5 |
+| PDF where jobs sit in a table with borders | 4 | 0 | 100% | 100% | 0 | 4 |
+| scanned PDF (pictures of pages, no text inside) | 3 | 0 | 100% | 100% | 0 | 3 |
+| Word file, one column | 6 | 0 | 100% | 100% | 0 | 6 |
+| Word file where jobs sit in a table | 3 | 0 | 100% | 100% | 0 | 3 |
+| Word file with a sidebar (two-cell table) | 3 | 0 | 100% | 100% | 0 | 3 |
+| Word file with contact details in the page header | 1 | 0 | 100% | 100% | 0 | 1 |
+| old Word .doc file | 3 | 0 | 100% | 100% | 0 | 3 |
+| phone photo of a printed page (JPG) | 3 | 0 | 100% | 100% | 0 | 3 |
+| screenshot of a resume (PNG) | 2 | 0 | 100% | 100% | 0 | 2 |
+
+AI calls: 54 (openrouter:google/gemini-3.1-flash-lite x54), 215,790 tokens in, 44,572 out, $0.1208. Of those, 8 read page pictures ($0.0066). Provider order: `openrouter:google/gemini-3.1-flash-lite,anthropic`.
+
+## By file type: gaps / perfect-model
+
+| File type | Files | Could not read | Facts in text | Final result | Invented | Perfect |
+|---|---|---|---|---|---|---|
+| plain text file | 3 | 0 | 100% | 100% | 0 | 3 |
+| PDF, one column, dates right-aligned | 10 | 0 | 100% | 100% | 0 | 10 |
+| PDF with a sidebar next to the job history | 5 | 0 | 100% | 100% | 0 | 5 |
+| PDF where jobs sit in a table with borders | 4 | 0 | 100% | 100% | 0 | 4 |
+| scanned PDF (pictures of pages, no text inside) | 3 | 0 | 99% | 100% | 0 | 3 |
+| Word file, one column | 6 | 0 | 100% | 100% | 0 | 6 |
+| Word file where jobs sit in a table | 3 | 0 | 100% | 100% | 0 | 3 |
+| Word file with a sidebar (two-cell table) | 3 | 0 | 100% | 100% | 0 | 3 |
+| Word file with contact details in the page header | 1 | 0 | 100% | 100% | 0 | 1 |
+| old Word .doc file | 3 | 0 | 100% | 100% | 0 | 3 |
+| phone photo of a printed page (JPG) | 3 | 0 | 98% | 100% | 0 | 3 |
+| screenshot of a resume (PNG) | 2 | 0 | 91% | 100% | 0 | 2 |
+
+## By file type: gaps / production
+
+| File type | Files | Could not read | Facts in text | Final result | Invented | Perfect |
+|---|---|---|---|---|---|---|
+| plain text file | 3 | 0 | 100% | 100% | 0 | 3 |
+| PDF, one column, dates right-aligned | 10 | 0 | 100% | 100% | 0 | 10 |
+| PDF with a sidebar next to the job history | 5 | 0 | 100% | 100% | 0 | 5 |
+| PDF where jobs sit in a table with borders | 4 | 0 | 100% | 100% | 0 | 4 |
+| scanned PDF (pictures of pages, no text inside) | 3 | 0 | 100% | 100% | 0 | 3 |
+| Word file, one column | 6 | 0 | 100% | 100% | 0 | 6 |
+| Word file where jobs sit in a table | 3 | 0 | 100% | 100% | 0 | 3 |
+| Word file with a sidebar (two-cell table) | 3 | 0 | 100% | 100% | 0 | 3 |
+| Word file with contact details in the page header | 1 | 0 | 100% | 100% | 0 | 1 |
+| old Word .doc file | 3 | 0 | 100% | 100% | 0 | 3 |
+| phone photo of a printed page (JPG) | 3 | 0 | 100% | 100% | 0 | 3 |
+| screenshot of a resume (PNG) | 2 | 0 | 100% | 100% | 0 | 2 |
+
+AI calls: 54 (openrouter:google/gemini-3.1-flash-lite x54), 218,534 tokens in, 44,464 out, $0.1203. Of those, 8 read page pictures ($0.0066). Provider order: `openrouter:google/gemini-3.1-flash-lite,anthropic`.
