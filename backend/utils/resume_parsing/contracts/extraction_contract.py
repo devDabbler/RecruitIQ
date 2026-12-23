@@ -102,6 +102,9 @@ class EducationAnswer(_TextFields):
 
 class SkillAnswer(_TextFields):
     name: Optional[str] = None
+    # The label the resume itself puts over this skill ("Languages: Python,
+    # Go"), or None. Never a category the model thought up.
+    group: Optional[str] = None
 
 
 class CertificationAnswer(_TextFields):

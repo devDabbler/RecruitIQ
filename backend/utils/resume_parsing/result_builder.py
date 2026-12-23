@@ -174,7 +174,9 @@ def _skills(data: Dict[str, Any]) -> List[Skill]:
         if isinstance(skill, str) and skill.strip():
             out.append(Skill(name=skill.strip()))
         elif isinstance(skill, dict) and _text(skill.get("name")):
-            out.append(Skill(name=_text(skill.get("name")), category=skill.get("category") or None))
+            # A label copied with its colon ("Languages:") is the same label.
+            group = _text(skill.get("group")).rstrip(":").strip()
+            out.append(Skill(name=_text(skill.get("name")), category=skill.get("category") or None, group=group or None))
     return out
 
 
