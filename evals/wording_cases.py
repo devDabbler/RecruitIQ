@@ -188,8 +188,12 @@ def check_w04(resume: Dict[str, Any]) -> List[str]:
     as_skills = [s.get("name") for s in resume.get("skills") or []
                  if isinstance(s, dict) and str(s.get("group") or "").strip().lower() == "core competencies"]
     if competencies:
-        text = " ".join(_values(competencies))
-        problems += [f"under CORE COMPETENCIES, {item!r} is not in the result" for item in W04_COMPETENCIES if item not in text]
+        # The resume sets them three to a line with a gap between. Each must
+        # come through as an item of its own, not run together with the rest
+        # of its line, which is how the first version of this check let
+        # "Pricing Analytics Demand Forecasting Inventory Optimization" pass.
+        items = [str(value).strip() for value in _values(competencies)]
+        problems += [f"under CORE COMPETENCIES, {item!r} is not an item of its own in the result" for item in W04_COMPETENCIES if item not in items]
         if competencies.get("above_experience") is not True:
             problems.append("CORE COMPETENCIES is under the summary in the resume, but is not marked as above the work experience")
     elif as_skills:

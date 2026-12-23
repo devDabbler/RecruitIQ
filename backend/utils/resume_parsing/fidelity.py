@@ -31,7 +31,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from difflib import SequenceMatcher
-from typing import Any, Dict, Iterable, List, Sequence, Set, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 # How alike a result value and a stretch of the original must be to count as
 # "the same line, reworded" instead of "not in the original at all".
@@ -530,11 +530,13 @@ class _Result:
         parts: List[str] = []
         self.values: List[List[str]] = []
         self.alone: Set[str] = set()
+        self.words: Set[str] = set()
         self.by_pair: Dict[Tuple[str, str], Set[int]] = {}
         seen: Set[Tuple[str, ...]] = set()
         for item in items:
             n = _norm(item["value"])
             parts.append(n)
+            self.words.update(n.split())
             words = _content(n.split())
             if len(words) <= _SHORT_VALUE:
                 self.alone.update(words)
@@ -578,12 +580,52 @@ class _Result:
             found[best[1]:best[1] + best[0]] = [True] * best[0]
         return found
 
+    def lost(self, content: Sequence[str], found: Sequence[bool]) -> List[str]:
+        """The longest run of neighbouring words of a line that the result
+        does not account for and does not hold anywhere, in any value.
+
+        "Northgate Foods (Chilled Distribution) | 2019 - 2022" with the
+        employer cut to "Northgate Foods" is three quarters covered, which is
+        enough to pass as a line. The two words in brackets are in no value at
+        all, and that is a piece of the line gone, not a stray word.
+        """
+        best: List[str] = []
+        run: List[str] = []
+        for word, held in zip(content, found):
+            if not held and word not in self.words:
+                run.append(word)
+                if len(run) > len(best):
+                    best = list(run)
+            else:
+                run = []
+        return best
+
 
 _LEAD_MARK = re.compile(r"^[\s\u2022\u2013\u2014*+\-]+(?=\S)")
 
 
-def _missing_lines(source: _Source, items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+_NOT_THE_RESUME = frozenset(("raw_text", "fidelity", "file_name", "file_type", "parser_version"))
+
+
+def _every_word(node: Any, out: Set[str]) -> Set[str]:
+    """Every word the result holds, in any field, checked or not."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key not in _NOT_THE_RESUME:
+                _every_word(value, out)
+    elif isinstance(node, (list, tuple)):
+        for value in node:
+            _every_word(value, out)
+    elif isinstance(node, str):
+        out.update(_norm(node).split())
+    return out
+
+
+def _missing_lines(source: _Source, items: List[Dict[str, Any]], resume: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
     result = _Result(items)
+    # Not every field is one of the checked items (a school's city is not),
+    # so "nowhere in the result" is asked of the result itself.
+    _every_word(resume or {}, result.words)
     blob = result.blob
     missing: List[Dict[str, Any]] = []
     for raw in source.text.split("\n"):
@@ -597,15 +639,24 @@ def _missing_lines(source: _Source, items: List[Dict[str, Any]]) -> List[Dict[st
         if f" {n} " in blob:
             continue
         content = _content(tokens) or tokens
-        absent = [word for word, found in zip(content, result.present(content)) if not found]
+        found = result.present(content)
+        # A label that opens the line ("Military Leadership: ...") is a
+        # heading in all but place. Whether one was dropped is looked at on
+        # its own (_dropped_skill_headings), not counted as a cut piece here.
+        labelled = _LABELLED_LINE.match(line)
+        label = len(_content(_norm(labelled.group(1)).split())) if labelled and content is not tokens else 0
+        absent = [word for word, held in zip(content, found) if not held]
         covered = 1 - len(absent) / len(content)
         if len(tokens) == 2:
             if len(absent) < 2:
                 continue
-        elif not any(_YEAR_RE.fullmatch(word) for word in absent) and (covered >= COVERED_THRESHOLD or len(absent) < 2):
+        elif (not any(_YEAR_RE.fullmatch(word) for word in absent)
+              and len(result.lost(content[label:], found[label:])) < 2
+              and (covered >= COVERED_THRESHOLD or len(absent) < 2)):
             # A line with one stray word unaccounted for is let through. A
             # year is not a stray word: "ShelfWatch | 2024 - Present" with the
-            # name kept and the dates dropped is missing its dates.
+            # name kept and the dates dropped is missing its dates. Nor are
+            # two words side by side that the result holds nowhere at all.
             continue
         # A short all-capitals line is a section heading we do not know.
         letters = [c for c in line if c.isalpha()]
@@ -683,7 +734,7 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
     not_found = [slim(c) for c in facts if c["status"] == "not_found"]
     misplaced = [slim(c) for c in facts if c["status"] == "misplaced"]
     skills_not_found = [c["value"] for c in skills if c["status"] != "ok"]
-    missing = _missing_lines(source, checked) + _dropped_skill_headings(source, resume)
+    missing = _missing_lines(source, checked, resume) + _dropped_skill_headings(source, resume)
 
     report: Dict[str, Any] = {
         "ok": not (changed or not_found or misplaced or missing),

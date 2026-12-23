@@ -243,6 +243,40 @@ def _other_sections(data: Dict[str, Any], text: str = "") -> List[OtherSection]:
     return out
 
 
+_LINE_END_HYPHEN = re.compile(r"(?<![\w-])([^\W\d_][\w]*-)[ \t]*\n[ \t]*([a-z][\w]*)")
+# "short- and long-term" ends a line on a hyphen that belongs to no next word.
+_NOT_A_SECOND_HALF = frozenset(("and", "or", "nor", "to", "through", "versus", "vs"))
+
+
+def _broken_words(text: str) -> List[Any]:
+    """Words the page broke at a hyphen because the line ran out.
+
+    "cross-" at the end of one line and "functional" at the start of the next
+    is one word, "cross-functional". Told to join a wrapped bullet's lines with
+    a space, the model writes "cross- functional". Only a pair the page split
+    is mended, and not when the resume also writes the two apart on one line.
+    """
+    found = []
+    for head, tail in set(_LINE_END_HYPHEN.findall(text or "")):
+        if tail in _NOT_A_SECOND_HALF:
+            continue
+        apart = re.compile(rf"(?<![\w-]){re.escape(head)} {re.escape(tail)}(?!\w)")
+        if not any(apart.search(line) for line in text.split("\n")):
+            found.append((apart, head + tail))
+    return found
+
+
+def _mend(value: Any, broken: List[Any]) -> Any:
+    if isinstance(value, dict):
+        return {key: _mend(item, broken) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_mend(item, broken) for item in value]
+    if isinstance(value, str):
+        for apart, whole in broken:
+            value = apart.sub(whole, value)
+    return value
+
+
 def _each(items: Any, build, label: str) -> List[Any]:
     """Build every entry it can. One bad entry costs that entry, not the resume."""
     out = []
@@ -258,6 +292,9 @@ def _each(items: Any, build, label: str) -> List[Any]:
 
 def resume_from_extraction(data: Dict[str, Any], text: str) -> ResumeData:
     """``ResumeData`` from an extractor's result, keeping every section."""
+    broken = _broken_words(text)
+    if broken:
+        data = _mend(data, broken)
     personal = data.get("personal_info") or {}
     if not isinstance(personal, dict):
         personal = {"name": str(personal)}

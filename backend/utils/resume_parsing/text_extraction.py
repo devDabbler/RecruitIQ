@@ -37,6 +37,15 @@ logger = logging.getLogger(__name__)
 MIN_PAGE_CHARS = 40
 # Narrowest empty vertical band, in points, that can separate two columns.
 MIN_GUTTER = 10.0
+# A gap on one line this many line-heights wide is not a space between words.
+# Measured on the corpus and on real resumes: a space is under half a line
+# height, the indent after a bullet is about one, and the empty band between
+# two items set side by side (a grid of competencies, a heading and the dates
+# against the right margin) is three or more. Nothing falls between 1.5 and 2.
+WIDE_GAP = 2.0
+# What the reader writes where the page leaves such a gap. Table cells have
+# always been written this way, and the extraction prompt says what it means.
+GAP_MARK = " | "
 # OCR is slow and memory-hungry; a resume longer than this is not a resume.
 MAX_OCR_PAGES = 8
 OCR_DPI = 300
@@ -107,6 +116,25 @@ _PRIVATE_RE = re.compile("[\ue000-\uf8ff]")
 _BULLET_RE = re.compile(f"[{_BULLETS}]")
 
 
+# In a Word or text file the same empty band is a tab, or a run of spaces. Two
+# spaces are how some people end a sentence, so it takes three.
+_WIDE_SPACE = re.compile(r"(?<=\S)(?: *\t[ \t]*| {3,})(?=\S)")
+
+
+def _mark_wide_spaces(line: str) -> str:
+    """Write ``GAP_MARK`` where a line sets two things apart with a tab or a
+    run of spaces, the way :func:`_line_text` does for a gap measured on a
+    PDF page. The same three are left as a plain space: the indent after a
+    bullet or a number, the space after a label's colon, and a place where
+    the file already wrote a separator of its own."""
+    def mark(match: "re.Match[str]") -> str:
+        left, right = line[:match.start()], line[match.end():]
+        if left.endswith((":", "|")) or right.startswith("|") or _is_list_mark(left.strip()):
+            return " "
+        return GAP_MARK
+    return _WIDE_SPACE.sub(mark, line) if ("\t" in line or "   " in line) else line
+
+
 def normalize_text(text: str) -> str:
     """Tidy characters and whitespace without touching any word."""
     if not text:
@@ -120,7 +148,6 @@ def normalize_text(text: str) -> str:
 
     lines = []
     for line in text.split("\n"):
-        line = line.replace("\t", " ")
         stripped = line.lstrip()
         # An unmapped or symbol-font glyph at the start of a line is a bullet.
         lead = _CID_RE.match(stripped) or _PRIVATE_RE.match(stripped)
@@ -129,6 +156,7 @@ def normalize_text(text: str) -> str:
         stripped = _CID_RE.sub(" ", stripped)
         stripped = _PRIVATE_RE.sub(" ", stripped)
         stripped = _BULLET_RE.sub("\u2022", stripped)
+        stripped = _mark_wide_spaces(stripped.rstrip()).replace("\t", " ")
         stripped = re.sub(r" {2,}", " ", stripped).rstrip()
         lines.append(stripped)
     text = "\n".join(lines)
@@ -173,8 +201,36 @@ def _group_lines(words: Sequence[Word]) -> List[Dict[str, Any]]:
     return lines
 
 
-def _line_text(line: Dict[str, Any]) -> str:
-    return " ".join(w["text"] for w in line["words"])
+_LIST_MARK = re.compile(r"\(?(?:\d{1,3}|[A-Za-z])[.)]|\(cid:\d+\)")
+
+
+def _is_list_mark(text: str) -> bool:
+    """A bullet, a dash or a "1." that leads a line: the space after it is an
+    indent, however wide."""
+    return not any(ch.isalnum() for ch in text) or bool(_LIST_MARK.fullmatch(text))
+
+
+def _line_text(line: Dict[str, Any], mark_gaps: bool = False) -> str:
+    """The words of one line. With ``mark_gaps``, a wide empty band between
+    two of them is written as ``GAP_MARK``. Without that, three competencies
+    set side by side read as one run-on phrase and nothing downstream can
+    tell where one ends."""
+    words = line["words"]
+    if not mark_gaps or len(words) < 2:
+        return " ".join(w["text"] for w in words)
+    wide = WIDE_GAP * max(line.get("height") or 0, 1.0)
+    out = [words[0]["text"]]
+    for number, (a, b) in enumerate(zip(words, words[1:])):
+        marked = (
+            (b["x0"] - a["x1"]) >= wide
+            and not (number == 0 and _is_list_mark(a["text"]))
+            # A label already ends in its own separator, and a separator the
+            # page wrote itself needs no second one beside it.
+            and not a["text"].endswith(":")
+            and "|" not in (a["text"], b["text"])
+        )
+        out.append((GAP_MARK if marked else " ") + b["text"])
+    return "".join(out)
 
 
 def _crosses(line: Dict[str, Any], x: float) -> Optional[bool]:
@@ -246,7 +302,7 @@ def _find_gutter(lines: Sequence[Dict[str, Any]]) -> Optional[float]:
     return None
 
 
-def _render_lines(lines: Sequence[Dict[str, Any]]) -> str:
+def _render_lines(lines: Sequence[Dict[str, Any]], mark_gaps: bool = False) -> str:
     """Lines to text, with a blank line wherever the page leaves a clear gap."""
     out: List[str] = []
     prev = None
@@ -261,16 +317,20 @@ def _render_lines(lines: Sequence[Dict[str, Any]]) -> str:
         if prev is not None and (line["top"] - prev["bottom"]) > 0.9 * line["height"]:
             if out and out[-1] != "":
                 out.append("")
-        out.append(_line_text(line))
+        out.append(_line_text(line, mark_gaps))
         prev = line
     return "\n".join(out).strip("\n")
 
 
-def layout_text(words: Sequence[Word], blocks: Sequence[Dict[str, Any]] = ()) -> str:
+def layout_text(words: Sequence[Word], blocks: Sequence[Dict[str, Any]] = (), mark_gaps: bool = False) -> str:
     """Reading-order text for one page.
 
     ``blocks`` are pre-rendered regions (ruled tables) that take the place of
     the words inside them: ``{"top", "bottom", "x0", "x1", "block": [lines]}``.
+
+    ``mark_gaps`` writes ``GAP_MARK`` where a line leaves a wide empty band
+    between two words. It is for a text layer, whose word positions are
+    exact; OCR boxes are not steady enough to measure a gap by.
     """
     lines = _group_lines(words)
     gutter = _find_gutter(lines)
@@ -283,7 +343,7 @@ def layout_text(words: Sequence[Word], blocks: Sequence[Dict[str, Any]] = ()) ->
         return merged
 
     if gutter is None:
-        return _render_lines(with_blocks(lines, blocks))
+        return _render_lines(with_blocks(lines, blocks), mark_gaps)
 
     # Lines at the top that run across the gutter are a page-wide header.
     header: List[Dict[str, Any]] = []
@@ -310,9 +370,9 @@ def layout_text(words: Sequence[Word], blocks: Sequence[Dict[str, Any]] = ()) ->
     left_blocks = [b for b in blocks if (b["x0"] + b["x1"]) / 2 < gutter]
     right_blocks = [b for b in blocks if (b["x0"] + b["x1"]) / 2 >= gutter]
     parts = [
-        _render_lines(header),
-        _render_lines(with_blocks(_group_lines(left), left_blocks)),
-        _render_lines(with_blocks(_group_lines(right), right_blocks)),
+        _render_lines(header, mark_gaps),
+        _render_lines(with_blocks(_group_lines(left), left_blocks), mark_gaps),
+        _render_lines(with_blocks(_group_lines(right), right_blocks), mark_gaps),
     ]
     return "\n\n".join(p for p in parts if p)
 
@@ -374,7 +434,7 @@ def _pdf_pages(path: Path) -> List[str]:
                     return any(b["x0"] <= cx <= b["x1"] and b["top"] <= cy <= b["bottom"]
                                for b in blocks)
                 words = [w for w in words if not inside(w)]
-            pages.append(layout_text(words, blocks))
+            pages.append(layout_text(words, blocks, mark_gaps=True))
     return pages
 
 

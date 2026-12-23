@@ -126,7 +126,8 @@ def test_rtf_saved_as_doc(tmp_path):
     assert got.method == "rtf"
     lines = got.text.split("\n")
     assert lines[0] == "Dana Whitlock"
-    assert lines[1] == "Office Manager 2019 \u2013 Present"
+    # The tab that sets the dates apart from the title is kept as a mark.
+    assert lines[1] == "Office Manager | 2019 \u2013 Present"
     assert lines[2] == "\u2022 Caf\u00e9 payroll for 12 staff"
     assert lines[3] == "Na\u00efve bookkeeping"
     assert "Arial" not in got.text and "Nobody" not in got.text and "0102030405" not in got.text
@@ -183,7 +184,10 @@ def test_normalize_tidies_characters_only():
     assert normalize_text("(cid:127) Ran payroll") == "\u2022 Ran payroll"
     assert normalize_text("\uf0b7 Ran payroll") == "\u2022 Ran payroll"
     assert normalize_text("of\ufb01ce work\ufb02ow") == "office workflow"
-    assert normalize_text("a\u00a0b\u200b c\t d") == "a b c d"
+    assert normalize_text("a\u00a0b\u200b c  d") == "a b c d"
+    # A tab is not tidied away: it sets two things apart
+    # (test_side_by_side_and_broken_words).
+    assert normalize_text("a\u00a0b\u200b c\t d") == "a b c | d"
     assert normalize_text("one\r\n\r\n\r\n\r\ntwo  ") == "one\n\ntwo"
     # Dashes and quotes are the resume's own and stay as they are.
     assert normalize_text("2019 \u2013 2021 \u201cLead\u201d") == "2019 \u2013 2021 \u201cLead\u201d"
