@@ -311,6 +311,11 @@ def test_layout_keeps_text_pushed_to_the_right_margin_beside_its_line():
     words += _words(["Presented by Northwind Staffing. Please contact your recruiter first."], 54, 750)
     lines = [ln for ln in layout_text(words).split("\n") if ln]
     assert lines[2:8] == ["EDUCATION"] + [f"{degree} {school}" for degree, school in pairs]
+    # One line on the right that is not pushed to the margin (a row of items
+    # set apart) does not make the rest a column.
+    words += _words(["Payroll"], 54, 220) + _words(["Month end close"], 300, 220)
+    lines = [ln for ln in layout_text(words).split("\n") if ln]
+    assert lines[2:9] == ["EDUCATION"] + [f"{degree} {school}" for degree, school in pairs] + ["Payroll Month end close"]
 
 
 def test_layout_splits_two_columns_in_the_space_nothing_runs_through():

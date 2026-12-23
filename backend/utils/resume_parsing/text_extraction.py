@@ -35,10 +35,14 @@ logger = logging.getLogger(__name__)
 
 # A page with fewer characters than this in its text layer is treated as a scan.
 MIN_PAGE_CHARS = 40
-# Text pushed to the right margin: its lines end within RIGHT_EDGE points of
-# each other and start more than RAGGED_START points apart.
+# Text pushed to the right margin: lines that end within RIGHT_EDGE points of
+# the right-hand edge and start more than RAGGED_START points apart. That is
+# wider than a bullet's indent, so a column of justified bullets is not taken
+# for it. A page is not two columns when PUSHED_SHARE of what is on its right
+# is such text.
 RIGHT_EDGE = 3.0
-RAGGED_START = 12.0
+RAGGED_START = 24.0
+PUSHED_SHARE = 0.6
 # Narrowest empty vertical band, in points, that can separate two columns.
 MIN_GUTTER = 10.0
 # A gap on one line this many line-heights wide is not a space between words.
@@ -308,12 +312,16 @@ def _holds_two_columns(lines: Sequence[Dict[str, Any]], gx: float) -> bool:
     if not total:
         return False
     # A column of text starts every line at the same place. Text that ends
-    # every line at the same place and starts each one somewhere different
-    # is pushed to the right margin: the dates beside each job, the school
-    # beside each degree. However many such lines a page has, they are the
-    # ends of the lines to their left and not a column of their own.
-    if len(ends) >= 3 and max(ends) - min(ends) <= RIGHT_EDGE and max(starts) - min(starts) > RAGGED_START:
-        return False
+    # at the right margin and starts somewhere different each time is pushed
+    # there: the dates beside each job, the school beside each degree.
+    # However many such lines a page has, they are the ends of the lines to
+    # their left and not a column of their own. When most of what is on the
+    # right is of that kind, the page is not two columns.
+    if ends:
+        edge = max(ends)
+        pushed = [start for start, end in zip(starts, ends) if edge - end <= RIGHT_EDGE]
+        if len(pushed) >= 3 and len(pushed) >= PUSHED_SHARE * len(ends) and max(pushed) - min(pushed) > RAGGED_START:
+            return False
     return min(left_chars, right_chars) / total >= 0.10 and min(left_lines, right_lines) >= 5
 
 
