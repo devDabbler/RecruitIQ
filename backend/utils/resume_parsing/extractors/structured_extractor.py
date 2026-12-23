@@ -524,7 +524,7 @@ OUTPUT_SHAPE = """{
   "education": [
     {"institution": "...", "degree": "...", "field_of_study": "...", "start_date": null, "end_date": "...", "gpa": null, "location": null}
   ],
-  "skills": [{"name": "..."}, {"name": "..."}],
+  "skills": [{"name": "...", "group": null}, {"name": "...", "group": null}],
   "certifications": [{"name": "...", "issuer": "...", "date": "..."}],
   "projects": [{"name": "...", "description": "..."}],
   "languages": [{"name": "...", "proficiency": null}],
@@ -555,9 +555,11 @@ RULES
 7. Education: "institution" is the school's full name, "degree" is the qualification as written (for example "Bachelor of Science" or "B.S."), "field_of_study" is the subject. Put the year in "end_date". A long school name can wrap onto a second line in a narrow column: when the line under a school is only a campus or city name with no state or country after it (for example "University of Texas" then "Arlington"), it is the end of the school's name, so join the two with a space in "institution".
 8. Certifications and licences go in the top-level "certifications" list as objects with "name", "issuer" and "date", each copied as written. Leave the "certifications" list inside education entries empty.
 9. Projects go in "projects" as objects with "name" and "description", copied as written.
-10. Military service: a military job with its own title, dates and duties is an entry in "experience" like any other job, with the branch or unit as "company". Use the "military" list only for service details that are not a job (branch, rank, clearance, awards).
+10. Military service: a military job with its own title, dates and duties is an entry in "experience" like any other job, with the branch or unit as "company". Use the "military" list only for service details that are not a job (branch, rank, clearance, awards). Copy a clearance together with the resume's own words about whether or when it is held (for example "held a Secret security clearance during service", "Secret clearance, inactive" or "TS/SCI, current"); do not cut it down to the level alone.
 11. The text may come from a PDF with columns or tables, or from a scan. Lines can be wrapped, a sidebar can appear before or after the main text, and table cells can be separated by " | ". Use the content; ignore the layout.
-12. Return one JSON object and nothing else.
+12. Skills: one entry in "skills" for each skill, copied as written. When the resume puts skills under a label of its own (for example "Languages: Python, Go" or "Operations: Shift Planning | Dock Scheduling"), copy that label, without the colon, into "group" for every skill listed under it. When the resume gives no such label, "group" is null. Never make up a label.
+13. Do not put the same text in two fields of one entry. When a value fits two fields (a rank that is also the job title, a course that is both the qualification and the subject), put it in the first of the two and leave the other null.
+14. Return one JSON object and nothing else.
 
 OUTPUT SHAPE
 Use exactly these keys and include every one of them every time. Where the resume has no value, write null for a single value and [] for a list. Repeat the object inside a list once per job, school, certification and so on.

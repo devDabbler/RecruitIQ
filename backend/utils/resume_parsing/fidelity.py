@@ -12,7 +12,9 @@ Three kinds of flag:
 ``not_found``  the result says something the original does not (invented)
 ``changed``    the original says something close, worded differently
 ``misplaced``  a date that is on the page, but not next to the job it is given to
-``missing``    a line of the original that is nowhere in the result
+``missing``    a line of the original that is nowhere in the result, or a
+               heading the resume puts over a group of skills that the result
+               did not keep
 
 The comparison ignores case, punctuation, line wrapping and date format
 ("Jun 2021" and "2021-06" are the same date). It is made against the text the
@@ -81,6 +83,17 @@ _HEADINGS = frozenset((
     "honors", "languages", "references", "references available upon request", "interests",
     "volunteer experience", "publications", "training", "additional information",
 ))
+
+
+# Words beside a clearance that say it is not, or may not be, held today. A
+# result that keeps "Secret" and drops "held ... during service" still passes
+# a word-for-word check, and then reads as a clearance the person has now.
+_CLEARANCE_LIMITS = frozenset((
+    "held", "during", "former", "formerly", "previously", "prior", "inactive", "expired", "lapsed",
+    "until", "interim", "eligible", "eligibility",
+))
+# How many words either side of the clearance are read as being about it.
+_CLEARANCE_BEFORE, _CLEARANCE_AFTER = 4, 5
 
 
 # Column headings of a table ("Dates | Position"). They label the page, they
@@ -152,6 +165,32 @@ class _Source:
     def has(self, value: str) -> bool:
         n = _norm(value)
         return bool(n) and f" {n} " in self.norm
+
+    def limited_clearance(self, value: str) -> str:
+        """The original's wording around a clearance, where it says the
+        clearance was held in the past or is otherwise limited and ``value``
+        leaves that out. Empty when there is nothing of the kind."""
+        want = _norm(value).split()
+        if not want or _CLEARANCE_LIMITS & set(want):
+            return ""
+        n = len(want)
+        for i in range(len(self.tokens) - n + 1):
+            if self.tokens[i:i + n] != want:
+                continue
+            lo, hi = max(0, i - _CLEARANCE_BEFORE), min(len(self.tokens), i + n + _CLEARANCE_AFTER)
+            # The words must be on the clearance's own line or sentence.
+            stretch = self.text[self.spans[lo][0]:self.spans[hi - 1][1]]
+            left = self.text[self.spans[lo][0]:self.spans[i][0]]
+            right = self.text[self.spans[i + n - 1][1]:self.spans[hi - 1][1]]
+            for mark in (".", ";", "\n\n"):
+                left = left.rsplit(mark, 1)[-1]
+                right = right.split(mark, 1)[0]
+            nearby = set(_norm(left).split()) | set(_norm(right).split())
+            if _CLEARANCE_LIMITS & nearby:
+                start = self.spans[i][0] - len(left)
+                stop = self.spans[i + n - 1][1] + len(right)
+                return re.sub(r"\s+", " ", self.text[start:stop]).strip() or re.sub(r"\s+", " ", stretch).strip()
+        return ""
 
     def closest(self, value: str) -> Tuple[float, str]:
         """Best-matching stretch of the original for a value that is not in it
@@ -344,6 +383,24 @@ def _items(resume: Dict[str, Any]) -> List[Dict[str, Any]]:
     for i, skill in enumerate(resume.get("skills") or []):
         name = skill.get("name") if isinstance(skill, dict) else skill
         add(f"skills[{i}]", "skill", name, "Skill")
+    # Languages are looked up like skills. Leaving them out of this walk made
+    # every "Languages: English, Spanish" line count as missing from a result
+    # that had both.
+    for i, language in enumerate(resume.get("languages") or []):
+        if isinstance(language, dict):
+            add(f"languages[{i}]", "skill", language.get("name"), "Language")
+            add(f"languages[{i}].proficiency", "skill", language.get("proficiency"), "Language level")
+        else:
+            add(f"languages[{i}]", "skill", language, "Language")
+    # A skill's group is the resume's own heading for it, so it is a fact
+    # like any other: a heading that is not on the page was made up.
+    groups: List[str] = []
+    for skill in resume.get("skills") or []:
+        group = skill.get("group") if isinstance(skill, dict) else None
+        if group and _norm(group) and _norm(group) not in {_norm(g) for g in groups}:
+            groups.append(str(group))
+    for i, group in enumerate(groups):
+        add(f"skills.group[{i}]", "text", group, f"Heading over skills ({group})")
     return out
 
 
@@ -394,6 +451,11 @@ def _check_item(item: Dict[str, Any], source: _Source) -> Dict[str, Any]:
 
     if source.has(value):
         result["status"] = "ok"
+        if ".clearances[" in item["field"]:
+            limited = source.limited_clearance(value)
+            if limited:
+                result["status"] = "changed"
+                result["closest"] = limited
         return result
     score, snippet = source.closest(value)
     if score >= CHANGED_THRESHOLD:
@@ -464,6 +526,40 @@ def _missing_lines(source: _Source, items: List[Dict[str, Any]]) -> List[Dict[st
     return missing
 
 
+# "Languages: Python, Go" or "Operations: Shift Planning | Dock Scheduling": a short
+# label, a colon, and what it labels.
+_LABELLED_LINE = re.compile(r"^[\s\u2022*+\-]*([^:|\n]{2,40}):\s*(\S.*)$")
+
+
+def _dropped_skill_headings(source: _Source, resume: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Headings the resume puts over its skills that the result did not keep.
+
+    The words of such a line are nearly all skills, and the skills are in the
+    result, so the line counts as covered and the lost heading would go
+    unreported. A heading is looked for only where it labels at least two of
+    the skills the result lists.
+    """
+    names = [_norm(s.get("name") if isinstance(s, dict) else s) for s in resume.get("skills") or []]
+    names = [n for n in names if n]
+    kept = {_norm(s.get("group")) for s in resume.get("skills") or [] if isinstance(s, dict) and s.get("group")}
+    dropped: List[Dict[str, Any]] = []
+    seen: Set[str] = set()
+    for raw in source.text.split("\n"):
+        match = _LABELLED_LINE.match(raw)
+        if not match:
+            continue
+        label = match.group(1).strip()
+        key = _norm(label)
+        if not key or key in _HEADINGS or key in kept or key in seen:
+            continue
+        listed = " " + _norm(match.group(2)) + " "
+        if sum(1 for name in names if f" {name} " in listed) < 2:
+            continue
+        seen.add(key)
+        dropped.append({"text": f"{label}:", "covered": 0.0, "note": "a heading the resume puts over a group of skills"})
+    return dropped
+
+
 def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = False) -> Dict[str, Any]:
     """Compare a parsed resume (``ResumeData.to_dict()``) with its source text.
 
@@ -498,7 +594,7 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
     not_found = [slim(c) for c in facts if c["status"] == "not_found"]
     misplaced = [slim(c) for c in facts if c["status"] == "misplaced"]
     skills_not_found = [c["value"] for c in skills if c["status"] != "ok"]
-    missing = _missing_lines(source, checked)
+    missing = _missing_lines(source, checked) + _dropped_skill_headings(source, resume)
 
     report: Dict[str, Any] = {
         "ok": not (changed or not_found or misplaced or missing),

@@ -232,6 +232,12 @@ class Skill(BaseModel):
     category: Optional[str] = None
     level: Optional[str] = None
     keywords: Optional[List[str]] = None
+    # The heading the resume itself gives this skill ("Languages: Python, Go"
+    # gives "Languages"), copied as written, or None when the resume lists its
+    # skills without one. Unlike ``category``, which this model fills in from
+    # a fixed list, ``group`` is the candidate's own wording and may be shown
+    # to a reader as part of the resume.
+    group: Optional[str] = None
 
     @model_validator(mode="before")
     @classmethod

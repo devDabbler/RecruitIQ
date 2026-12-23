@@ -1,0 +1,26 @@
+Desmond Achterberg
+Huntsville, AL | desmond.achterberg@example.com | (256) 555-0117 | linkedin.com/in/desmond-achterberg-example
+
+SUMMARY
+Systems engineer with nine years on defense test ranges.
+
+EXPERIENCE
+Senior Systems Engineer
+Redstone Range Services | Huntsville, AL | Mar 2020 - Present
+- Lead integration testing for 4 telemetry ground stations
+- Wrote the acceptance test plan used on 12 range upgrades
+
+Systems Engineer
+Tennessee Valley Avionics | Decatur, AL | Aug 2015 - Feb 2020
+- Built automated regression tests in Python covering 340 interface messages
+- Reduced bench test time from 9 hours to 3 hours
+
+EDUCATION
+Bachelor of Science, Electrical Engineering
+University of Alabama in Huntsville, 2015
+
+SKILLS
+Python, MATLAB, DOORS, Requirements Analysis, Telemetry, Test Planning
+
+SECURITY CLEARANCE
+TS/SCI, current, last investigated 2023
