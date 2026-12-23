@@ -288,6 +288,54 @@ def test_layout_still_reads_a_short_two_column_page_as_two_columns():
     assert not any("Python" in ln and "Built" in ln for ln in text.split("\n"))
 
 
+def _ending_at(text, x1, top):
+    """One line of text pushed to the right, so that it ends at ``x1``."""
+    words = _words([text], 0, top)
+    shift = x1 - words[-1]["x1"]
+    return [{**w, "x0": w["x0"] + shift, "x1": w["x1"] + shift} for w in words]
+
+
+def test_layout_keeps_text_pushed_to_the_right_margin_beside_its_line():
+    """Five schools, each at the right-hand end of its degree's line, on a
+    page with little else. They end at the same place and start at different
+    places: the ends of the lines to their left, not a column. Read as a
+    column, every degree came first and every school after."""
+    pairs = [("Bachelor of Science", "Riverbend College, 2009"), ("Master of Arts", "Ohio Valley University, 2012"),
+             ("Certificate in Accounting", "Lakeshore Institute, 2014"), ("Diploma in Payroll", "Dayton Evening School, 2016"),
+             ("Certificate in Auditing", "Riverbend College, 2019")]
+    words = _words(["Northwind Staffing"], 100, 40) + _ending_at("Presented by A Recruiter", 560, 40)
+    words += _words(["Staffing and recruiting"], 100, 53) + _ending_at("555 0100 recruiter@northwind.example", 560, 53)
+    words += _words(["EDUCATION"], 54, 100)
+    for row, (degree, school) in enumerate(pairs):
+        words += _words([degree], 54, 120 + row * 16) + _ending_at(school, 560, 120 + row * 16)
+    words += _words(["Presented by Northwind Staffing. Please contact your recruiter first."], 54, 750)
+    lines = [ln for ln in layout_text(words).split("\n") if ln]
+    assert lines[2:8] == ["EDUCATION"] + [f"{degree} {school}" for degree, school in pairs]
+
+
+def test_layout_splits_two_columns_in_the_space_nothing_runs_through():
+    """A sidebar of short lines with two long ones. The band between the
+    columns reaches in past the short lines, and its middle falls inside the
+    long ones. A long sidebar line level with a line of the main text was
+    then moved, whole, into the main column."""
+    left = ["SKILLS AND TOOLS", "Requirements gathering", "Stakeholder interviews", "Process mapping",
+            "Certified Business Analysis Professional", "Power BI dashboards", "Acceptance testing",
+            "Advanced Financial Modelling and Forecasting", "Month end reporting", "Epic"]
+    right = ["Analyst at Northwind Traders", "Built weekly sales reports for forty stores",
+             "and trained six store managers to use them", "Cut month end close from nine days",
+             "to four by automating reconciliations", "Presented findings to the regional director",
+             "and wrote the follow up action plan", "Mapped the returns process end to end",
+             "and removed three of its nine steps", "Wrote the desk guide the team still uses"]
+    # The same tops on both sides, so every sidebar line is level with a line
+    # of the main text.
+    text = layout_text(_words(left, 40, 100) + _words(right, 320, 100))
+    lines = text.split("\n")
+    assert "Certified Business Analysis Professional" in lines
+    assert "Advanced Financial Modelling and Forecasting" in lines
+    assert text.index("Epic") < text.index("Analyst at Northwind")
+    assert "Cut month end close from nine days" in lines
+
+
 def test_rtf_and_html_helpers_drop_markup():
     assert rtf_to_text(r"{\rtf1 A{\*\generator Word}B\par C}") == "AB\nC"
     assert html_to_text("<p>a<br>b</p><script>x()</script>").split() == ["a", "b"]
