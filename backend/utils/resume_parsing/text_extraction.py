@@ -283,15 +283,21 @@ def _find_gutter(lines: Sequence[Dict[str, Any]]) -> Optional[float]:
         if hi - lo < MIN_GUTTER - 2:
             continue
         gx = (lo + hi) / 2
-        left_chars = right_chars = left_lines = right_lines = 0
+        left_chars = right_chars = left_lines = right_lines = total = 0
         for ln in lines:
             lc = sum(len(w["text"]) for w in ln["words"] if (w["x0"] + w["x1"]) / 2 < gx)
             rc = sum(len(w["text"]) for w in ln["words"] if (w["x0"] + w["x1"]) / 2 >= gx)
+            total += lc + rc
+            # A line that runs through the band is running text. It is no
+            # sign of a column on either side. Counted as one, the few long
+            # lines of a nearly empty last page made two columns out of a
+            # centred heading and some short lines.
+            if _crosses(ln, gx):
+                continue
             left_chars += lc
             right_chars += rc
             left_lines += 1 if lc else 0
             right_lines += 1 if rc else 0
-        total = left_chars + right_chars
         if not total:
             continue
         if min(left_chars, right_chars) / total < 0.10:
