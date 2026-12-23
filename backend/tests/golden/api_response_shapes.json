@@ -414,6 +414,7 @@
       "skills": [
         {
           "category": "str",
+          "group": "null",
           "keywords": "null",
           "level": "null",
           "name": "str"
