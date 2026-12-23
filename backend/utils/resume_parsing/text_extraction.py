@@ -35,6 +35,14 @@ logger = logging.getLogger(__name__)
 
 # A page with fewer characters than this in its text layer is treated as a scan.
 MIN_PAGE_CHARS = 40
+# Text pushed to the right margin: lines that end within RIGHT_EDGE points of
+# the right-hand edge and start more than RAGGED_START points apart. That is
+# wider than a bullet's indent, so a column of justified bullets is not taken
+# for it. A page is not two columns when PUSHED_SHARE of what is on its right
+# is such text.
+RIGHT_EDGE = 3.0
+RAGGED_START = 24.0
+PUSHED_SHARE = 0.6
 # Narrowest empty vertical band, in points, that can separate two columns.
 MIN_GUTTER = 10.0
 # A gap on one line this many line-heights wide is not a space between words.
@@ -245,6 +253,78 @@ def _crosses(line: Dict[str, Any], x: float) -> Optional[bool]:
     return True
 
 
+def _emptiest_middle(lines: Sequence[Dict[str, Any]], lo: float, hi: float) -> float:
+    """Where in a band to put the line between two columns: the middle of the
+    widest stretch that the fewest lines run through.
+
+    A band is allowed a few lines running through it, so it can reach into
+    the edge of a column where one or two long lines end. Its plain middle
+    then falls inside those lines. A long line of a sidebar that sat level
+    with a line of the main text was taken for running text and moved,
+    whole, into the main column. The stretch nothing runs through is the
+    real space between the columns.
+    """
+    counts: List[Tuple[float, int]] = []
+    x = lo
+    while x <= hi:
+        counts.append((x, sum(1 for ln in lines if _crosses(ln, x))))
+        x += 1.0
+    least = min(count for _, count in counts)
+    best: Optional[Tuple[float, float]] = None
+    start = last = None
+    for x, count in counts + [(hi + 1.0, least + 1)]:
+        if count == least:
+            start = x if start is None else start
+            last = x
+        elif start is not None:
+            if best is None or last - start > best[1] - best[0]:
+                best = (start, last)
+            start = None
+    if best is not None and best[1] - best[0] >= MIN_GUTTER - 2:
+        return (best[0] + best[1]) / 2
+    return (lo + hi) / 2
+
+
+def _holds_two_columns(lines: Sequence[Dict[str, Any]], gx: float) -> bool:
+    """Whether each side of ``gx`` carries a real share of the page: a tenth
+    of its letters and five lines of its own."""
+    left_chars = right_chars = left_lines = right_lines = total = 0
+    starts: List[float] = []
+    ends: List[float] = []
+    for ln in lines:
+        lc = sum(len(w["text"]) for w in ln["words"] if (w["x0"] + w["x1"]) / 2 < gx)
+        rc = sum(len(w["text"]) for w in ln["words"] if (w["x0"] + w["x1"]) / 2 >= gx)
+        total += lc + rc
+        # A line that runs through the band is running text. It is no
+        # sign of a column on either side. Counted as one, the few long
+        # lines of a nearly empty last page made two columns out of a
+        # centred heading and some short lines.
+        if _crosses(ln, gx):
+            continue
+        left_chars += lc
+        right_chars += rc
+        left_lines += 1 if lc else 0
+        right_lines += 1 if rc else 0
+        if rc:
+            right = [w for w in ln["words"] if (w["x0"] + w["x1"]) / 2 >= gx]
+            starts.append(min(w["x0"] for w in right))
+            ends.append(max(w["x1"] for w in right))
+    if not total:
+        return False
+    # A column of text starts every line at the same place. Text that ends
+    # at the right margin and starts somewhere different each time is pushed
+    # there: the dates beside each job, the school beside each degree.
+    # However many such lines a page has, they are the ends of the lines to
+    # their left and not a column of their own. When most of what is on the
+    # right is of that kind, the page is not two columns.
+    if ends:
+        edge = max(ends)
+        pushed = [start for start, end in zip(starts, ends) if edge - end <= RIGHT_EDGE]
+        if len(pushed) >= 3 and len(pushed) >= PUSHED_SHARE * len(ends) and max(pushed) - min(pushed) > RAGGED_START:
+            return False
+    return min(left_chars, right_chars) / total >= 0.10 and min(left_lines, right_lines) >= 5
+
+
 def _find_gutter(lines: Sequence[Dict[str, Any]]) -> Optional[float]:
     """The x position of an empty band that separates two columns, if any.
 
@@ -282,27 +362,14 @@ def _find_gutter(lines: Sequence[Dict[str, Any]]) -> Optional[float]:
     for lo, hi in sorted(runs, key=lambda r: r[0] - r[1]):
         if hi - lo < MIN_GUTTER - 2:
             continue
-        gx = (lo + hi) / 2
-        left_chars = right_chars = left_lines = right_lines = total = 0
-        for ln in lines:
-            lc = sum(len(w["text"]) for w in ln["words"] if (w["x0"] + w["x1"]) / 2 < gx)
-            rc = sum(len(w["text"]) for w in ln["words"] if (w["x0"] + w["x1"]) / 2 >= gx)
-            total += lc + rc
-            # A line that runs through the band is running text. It is no
-            # sign of a column on either side. Counted as one, the few long
-            # lines of a nearly empty last page made two columns out of a
-            # centred heading and some short lines.
-            if _crosses(ln, gx):
-                continue
-            left_chars += lc
-            right_chars += rc
-            left_lines += 1 if lc else 0
-            right_lines += 1 if rc else 0
-        if not total:
+        # The band must stand as a split between columns at its plain middle,
+        # as it always had to, and also where the split is finally put. The
+        # second test can only turn a page down, never let another one in.
+        middle = (lo + hi) / 2
+        if not _holds_two_columns(lines, middle):
             continue
-        if min(left_chars, right_chars) / total < 0.10:
-            continue
-        if min(left_lines, right_lines) < 5:
+        gx = _emptiest_middle(lines, lo, hi)
+        if gx != middle and not _holds_two_columns(lines, gx):
             continue
         return gx
     return None
