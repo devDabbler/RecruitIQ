@@ -253,6 +253,9 @@ class ResumeV2(BaseModel):
     certifications: List[Dict[str, Any]] = Field(default_factory=list)
     languages: List[LanguageContract] = Field(default_factory=list)
     military: List[MilitaryContract] = Field(default_factory=list)  # Added military experience
+    # Sections that are none of the above (volunteer work, awards, key
+    # achievements), each with the resume's own heading.
+    other_sections: List[Dict[str, Any]] = Field(default_factory=list)
     raw_text: Optional[str] = None
     
     def validate(self) -> bool:

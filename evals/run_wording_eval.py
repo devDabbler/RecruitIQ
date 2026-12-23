@@ -7,7 +7,7 @@
 no model and shows the checks themselves work.
 
 ``production`` parses each case with the production parser and provider
-order. That is a paid hosted model: two short resumes, well under a cent. It
+order. That is a paid hosted model: a few short resumes, about a cent. It
 refuses to run without ``--confirm-spend``.
 
 The cases, and why they exist, are in ``evals/wording_cases.py``.
@@ -91,7 +91,7 @@ def main() -> None:
     parser.add_argument("--confirm-spend", action="store_true", help="required for --mode production (paid AI calls)")
     args = parser.parse_args()
     if args.mode == "production" and not args.confirm_spend:
-        print(f"This parses {len(CASES)} short resumes with a paid hosted model (well under a cent).\n"
+        print(f"This parses {len(CASES)} short resumes with a paid hosted model (about a cent).\n"
               "Re-run with --confirm-spend to go ahead.")
         raise SystemExit(2)
     for stream in (sys.stdout, sys.stderr):

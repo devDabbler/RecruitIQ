@@ -1,0 +1,6713 @@
+{
+ "label": "sections",
+ "mode": "production",
+ "provider_order": "openrouter:google/gemini-3.1-flash-lite,anthropic",
+ "settings": {},
+ "created": "2026-12-23 13:13 UTC",
+ "files": [
+  {
+   "file": "c01-txt.txt",
+   "persona": "c01",
+   "variant": "txt",
+   "error": null,
+   "seconds": 3.3,
+   "text_chars": 1838,
+   "name_returned": "Priya Raman",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     2,
+     2
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     8,
+     8
+    ]
+   },
+   "bullets": {
+    "exact": 8,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4380,
+      "completion_tokens": 1009,
+      "total_tokens": 5389,
+      "cost": 0.0026085,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0026085,
+       "upstream_inference_prompt_cost": 0.001095,
+       "upstream_inference_completions_cost": 0.0015135
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "txt",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 43,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c01-pdf-single.pdf",
+   "persona": "c01",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 3.78,
+   "text_chars": 1835,
+   "name_returned": "Priya Raman",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     2,
+     2
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     8,
+     8
+    ]
+   },
+   "bullets": {
+    "exact": 8,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4380,
+      "completion_tokens": 1009,
+      "total_tokens": 5389,
+      "cost": 0.0026085,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0026085,
+       "upstream_inference_prompt_cost": 0.001095,
+       "upstream_inference_completions_cost": 0.0015135
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 43,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c01-pdf-two-column.pdf",
+   "persona": "c01",
+   "variant": "pdf_two_column",
+   "error": null,
+   "seconds": 3.48,
+   "text_chars": 1830,
+   "name_returned": "Priya Raman",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     2,
+     2
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     8,
+     8
+    ]
+   },
+   "bullets": {
+    "exact": 8,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4403,
+      "completion_tokens": 1014,
+      "total_tokens": 5417,
+      "cost": 0.00262175,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00262175,
+       "upstream_inference_prompt_cost": 0.00110075,
+       "upstream_inference_completions_cost": 0.001521
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 43,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c01-docx.docx",
+   "persona": "c01",
+   "variant": "docx",
+   "error": null,
+   "seconds": 3.36,
+   "text_chars": 1839,
+   "name_returned": "Priya Raman",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     2,
+     2
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     8,
+     8
+    ]
+   },
+   "bullets": {
+    "exact": 8,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4371,
+      "completion_tokens": 1009,
+      "total_tokens": 5380,
+      "cost": 0.00260625,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00260625,
+       "upstream_inference_prompt_cost": 0.00109275,
+       "upstream_inference_completions_cost": 0.0015135
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "docx",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 43,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c01-pdf-scan.pdf",
+   "persona": "c01",
+   "variant": "pdf_scan",
+   "error": null,
+   "seconds": 12.73,
+   "text_chars": 1835,
+   "name_returned": "Priya Raman",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     2,
+     2
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     8,
+     8
+    ]
+   },
+   "bullets": {
+    "exact": 8,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "image",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 1210,
+      "completion_tokens": 451,
+      "total_tokens": 1661,
+      "cost": 0.000979,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.000979,
+       "upstream_inference_prompt_cost": 0.0003025,
+       "upstream_inference_completions_cost": 0.0006765
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    },
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4380,
+      "completion_tokens": 1009,
+      "total_tokens": 5389,
+      "cost": 0.0026085,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0026085,
+       "upstream_inference_prompt_cost": 0.001095,
+       "upstream_inference_completions_cost": 0.0015135
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-model",
+   "readers": [
+    "model",
+    "ocr"
+   ],
+   "reader_disagreements": 1,
+   "check": {
+    "values": 43,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c02-pdf-single.pdf",
+   "persona": "c02",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 3.56,
+   "text_chars": 1688,
+   "name_returned": "Denise Okafor",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     4,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     4,
+     4
+    ],
+    "job_employer": [
+     4,
+     4
+    ],
+    "job_start": [
+     4,
+     4
+    ],
+    "job_end": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     6,
+     6
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 8,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 4,
+   "jobs_expected": 4,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4389,
+      "completion_tokens": 1075,
+      "total_tokens": 5464,
+      "cost": 0.00270975,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00270975,
+       "upstream_inference_prompt_cost": 0.00109725,
+       "upstream_inference_completions_cost": 0.0016125
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 50,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c02-pdf-table.pdf",
+   "persona": "c02",
+   "variant": "pdf_table",
+   "error": null,
+   "seconds": 3.64,
+   "text_chars": 1782,
+   "name_returned": "Denise Okafor",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     4,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     4,
+     4
+    ],
+    "job_employer": [
+     4,
+     4
+    ],
+    "job_start": [
+     4,
+     4
+    ],
+    "job_end": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     6,
+     6
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 8,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 4,
+   "jobs_expected": 4,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4408,
+      "completion_tokens": 1080,
+      "total_tokens": 5488,
+      "cost": 0.002722,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.002722,
+       "upstream_inference_prompt_cost": 0.001102,
+       "upstream_inference_completions_cost": 0.00162
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 50,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c02-docx-table.docx",
+   "persona": "c02",
+   "variant": "docx_table",
+   "error": null,
+   "seconds": 3.47,
+   "text_chars": 1775,
+   "name_returned": "Denise Okafor",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     4,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     4,
+     4
+    ],
+    "job_employer": [
+     4,
+     4
+    ],
+    "job_start": [
+     4,
+     4
+    ],
+    "job_end": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     6,
+     6
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 8,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 4,
+   "jobs_expected": 4,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4397,
+      "completion_tokens": 1080,
+      "total_tokens": 5477,
+      "cost": 0.00271925,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00271925,
+       "upstream_inference_prompt_cost": 0.00109925,
+       "upstream_inference_completions_cost": 0.00162
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "docx",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 50,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c02-docx-two-column.docx",
+   "persona": "c02",
+   "variant": "docx_two_column",
+   "error": null,
+   "seconds": 3.83,
+   "text_chars": 1708,
+   "name_returned": "Denise Okafor",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     4,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     4,
+     4
+    ],
+    "job_employer": [
+     4,
+     4
+    ],
+    "job_start": [
+     4,
+     4
+    ],
+    "job_end": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     6,
+     6
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 8,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 4,
+   "jobs_expected": 4,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4386,
+      "completion_tokens": 1080,
+      "total_tokens": 5466,
+      "cost": 0.0027165,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0027165,
+       "upstream_inference_prompt_cost": 0.0010965,
+       "upstream_inference_completions_cost": 0.00162
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "docx",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 50,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c03-pdf-single.pdf",
+   "persona": "c03",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 2.77,
+   "text_chars": 996,
+   "name_returned": "Tomás Herrera",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4231,
+      "completion_tokens": 766,
+      "total_tokens": 4997,
+      "cost": 0.00220675,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00220675,
+       "upstream_inference_prompt_cost": 0.00105775,
+       "upstream_inference_completions_cost": 0.001149
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 34,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c03-docx.docx",
+   "persona": "c03",
+   "variant": "docx",
+   "error": null,
+   "seconds": 2.78,
+   "text_chars": 1001,
+   "name_returned": "Tomás Herrera",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4227,
+      "completion_tokens": 766,
+      "total_tokens": 4993,
+      "cost": 0.00220575,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00220575,
+       "upstream_inference_prompt_cost": 0.00105675,
+       "upstream_inference_completions_cost": 0.001149
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "docx",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 34,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c03-jpg-photo.jpg",
+   "persona": "c03",
+   "variant": "jpg_photo",
+   "error": null,
+   "seconds": 7.16,
+   "text_chars": 996,
+   "name_returned": "Tomás Herrera",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "image",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 1218,
+      "completion_tokens": 293,
+      "total_tokens": 1511,
+      "cost": 0.000744,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.000744,
+       "upstream_inference_prompt_cost": 0.0003045,
+       "upstream_inference_completions_cost": 0.0004395
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    },
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4231,
+      "completion_tokens": 766,
+      "total_tokens": 4997,
+      "cost": 0.00220675,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00220675,
+       "upstream_inference_prompt_cost": 0.00105775,
+       "upstream_inference_completions_cost": 0.001149
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "image-model",
+   "readers": [
+    "model",
+    "ocr"
+   ],
+   "reader_disagreements": 1,
+   "check": {
+    "values": 34,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c03-doc-legacy.doc",
+   "persona": "c03",
+   "variant": "doc_legacy",
+   "error": null,
+   "seconds": 3.72,
+   "text_chars": 979,
+   "name_returned": "Tomás Herrera",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4227,
+      "completion_tokens": 766,
+      "total_tokens": 4993,
+      "cost": 0.00220575,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00220575,
+       "upstream_inference_prompt_cost": 0.00105675,
+       "upstream_inference_completions_cost": 0.001149
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "doc",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 34,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c04-pdf-two-column.pdf",
+   "persona": "c04",
+   "variant": "pdf_two_column",
+   "error": null,
+   "seconds": 3.25,
+   "text_chars": 1344,
+   "name_returned": "Hannah Lindqvist",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 7,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4286,
+      "completion_tokens": 804,
+      "total_tokens": 5090,
+      "cost": 0.0022775,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0022775,
+       "upstream_inference_prompt_cost": 0.0010715,
+       "upstream_inference_completions_cost": 0.001206
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 35,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c04-docx-two-column.docx",
+   "persona": "c04",
+   "variant": "docx_two_column",
+   "error": null,
+   "seconds": 3.44,
+   "text_chars": 1360,
+   "name_returned": "Hannah Lindqvist",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 7,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4268,
+      "completion_tokens": 803,
+      "total_tokens": 5071,
+      "cost": 0.0022715,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0022715,
+       "upstream_inference_prompt_cost": 0.001067,
+       "upstream_inference_completions_cost": 0.0012045
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "docx",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 35,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c04-pdf-table.pdf",
+   "persona": "c04",
+   "variant": "pdf_table",
+   "error": null,
+   "seconds": 3.42,
+   "text_chars": 1435,
+   "name_returned": "Hannah Lindqvist",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 7,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4295,
+      "completion_tokens": 803,
+      "total_tokens": 5098,
+      "cost": 0.00227825,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00227825,
+       "upstream_inference_prompt_cost": 0.00107375,
+       "upstream_inference_completions_cost": 0.0012045
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 35,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c05-txt.txt",
+   "persona": "c05",
+   "variant": "txt",
+   "error": null,
+   "seconds": 3.34,
+   "text_chars": 1405,
+   "name_returned": "Darnell Whitaker",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 7,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4317,
+      "completion_tokens": 943,
+      "total_tokens": 5260,
+      "cost": 0.00249375,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00249375,
+       "upstream_inference_prompt_cost": 0.00107925,
+       "upstream_inference_completions_cost": 0.0014145
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "txt",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 41,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c05-pdf-single.pdf",
+   "persona": "c05",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 3.3,
+   "text_chars": 1402,
+   "name_returned": "Darnell Whitaker",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 7,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4316,
+      "completion_tokens": 940,
+      "total_tokens": 5256,
+      "cost": 0.002489,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.002489,
+       "upstream_inference_prompt_cost": 0.001079,
+       "upstream_inference_completions_cost": 0.00141
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 41,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c05-docx.docx",
+   "persona": "c05",
+   "variant": "docx",
+   "error": null,
+   "seconds": 3.33,
+   "text_chars": 1409,
+   "name_returned": "Darnell Whitaker",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 7,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4306,
+      "completion_tokens": 943,
+      "total_tokens": 5249,
+      "cost": 0.002491,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.002491,
+       "upstream_inference_prompt_cost": 0.0010765,
+       "upstream_inference_completions_cost": 0.0014145
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "docx",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 41,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c05-pdf-scan.pdf",
+   "persona": "c05",
+   "variant": "pdf_scan",
+   "error": null,
+   "seconds": 8.97,
+   "text_chars": 1402,
+   "name_returned": "Darnell Whitaker",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     7,
+     7
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 7,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "image",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 1210,
+      "completion_tokens": 387,
+      "total_tokens": 1597,
+      "cost": 0.000883,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.000883,
+       "upstream_inference_prompt_cost": 0.0003025,
+       "upstream_inference_completions_cost": 0.0005805
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    },
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4316,
+      "completion_tokens": 940,
+      "total_tokens": 5256,
+      "cost": 0.002489,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.002489,
+       "upstream_inference_prompt_cost": 0.001079,
+       "upstream_inference_completions_cost": 0.00141
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-model",
+   "readers": [
+    "model",
+    "ocr"
+   ],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 41,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c06-pdf-single.pdf",
+   "persona": "c06",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 4.09,
+   "text_chars": 1984,
+   "name_returned": "Alicia Tran",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 8,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4500,
+      "completion_tokens": 1146,
+      "total_tokens": 5646,
+      "cost": 0.002844,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.002844,
+       "upstream_inference_prompt_cost": 0.001125,
+       "upstream_inference_completions_cost": 0.001719
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 49,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c06-docx-table.docx",
+   "persona": "c06",
+   "variant": "docx_table",
+   "error": null,
+   "seconds": 3.89,
+   "text_chars": 2078,
+   "name_returned": "Alicia Tran",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 8,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4506,
+      "completion_tokens": 1149,
+      "total_tokens": 5655,
+      "cost": 0.00285,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00285,
+       "upstream_inference_prompt_cost": 0.0011265,
+       "upstream_inference_completions_cost": 0.0017235
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "docx",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 49,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c06-doc-legacy.doc",
+   "persona": "c06",
+   "variant": "doc_legacy",
+   "error": null,
+   "seconds": 3.69,
+   "text_chars": 1960,
+   "name_returned": "Alicia Tran",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     2,
+     2
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 8,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4490,
+      "completion_tokens": 1146,
+      "total_tokens": 5636,
+      "cost": 0.0028415,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0028415,
+       "upstream_inference_prompt_cost": 0.0011225,
+       "upstream_inference_completions_cost": 0.001719
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "doc",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 49,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c07-pdf-single.pdf",
+   "persona": "c07",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 2.45,
+   "text_chars": 741,
+   "name_returned": "Carol Ann Whitfield",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     1,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     1,
+     1
+    ],
+    "job_employer": [
+     1,
+     1
+    ],
+    "job_start": [
+     1,
+     1
+    ],
+    "job_end": [
+     1,
+     1
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 1,
+   "jobs_expected": 1,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4133,
+      "completion_tokens": 522,
+      "total_tokens": 4655,
+      "cost": 0.00181625,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00181625,
+       "upstream_inference_prompt_cost": 0.00103325,
+       "upstream_inference_completions_cost": 0.000783
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 19,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c07-pdf-two-column.pdf",
+   "persona": "c07",
+   "variant": "pdf_two_column",
+   "error": null,
+   "seconds": 2.58,
+   "text_chars": 741,
+   "name_returned": "Carol Ann Whitfield",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     1,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     1,
+     1
+    ],
+    "job_employer": [
+     1,
+     1
+    ],
+    "job_start": [
+     1,
+     1
+    ],
+    "job_end": [
+     1,
+     1
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 1,
+   "jobs_expected": 1,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4137,
+      "completion_tokens": 522,
+      "total_tokens": 4659,
+      "cost": 0.00181725,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00181725,
+       "upstream_inference_prompt_cost": 0.00103425,
+       "upstream_inference_completions_cost": 0.000783
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 19,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c07-docx.docx",
+   "persona": "c07",
+   "variant": "docx",
+   "error": null,
+   "seconds": 2.67,
+   "text_chars": 742,
+   "name_returned": "Carol Ann Whitfield",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     1,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     1,
+     1
+    ],
+    "job_employer": [
+     1,
+     1
+    ],
+    "job_start": [
+     1,
+     1
+    ],
+    "job_end": [
+     1,
+     1
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 1,
+   "jobs_expected": 1,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4129,
+      "completion_tokens": 522,
+      "total_tokens": 4651,
+      "cost": 0.00181525,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00181525,
+       "upstream_inference_prompt_cost": 0.00103225,
+       "upstream_inference_completions_cost": 0.000783
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "docx",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 19,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c07-png-screenshot.png",
+   "persona": "c07",
+   "variant": "png_screenshot",
+   "error": null,
+   "seconds": 6.47,
+   "text_chars": 741,
+   "name_returned": "Carol Ann Whitfield",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     1,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     1,
+     1
+    ],
+    "job_employer": [
+     1,
+     1
+    ],
+    "job_start": [
+     1,
+     1
+    ],
+    "job_end": [
+     1,
+     1
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 1,
+   "jobs_expected": 1,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "image",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 1210,
+      "completion_tokens": 198,
+      "total_tokens": 1408,
+      "cost": 0.0005995,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0005995,
+       "upstream_inference_prompt_cost": 0.0003025,
+       "upstream_inference_completions_cost": 0.000297
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    },
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4133,
+      "completion_tokens": 520,
+      "total_tokens": 4653,
+      "cost": 0.00181325,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00181325,
+       "upstream_inference_prompt_cost": 0.00103325,
+       "upstream_inference_completions_cost": 0.00078
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "image-model",
+   "readers": [
+    "model",
+    "ocr"
+   ],
+   "reader_disagreements": 1,
+   "check": {
+    "values": 19,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c08-pdf-single.pdf",
+   "persona": "c08",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 2.84,
+   "text_chars": 969,
+   "name_returned": "Jamal Edwards",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     1,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     3,
+     3
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     1,
+     1
+    ],
+    "job_employer": [
+     1,
+     1
+    ],
+    "job_start": [
+     1,
+     1
+    ],
+    "job_end": [
+     1,
+     1
+    ],
+    "bullets": [
+     3,
+     3
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     2,
+     2
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 3,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 1,
+   "jobs_expected": 1,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4195,
+      "completion_tokens": 651,
+      "total_tokens": 4846,
+      "cost": 0.00202525,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00202525,
+       "upstream_inference_prompt_cost": 0.00104875,
+       "upstream_inference_completions_cost": 0.0009765
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 25,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c08-pdf-two-column.pdf",
+   "persona": "c08",
+   "variant": "pdf_two_column",
+   "error": null,
+   "seconds": 3.03,
+   "text_chars": 966,
+   "name_returned": "Jamal Edwards",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     1,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     3,
+     3
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     1,
+     1
+    ],
+    "job_employer": [
+     1,
+     1
+    ],
+    "job_start": [
+     1,
+     1
+    ],
+    "job_end": [
+     1,
+     1
+    ],
+    "bullets": [
+     3,
+     3
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     2,
+     2
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 3,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 1,
+   "jobs_expected": 1,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4204,
+      "completion_tokens": 653,
+      "total_tokens": 4857,
+      "cost": 0.0020305,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0020305,
+       "upstream_inference_prompt_cost": 0.001051,
+       "upstream_inference_completions_cost": 0.0009795
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 25,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c08-docx.docx",
+   "persona": "c08",
+   "variant": "docx",
+   "error": null,
+   "seconds": 2.91,
+   "text_chars": 975,
+   "name_returned": "Jamal Edwards",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     1,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     3,
+     3
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     1,
+     1
+    ],
+    "job_employer": [
+     1,
+     1
+    ],
+    "job_start": [
+     1,
+     1
+    ],
+    "job_end": [
+     1,
+     1
+    ],
+    "bullets": [
+     3,
+     3
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     2,
+     2
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 3,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 1,
+   "jobs_expected": 1,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4191,
+      "completion_tokens": 651,
+      "total_tokens": 4842,
+      "cost": 0.00202425,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00202425,
+       "upstream_inference_prompt_cost": 0.00104775,
+       "upstream_inference_completions_cost": 0.0009765
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "docx",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 25,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c08-jpg-photo.jpg",
+   "persona": "c08",
+   "variant": "jpg_photo",
+   "error": null,
+   "seconds": 7.53,
+   "text_chars": 969,
+   "name_returned": "Jamal Edwards",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     1,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     3,
+     3
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     2,
+     2
+    ]
+   },
+   "counts": {
+    "job_title": [
+     1,
+     1
+    ],
+    "job_employer": [
+     1,
+     1
+    ],
+    "job_start": [
+     1,
+     1
+    ],
+    "job_end": [
+     1,
+     1
+    ],
+    "bullets": [
+     3,
+     3
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     2,
+     2
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 3,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 1,
+   "jobs_expected": 1,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "image",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 1218,
+      "completion_tokens": 258,
+      "total_tokens": 1476,
+      "cost": 0.0006915,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0006915,
+       "upstream_inference_prompt_cost": 0.0003045,
+       "upstream_inference_completions_cost": 0.000387
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    },
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4196,
+      "completion_tokens": 651,
+      "total_tokens": 4847,
+      "cost": 0.0020255,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0020255,
+       "upstream_inference_prompt_cost": 0.001049,
+       "upstream_inference_completions_cost": 0.0009765
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "image-model",
+   "readers": [
+    "model",
+    "ocr"
+   ],
+   "reader_disagreements": 1,
+   "check": {
+    "values": 25,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c09-pdf-single.pdf",
+   "persona": "c09",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 4.12,
+   "text_chars": 2027,
+   "name_returned": "Robert Nakamura",
+   "text": {
+    "titles": [
+     7,
+     7
+    ],
+    "employers": [
+     7,
+     7
+    ],
+    "dates": [
+     7,
+     7
+    ],
+    "bullets": [
+     11,
+     11
+    ],
+    "certifications": [
+     4,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     7,
+     7
+    ],
+    "job_employer": [
+     7,
+     7
+    ],
+    "job_start": [
+     7,
+     7
+    ],
+    "job_end": [
+     7,
+     7
+    ],
+    "bullets": [
+     11,
+     11
+    ],
+    "certifications": [
+     4,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     7,
+     7
+    ]
+   },
+   "bullets": {
+    "exact": 11,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 7,
+   "jobs_expected": 7,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4541,
+      "completion_tokens": 1366,
+      "total_tokens": 5907,
+      "cost": 0.00318425,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00318425,
+       "upstream_inference_prompt_cost": 0.00113525,
+       "upstream_inference_completions_cost": 0.002049
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 67,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c09-pdf-table.pdf",
+   "persona": "c09",
+   "variant": "pdf_table",
+   "error": null,
+   "seconds": 4.26,
+   "text_chars": 2118,
+   "name_returned": "Robert Nakamura",
+   "text": {
+    "titles": [
+     7,
+     7
+    ],
+    "employers": [
+     7,
+     7
+    ],
+    "dates": [
+     7,
+     7
+    ],
+    "bullets": [
+     11,
+     11
+    ],
+    "certifications": [
+     4,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     7,
+     7
+    ],
+    "job_employer": [
+     7,
+     7
+    ],
+    "job_start": [
+     7,
+     7
+    ],
+    "job_end": [
+     7,
+     7
+    ],
+    "bullets": [
+     11,
+     11
+    ],
+    "certifications": [
+     4,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     7,
+     7
+    ]
+   },
+   "bullets": {
+    "exact": 11,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 7,
+   "jobs_expected": 7,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4559,
+      "completion_tokens": 1366,
+      "total_tokens": 5925,
+      "cost": 0.00318875,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00318875,
+       "upstream_inference_prompt_cost": 0.00113975,
+       "upstream_inference_completions_cost": 0.002049
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 67,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c09-docx-table.docx",
+   "persona": "c09",
+   "variant": "docx_table",
+   "error": null,
+   "seconds": 4.19,
+   "text_chars": 2117,
+   "name_returned": "Robert Nakamura",
+   "text": {
+    "titles": [
+     7,
+     7
+    ],
+    "employers": [
+     7,
+     7
+    ],
+    "dates": [
+     7,
+     7
+    ],
+    "bullets": [
+     11,
+     11
+    ],
+    "certifications": [
+     4,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     7,
+     7
+    ],
+    "job_employer": [
+     7,
+     7
+    ],
+    "job_start": [
+     7,
+     7
+    ],
+    "job_end": [
+     7,
+     7
+    ],
+    "bullets": [
+     11,
+     11
+    ],
+    "certifications": [
+     4,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     7,
+     7
+    ]
+   },
+   "bullets": {
+    "exact": 11,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 7,
+   "jobs_expected": 7,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4544,
+      "completion_tokens": 1366,
+      "total_tokens": 5910,
+      "cost": 0.003185,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.003185,
+       "upstream_inference_prompt_cost": 0.001136,
+       "upstream_inference_completions_cost": 0.002049
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "docx",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 67,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c09-pdf-scan.pdf",
+   "persona": "c09",
+   "variant": "pdf_scan",
+   "error": null,
+   "seconds": 11.19,
+   "text_chars": 2027,
+   "name_returned": "Robert Nakamura",
+   "text": {
+    "titles": [
+     7,
+     7
+    ],
+    "employers": [
+     7,
+     7
+    ],
+    "dates": [
+     7,
+     7
+    ],
+    "bullets": [
+     11,
+     11
+    ],
+    "certifications": [
+     4,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     7,
+     7
+    ],
+    "job_employer": [
+     7,
+     7
+    ],
+    "job_start": [
+     7,
+     7
+    ],
+    "job_end": [
+     7,
+     7
+    ],
+    "bullets": [
+     11,
+     11
+    ],
+    "certifications": [
+     4,
+     4
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     7,
+     7
+    ]
+   },
+   "bullets": {
+    "exact": 11,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 7,
+   "jobs_expected": 7,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "image",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 1210,
+      "completion_tokens": 617,
+      "total_tokens": 1827,
+      "cost": 0.001228,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.001228,
+       "upstream_inference_prompt_cost": 0.0003025,
+       "upstream_inference_completions_cost": 0.0009255
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    },
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4541,
+      "completion_tokens": 1363,
+      "total_tokens": 5904,
+      "cost": 0.00317975,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00317975,
+       "upstream_inference_prompt_cost": 0.00113525,
+       "upstream_inference_completions_cost": 0.0020445
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-model",
+   "readers": [
+    "model",
+    "ocr"
+   ],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 67,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c10-pdf-single.pdf",
+   "persona": "c10",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 3.55,
+   "text_chars": 1493,
+   "name_returned": "Siobhan O'Connell",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     4,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     4,
+     4
+    ],
+    "job_employer": [
+     4,
+     4
+    ],
+    "job_start": [
+     4,
+     4
+    ],
+    "job_end": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 8,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 4,
+   "jobs_expected": 4,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4354,
+      "completion_tokens": 944,
+      "total_tokens": 5298,
+      "cost": 0.0025045,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0025045,
+       "upstream_inference_prompt_cost": 0.0010885,
+       "upstream_inference_completions_cost": 0.001416
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 41,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c10-pdf-two-column.pdf",
+   "persona": "c10",
+   "variant": "pdf_two_column",
+   "error": null,
+   "seconds": 3.47,
+   "text_chars": 1490,
+   "name_returned": "Siobhan O'Connell",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     4,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     4,
+     4
+    ],
+    "job_employer": [
+     4,
+     4
+    ],
+    "job_start": [
+     4,
+     4
+    ],
+    "job_end": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 8,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 4,
+   "jobs_expected": 4,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4372,
+      "completion_tokens": 947,
+      "total_tokens": 5319,
+      "cost": 0.0025135,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0025135,
+       "upstream_inference_prompt_cost": 0.001093,
+       "upstream_inference_completions_cost": 0.0014205
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 41,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c10-docx-two-column.docx",
+   "persona": "c10",
+   "variant": "docx_two_column",
+   "error": null,
+   "seconds": 3.64,
+   "text_chars": 1509,
+   "name_returned": "Siobhan O'Connell",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     4,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     4,
+     4
+    ],
+    "job_employer": [
+     4,
+     4
+    ],
+    "job_start": [
+     4,
+     4
+    ],
+    "job_end": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 8,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 4,
+   "jobs_expected": 4,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4355,
+      "completion_tokens": 946,
+      "total_tokens": 5301,
+      "cost": 0.00250775,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00250775,
+       "upstream_inference_prompt_cost": 0.00108875,
+       "upstream_inference_completions_cost": 0.001419
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "docx",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 41,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c10-doc-legacy.doc",
+   "persona": "c10",
+   "variant": "doc_legacy",
+   "error": null,
+   "seconds": 3.41,
+   "text_chars": 1469,
+   "name_returned": "Siobhan O'Connell",
+   "text": {
+    "titles": [
+     4,
+     4
+    ],
+    "employers": [
+     4,
+     4
+    ],
+    "dates": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     4,
+     4
+    ],
+    "job_employer": [
+     4,
+     4
+    ],
+    "job_start": [
+     4,
+     4
+    ],
+    "job_end": [
+     4,
+     4
+    ],
+    "bullets": [
+     8,
+     8
+    ],
+    "certifications": [
+     1,
+     1
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     6,
+     6
+    ]
+   },
+   "bullets": {
+    "exact": 8,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 4,
+   "jobs_expected": 4,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4346,
+      "completion_tokens": 946,
+      "total_tokens": 5292,
+      "cost": 0.0025055,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0025055,
+       "upstream_inference_prompt_cost": 0.0010865,
+       "upstream_inference_completions_cost": 0.001419
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "doc",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 41,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c11-docx.docx",
+   "persona": "c11",
+   "variant": "docx",
+   "error": null,
+   "seconds": 2.97,
+   "text_chars": 1255,
+   "name_returned": "Wayne Kowalczyk",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     6,
+     6
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     6,
+     6
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 6,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4263,
+      "completion_tokens": 825,
+      "total_tokens": 5088,
+      "cost": 0.00230325,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00230325,
+       "upstream_inference_prompt_cost": 0.00106575,
+       "upstream_inference_completions_cost": 0.0012375
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "docx",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 37,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c11-pdf-table.pdf",
+   "persona": "c11",
+   "variant": "pdf_table",
+   "error": null,
+   "seconds": 3.3,
+   "text_chars": 1340,
+   "name_returned": "Wayne Kowalczyk",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     6,
+     6
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     6,
+     6
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 6,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4285,
+      "completion_tokens": 829,
+      "total_tokens": 5114,
+      "cost": 0.00231475,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00231475,
+       "upstream_inference_prompt_cost": 0.00107125,
+       "upstream_inference_completions_cost": 0.0012435
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 37,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c11-jpg-photo.jpg",
+   "persona": "c11",
+   "variant": "jpg_photo",
+   "error": null,
+   "seconds": 7.89,
+   "text_chars": 1250,
+   "name_returned": "Wayne Kowalczyk",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     6,
+     6
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     6,
+     6
+    ],
+    "certifications": [
+     3,
+     3
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 6,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "image",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 1218,
+      "completion_tokens": 330,
+      "total_tokens": 1548,
+      "cost": 0.0007995,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0007995,
+       "upstream_inference_prompt_cost": 0.0003045,
+       "upstream_inference_completions_cost": 0.000495
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    },
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4268,
+      "completion_tokens": 825,
+      "total_tokens": 5093,
+      "cost": 0.0023045,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0023045,
+       "upstream_inference_prompt_cost": 0.001067,
+       "upstream_inference_completions_cost": 0.0012375
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "image-model",
+   "readers": [
+    "model",
+    "ocr"
+   ],
+   "reader_disagreements": 1,
+   "check": {
+    "values": 37,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c12-txt.txt",
+   "persona": "c12",
+   "variant": "txt",
+   "error": null,
+   "seconds": 2.91,
+   "text_chars": 931,
+   "name_returned": "Mei-Ling Zhao",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4200,
+      "completion_tokens": 691,
+      "total_tokens": 4891,
+      "cost": 0.0020865,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0020865,
+       "upstream_inference_prompt_cost": 0.00105,
+       "upstream_inference_completions_cost": 0.0010365
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "txt",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 29,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c12-pdf-single.pdf",
+   "persona": "c12",
+   "variant": "pdf_single",
+   "error": null,
+   "seconds": 2.95,
+   "text_chars": 928,
+   "name_returned": "Mei-Ling Zhao",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4197,
+      "completion_tokens": 688,
+      "total_tokens": 4885,
+      "cost": 0.00208125,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00208125,
+       "upstream_inference_prompt_cost": 0.00104925,
+       "upstream_inference_completions_cost": 0.001032
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 29,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c12-docx-header.docx",
+   "persona": "c12",
+   "variant": "docx_header",
+   "error": null,
+   "seconds": 2.83,
+   "text_chars": 931,
+   "name_returned": "Mei-Ling Zhao",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4192,
+      "completion_tokens": 691,
+      "total_tokens": 4883,
+      "cost": 0.0020845,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.0020845,
+       "upstream_inference_prompt_cost": 0.001048,
+       "upstream_inference_completions_cost": 0.0010365
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "docx",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 29,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c12-png-screenshot.png",
+   "persona": "c12",
+   "variant": "png_screenshot",
+   "error": null,
+   "seconds": 6.7,
+   "text_chars": 928,
+   "name_returned": "Mei-Ling Zhao",
+   "text": {
+    "titles": [
+     3,
+     3
+    ],
+    "employers": [
+     3,
+     3
+    ],
+    "dates": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     3,
+     3
+    ],
+    "job_employer": [
+     3,
+     3
+    ],
+    "job_start": [
+     3,
+     3
+    ],
+    "job_end": [
+     3,
+     3
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 3,
+   "jobs_expected": 3,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "image",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 1210,
+      "completion_tokens": 269,
+      "total_tokens": 1479,
+      "cost": 0.000706,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.000706,
+       "upstream_inference_prompt_cost": 0.0003025,
+       "upstream_inference_completions_cost": 0.0004035
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    },
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4197,
+      "completion_tokens": 691,
+      "total_tokens": 4888,
+      "cost": 0.00208575,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00208575,
+       "upstream_inference_prompt_cost": 0.00104925,
+       "upstream_inference_completions_cost": 0.0010365
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "image-model",
+   "readers": [
+    "model",
+    "ocr"
+   ],
+   "reader_disagreements": 1,
+   "check": {
+    "values": 29,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  }
+ ],
+ "cost": {
+  "calls": 54,
+  "input_tokens": 208246,
+  "output_tokens": 44025,
+  "by_model": {
+   "openrouter:google/gemini-3.1-flash-lite": [
+    54,
+    208246,
+    44025
+   ]
+  },
+  "image_calls": 8,
+  "image_usd": 0.006630499999999999,
+  "usd_reported": 0.11809900000000005,
+  "usd": 0.11809900000000005
+ }
+}

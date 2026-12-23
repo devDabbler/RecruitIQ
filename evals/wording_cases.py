@@ -1,4 +1,4 @@
-"""Two made-up resumes that test wording the file corpus does not.
+"""Made-up resumes that test what the file corpus does not.
 
 The file corpus (``evals/corpus``) scores jobs, dates, bullets, certifications
 and projects. It does not look at how a clearance is worded or at the headings
@@ -10,6 +10,10 @@ a resume puts over its skills. Both can go wrong without any score moving:
   labels.
 * A course named once comes out as both the degree and the field of study,
   and a rank as both the rank and the title.
+* A section with no list of its own (key achievements, awards, volunteer
+  work) is dropped. When its bullets say again what the jobs say, the
+  fidelity check used to pass the result anyway, because every word of the
+  dropped bullets was somewhere in the job bullets.
 
 Each case here is a plain-text resume in ``evals/wording`` and a set of checks
 on the parse. Nobody in them is real: emails use example.com, phones use the
@@ -97,6 +101,73 @@ def check_w02(resume: Dict[str, Any]) -> List[str]:
     return problems
 
 
+W03_ACHIEVEMENTS = [
+    "Grew the support team from 9 to 24 agents across Columbus and Manila while holding first-response time under 2 hours",
+    "Raised customer satisfaction from 86% to 94% over three years through coaching and a rebuilt knowledge base",
+    "Cut the ticket backlog by 60% by introducing a triage rota and weekly backlog reviews",
+    "Reduced agent turnover from 31% to 12% a year through clearer career paths and regular one-to-ones",
+]
+W03_JOB_BULLETS = [
+    ["Lead a support team of 24 agents across Columbus and Manila, holding first-response time under 2 hours",
+     "Rebuilt the knowledge base and coaching programme, lifting customer satisfaction from 86% to 94%",
+     "Introduced a triage rota and weekly backlog reviews that cut the ticket backlog by 60%",
+     "Set career paths and regular one-to-ones that brought agent turnover down from 31% to 12% a year"],
+    ["Managed 9 agents handling 1,400 tickets a month",
+     "Wrote the escalation guide used by the engineering on-call rota"],
+]
+W03_VOLUNTEER = [
+    "Chair the volunteer committee for an adult literacy charity serving 300 learners a year",
+    "Ran two fundraising drives that raised $48,000 for tutoring materials",
+]
+
+
+def _section(resume: Dict[str, Any], heading: str) -> Dict[str, Any]:
+    for section in resume.get("other_sections") or []:
+        if isinstance(section, dict) and str(section.get("heading") or "").strip().lower() == heading.lower():
+            return section
+    return {}
+
+
+def _lines(section: Dict[str, Any]) -> List[str]:
+    return [line for entry in section.get("entries") or [] for line in entry.get("lines") or []]
+
+
+def check_w03(resume: Dict[str, Any]) -> List[str]:
+    problems: List[str] = []
+    achievements = _section(resume, "KEY ACHIEVEMENTS")
+    if not achievements:
+        problems.append("the KEY ACHIEVEMENTS section is not in the result")
+    else:
+        if _lines(achievements) != W03_ACHIEVEMENTS:
+            problems.append(f"KEY ACHIEVEMENTS holds {len(_lines(achievements))} lines, expected the resume's 4 as written")
+        if achievements.get("above_experience") is not True:
+            problems.append("KEY ACHIEVEMENTS is not marked as coming before the work experience")
+    volunteer = _section(resume, "VOLUNTEER & COMMUNITY")
+    if not volunteer:
+        problems.append("the VOLUNTEER & COMMUNITY section is not in the result")
+    else:
+        entry = (volunteer.get("entries") or [{}])[0]
+        if entry.get("organization") != "Harbor Literacy Project" or entry.get("title") != "Board Member":
+            problems.append(f"the volunteer post is {entry.get('title')!r} at {entry.get('organization')!r}")
+        if (entry.get("start_date"), entry.get("end_date")) != ("Jan 2021", "Present"):
+            problems.append(f"the volunteer post's dates are {entry.get('start_date')!r} to {entry.get('end_date')!r}")
+        if _lines(volunteer) != W03_VOLUNTEER:
+            problems.append("the volunteer post's bullets are not the resume's 2 as written")
+        if volunteer.get("above_experience") is not False:
+            problems.append("VOLUNTEER & COMMUNITY is marked as coming before the work experience")
+    text = " ".join(_values(_section(resume, "AWARDS")))
+    for award in ("Support Leader of the Year", "Midwest Customer Experience Association", "Lakeshore Founders Award"):
+        if award not in text:
+            problems.append(f"under AWARDS, {award!r} is not in the result")
+    # Nothing may be moved out of, or into, the work experience to make room.
+    jobs = resume.get("experience") or []
+    found = [(job.get("company"), job.get("highlights") or job.get("responsibilities") or []) for job in jobs]
+    wanted = [("Lakeshore Software", W03_JOB_BULLETS[0]), ("Brightwater Apps", W03_JOB_BULLETS[1])]
+    if found != wanted:
+        problems.append(f"work experience is {[(c, len(b)) for c, b in found]}, expected two jobs with 4 and 2 bullets as written")
+    return problems
+
+
 CASES: List[Dict[str, Any]] = [
     {
         "id": "w01",
@@ -165,6 +236,40 @@ CASES: List[Dict[str, Any]] = [
             "skills": [{"name": n, "group": None} for n in ("Python", "MATLAB", "DOORS", "Requirements Analysis", "Telemetry", "Test Planning")],
             "certifications": [], "projects": [], "languages": [],
             "military": [{"branch": None, "rank": None, "clearances": ["TS/SCI, current, last investigated 2023"], "awards": []}],
+        },
+    },
+    {
+        "id": "w03",
+        "file": "w03-sections-with-no-list.txt",
+        "about": "key achievements that say again what the jobs say; awards; a volunteer post",
+        "check": check_w03,
+        "faithful": {
+            "personal_info": {
+                "name": "Priya Raghunathan", "email": "priya.raghunathan@example.com", "phone": "(614) 555-0193",
+                "location": "Columbus, OH", "linkedin": "linkedin.com/in/priya-raghunathan-example",
+                "summary": "Customer support leader with ten years running multi-site support teams for software companies.",
+            },
+            "experience": [
+                {"title": "Director of Customer Support", "company": "Lakeshore Software", "location": "Columbus, OH",
+                 "start_date": "Mar 2019", "end_date": "Present", "responsibilities": W03_JOB_BULLETS[0]},
+                {"title": "Support Team Lead", "company": "Brightwater Apps", "location": "Dayton, OH",
+                 "start_date": "Jun 2014", "end_date": "Feb 2019", "responsibilities": W03_JOB_BULLETS[1]},
+            ],
+            "education": [{"institution": "Wright State University", "degree": "Bachelor of Arts",
+                           "field_of_study": "Communication", "end_date": "2014"}],
+            "skills": [{"name": n, "group": None} for n in ("Zendesk", "Intercom", "Workforce Planning", "Coaching", "Knowledge Base Design", "SQL")],
+            "certifications": [], "projects": [], "languages": [], "military": [],
+            "other_sections": [
+                {"heading": "KEY ACHIEVEMENTS", "above_experience": True, "entries": [{"lines": W03_ACHIEVEMENTS}]},
+                {"heading": "AWARDS", "above_experience": False, "entries": [
+                    {"title": "Support Leader of the Year", "organization": "Midwest Customer Experience Association", "end_date": "2022"},
+                    {"title": "Lakeshore Founders Award", "end_date": "2020"},
+                ]},
+                {"heading": "VOLUNTEER & COMMUNITY", "above_experience": False, "entries": [
+                    {"title": "Board Member", "organization": "Harbor Literacy Project", "start_date": "Jan 2021",
+                     "end_date": "Present", "lines": W03_VOLUNTEER},
+                ]},
+            ],
         },
     },
 ]

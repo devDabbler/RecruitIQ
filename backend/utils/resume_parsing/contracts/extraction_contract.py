@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 def _require_every_key(schema: Dict[str, Any]) -> None:
@@ -135,6 +135,66 @@ class MilitaryAnswer(_TextFields):
     awards: List[str] = Field(default_factory=list)
 
 
+class OtherEntryAnswer(_TextFields):
+    """One item of a section the shape has no list for: a volunteer post, an
+    award, or simply the bullets of a "Key achievements" section."""
+
+    title: Optional[str] = None
+    organization: Optional[str] = None
+    location: Optional[str] = None
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+    lines: List[str] = Field(default_factory=list)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _other_names(cls, value: Any) -> Any:
+        """Models reach for the names they use for a job. Keep what they
+        wrote under them instead of ignoring an unknown key."""
+        if not isinstance(value, dict):
+            return value
+        value = dict(value)
+        for wanted, others in (("organization", ("organisation", "company", "issuer")),
+                               ("lines", ("bullets", "responsibilities", "highlights", "description"))):
+            if value.get(wanted) in (None, "", []):
+                for other in others:
+                    if value.get(other) not in (None, "", []):
+                        value[wanted] = value[other]
+                        break
+        return value
+
+
+class OtherSectionAnswer(_Answer):
+    """A section of the resume that is none of the named ones. Without a
+    place for it the model, told to leave nothing out, could only drop it."""
+
+    heading: Optional[str] = None
+    above_experience: bool = False
+    entries: List[OtherEntryAnswer] = Field(default_factory=list)
+
+    @field_validator("heading", mode="before")
+    @classmethod
+    def _heading(cls, value: Any) -> Any:
+        return _as_text(value)
+
+    @field_validator("above_experience", mode="before")
+    @classmethod
+    def _above(cls, value: Any) -> Any:
+        return bool(value) if not isinstance(value, str) else value.strip().lower() in ("true", "yes", "1")
+
+    @field_validator("entries", mode="before")
+    @classmethod
+    def _entries(cls, value: Any) -> Any:
+        # A section given as a plain list of lines is one entry holding them.
+        # Anything that is neither a line nor an entry is left out, so one
+        # odd item does not cost the whole resume.
+        if not isinstance(value, list):
+            return []
+        lines = [v for v in value if isinstance(v, str) and v.strip()]
+        entries = [v for v in value if isinstance(v, dict)]
+        return ([{"lines": lines}] if lines else []) + entries
+
+
 def _objects(value: Any, key: str = "name") -> Any:
     """Lists of objects also arrive as lists of plain strings."""
     if value is None:
@@ -153,6 +213,7 @@ class ExtractionContract(_Answer):
     certifications: List[CertificationAnswer] = Field(default_factory=list)
     languages: List[LanguageAnswer] = Field(default_factory=list)
     military: List[MilitaryAnswer] = Field(default_factory=list)
+    other_sections: List[OtherSectionAnswer] = Field(default_factory=list)
 
     @field_validator("personal_info", mode="before")
     @classmethod
@@ -163,6 +224,11 @@ class ExtractionContract(_Answer):
     @classmethod
     def _lists(cls, value: Any) -> Any:
         return [] if value is None else value
+
+    @field_validator("other_sections", mode="before")
+    @classmethod
+    def _sections(cls, value: Any) -> Any:
+        return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
 
     @field_validator("skills", "projects", "certifications", "languages", mode="before")
     @classmethod

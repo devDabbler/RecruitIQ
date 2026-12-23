@@ -528,7 +528,8 @@ OUTPUT_SHAPE = """{
   "certifications": [{"name": "...", "issuer": "...", "date": "..."}],
   "projects": [{"name": "...", "description": "..."}],
   "languages": [{"name": "...", "proficiency": null}],
-  "military": [{"branch": "...", "rank": "...", "clearances": ["..."], "awards": ["..."]}]
+  "military": [{"branch": "...", "rank": "...", "clearances": ["..."], "awards": ["..."]}],
+  "other_sections": [{"heading": "...", "above_experience": false, "entries": [{"title": null, "organization": null, "location": null, "start_date": null, "end_date": null, "lines": ["..."]}]}]
 }"""
 
 
@@ -548,7 +549,7 @@ def create_extraction_prompt(text: str, schema: Optional[Dict[str, Any]] = None)
 RULES
 1. Copy, do not write. Every value must be text that appears in the resume, exactly as it is written there: same words, same spelling, same numbers, same capitalisation. Do not reword, shorten, summarise, translate, correct typos, expand abbreviations or add full stops.
 2. Never add anything that is not in the resume. If the resume does not give a value, leave the field empty (null or an empty list). Do not guess a date, an employer, a location, a degree or a skill.
-3. Leave nothing out. Every job, every bullet under every job, every school, every certification, every project and every skill listed in the resume must appear in the output.
+3. Leave nothing out. Every job, every bullet under every job, every school, every certification, every project and every skill listed in the resume must appear in the output, and so must every other section of the resume (rule 14).
 4. Bullets: put every bullet or duty line of a job in that job's "responsibilities" list, one entry per bullet, in the order they appear, with the bullet marker removed. A bullet that wraps over several lines is one entry; join its lines with a single space. Do not merge two bullets and do not split one. Any other line that belongs to a job and is not its title, employer, location or dates (for example "Hours per week: 40" or "Supervisor: J. Smith, may contact") also goes in "responsibilities", in its place, as written. Leave "achievements" and "technologies" empty.
 5. Jobs: one entry in "experience" for each position. Two positions at the same employer are two entries, each with its own title and dates. "title" is the job title only and "company" is the employer name only; put the city and state in "location".
 6. Dates: copy start and end dates as written (for example "Jun 2021", "06/2021" or "2021"). Do not add a month or a day the resume does not give. If a job is current, use the resume's own word for it (for example "Present").
@@ -559,7 +560,8 @@ RULES
 11. The text may come from a PDF with columns or tables, or from a scan. Lines can be wrapped, a sidebar can appear before or after the main text, and table cells can be separated by " | ". Use the content; ignore the layout.
 12. Skills: one entry in "skills" for each skill, copied as written. When the resume puts skills under a label of its own (for example "Languages: Python, Go" or "Operations: Shift Planning | Dock Scheduling"), copy that label, without the colon, into "group" for every skill listed under it. When the resume gives no such label, "group" is null. Never make up a label.
 13. Do not put the same text in two fields of one entry. When a value fits two fields (a rank that is also the job title, a course that is both the qualification and the subject), put it in the first of the two and leave the other null.
-14. Return one JSON object and nothing else.
+14. Other sections: a section of the resume that is not the summary, work experience, education, skills, certifications, projects, languages or military service (for example key achievements, volunteer work, awards, publications, affiliations or interests) goes in "other_sections", one object per section, in the order they appear. Copy the section's heading as written into "heading". Set "above_experience" to true when the section comes before the work experience in the resume, and false otherwise. A section that is a plain list is one entry with every bullet or line in "lines". A section whose items each have a role, an organisation or dates of their own (a volunteer post, an award with a year) is one entry per item, with those in "title", "organization", "start_date" and "end_date" and its bullets in "lines". A bullet in such a section that says again what a job's bullet says is still copied here: it is on the resume twice. Never move a job out of "experience" into here.
+15. Return one JSON object and nothing else.
 
 OUTPUT SHAPE
 Use exactly these keys and include every one of them every time. Where the resume has no value, write null for a single value and [] for a list. Repeat the object inside a list once per job, school, certification and so on.

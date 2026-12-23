@@ -408,6 +408,28 @@ class Military(BaseModel):
             self.branch = self.organization
 
 
+class OtherEntry(BaseModel):
+    """One item of a section that is none of the named ones: a volunteer
+    post, an award, or the bullets of a "Key achievements" section."""
+    title: Optional[str] = None
+    organization: Optional[str] = None
+    location: Optional[str] = None
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+    lines: List[str] = Field(default_factory=list)
+
+
+class OtherSection(BaseModel):
+    """A section the resume has that is not summary, experience, education,
+    skills, certifications, projects, languages or military. ``heading`` is
+    the resume's own heading, as written. ``above_experience`` says whether
+    it came before the work experience, so it can be shown where the
+    candidate put it."""
+    heading: str = ""
+    above_experience: bool = False
+    entries: List[OtherEntry] = Field(default_factory=list)
+
+
 class ResumeData(BaseModel):
     """Complete structured resume data"""
     personal_info: Optional[PersonalInfo] = Field(default_factory=PersonalInfo)
@@ -418,7 +440,10 @@ class ResumeData(BaseModel):
     certifications: List[Certification] = Field(default_factory=list)
     languages: List[Language] = Field(default_factory=list)
     military: List[Military] = Field(default_factory=list)
-    
+    # Everything else the resume has. Before this existed, a section with no
+    # list of its own (volunteer work, awards, key achievements) was dropped.
+    other_sections: List[OtherSection] = Field(default_factory=list)
+
     # Metadata
     raw_text: Optional[Union[str, Dict[str, str]]] = None
     file_name: Optional[str] = None

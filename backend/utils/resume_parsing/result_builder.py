@@ -14,8 +14,8 @@ import re
 from typing import Any, Dict, Iterable, List, Optional
 
 from .models.resume_schema import (
-    Certification, Education, Experience, Language, Military, PersonalInfo,
-    Project, ResumeData, Skill,
+    Certification, Education, Experience, Language, Military, OtherEntry, OtherSection,
+    PersonalInfo, Project, ResumeData, Skill,
 )
 
 logger = logging.getLogger(__name__)
@@ -180,6 +180,36 @@ def _skills(data: Dict[str, Any]) -> List[Skill]:
     return out
 
 
+def _other_sections(data: Dict[str, Any]) -> List[OtherSection]:
+    """Sections the resume has that are none of the named ones, kept in the
+    order the resume gives them. An entry or a section with nothing in it is
+    left out; nothing else is."""
+    out: List[OtherSection] = []
+    for section in data.get("other_sections") or []:
+        if not isinstance(section, dict):
+            continue
+        entries: List[OtherEntry] = []
+        for raw in section.get("entries") or []:
+            if isinstance(raw, str):
+                raw = {"lines": [raw]}
+            if not isinstance(raw, dict):
+                continue
+            entry = OtherEntry(
+                title=_text(raw.get("title")) or None,
+                organization=_text(_first(raw, "organization", "organisation", "company")) or None,
+                location=_text(raw.get("location")) or None,
+                start_date=_text(raw.get("start_date")) or None,
+                end_date=_text(raw.get("end_date")) or None,
+                lines=_merge(_strings(raw.get("lines")), _strings(raw.get("bullets")), _strings(raw.get("responsibilities"))),
+            )
+            if entry.title or entry.organization or entry.lines or entry.start_date or entry.end_date:
+                entries.append(entry)
+        heading = _text(section.get("heading")).rstrip(":").strip()
+        if entries or heading:
+            out.append(OtherSection(heading=heading, above_experience=bool(section.get("above_experience")), entries=entries))
+    return out
+
+
 def _each(items: Any, build, label: str) -> List[Any]:
     """Build every entry it can. One bad entry costs that entry, not the resume."""
     out = []
@@ -225,6 +255,7 @@ def resume_from_extraction(data: Dict[str, Any], text: str) -> ResumeData:
         certifications=_certifications(data),
         languages=languages,
         military=_each(data.get("military"), lambda m: Military(**m), "military"),
+        other_sections=_other_sections(data),
         raw_text=text,
     )
 
@@ -235,5 +266,5 @@ def is_empty(resume: ResumeData) -> bool:
     has_person = bool(info and (info.name or info.email or info.phone))
     return not (
         has_person or resume.experience or resume.education or resume.skills
-        or resume.military or resume.certifications or resume.projects
+        or resume.military or resume.certifications or resume.projects or resume.other_sections
     )

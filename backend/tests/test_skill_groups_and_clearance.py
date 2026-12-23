@@ -152,7 +152,7 @@ def test_the_model_is_told_not_to_put_the_same_text_in_two_fields():
     prompt = create_extraction_prompt("resume text")
     assert "Do not put the same text in two fields of one entry." in prompt
     assert prompt.rstrip().endswith("with every key from OUTPUT SHAPE filled in from the resume text.")
-    assert "14. Return one JSON object and nothing else." in prompt
+    assert "Return one JSON object and nothing else." in prompt
 
 
 def test_the_checks_notice_a_course_or_a_rank_given_twice():
