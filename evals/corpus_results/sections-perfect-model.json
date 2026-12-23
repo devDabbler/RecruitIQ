@@ -3,14 +3,14 @@
  "mode": "perfect-model",
  "provider_order": "perfect",
  "settings": {},
- "created": "2026-12-23 13:09 UTC",
+ "created": "2026-12-23 13:30 UTC",
  "files": [
   {
    "file": "c01-txt.txt",
    "persona": "c01",
    "variant": "txt",
    "error": null,
-   "seconds": 0.03,
+   "seconds": 0.05,
    "text_chars": 1838,
    "name_returned": "Priya Raman",
    "text": {
@@ -121,7 +121,7 @@
    "persona": "c01",
    "variant": "pdf_single",
    "error": null,
-   "seconds": 0.34,
+   "seconds": 0.39,
    "text_chars": 1835,
    "name_returned": "Priya Raman",
    "text": {
@@ -343,7 +343,7 @@
    "persona": "c01",
    "variant": "docx",
    "error": null,
-   "seconds": 0.08,
+   "seconds": 0.06,
    "text_chars": 1839,
    "name_returned": "Priya Raman",
    "text": {
@@ -454,7 +454,7 @@
    "persona": "c01",
    "variant": "pdf_scan",
    "error": null,
-   "seconds": 4.19,
+   "seconds": 3.81,
    "text_chars": 1838,
    "name_returned": "Priya Raman",
    "text": {
@@ -678,7 +678,7 @@
    "persona": "c02",
    "variant": "pdf_table",
    "error": null,
-   "seconds": 0.14,
+   "seconds": 0.16,
    "text_chars": 1782,
    "name_returned": "Denise Okafor",
    "text": {
@@ -900,7 +900,7 @@
    "persona": "c02",
    "variant": "docx_two_column",
    "error": null,
-   "seconds": 0.03,
+   "seconds": 0.05,
    "text_chars": 1708,
    "name_returned": "Denise Okafor",
    "text": {
@@ -1011,7 +1011,7 @@
    "persona": "c03",
    "variant": "pdf_single",
    "error": null,
-   "seconds": 0.11,
+   "seconds": 0.12,
    "text_chars": 996,
    "name_returned": "Tomás Herrera",
    "text": {
@@ -1233,7 +1233,7 @@
    "persona": "c03",
    "variant": "jpg_photo",
    "error": null,
-   "seconds": 1.58,
+   "seconds": 1.59,
    "text_chars": 997,
    "name_returned": "Tomás Herrera",
    "text": {
@@ -1346,7 +1346,7 @@
    "persona": "c03",
    "variant": "doc_legacy",
    "error": null,
-   "seconds": 0.05,
+   "seconds": 0.06,
    "text_chars": 979,
    "name_returned": "Tomás Herrera",
    "text": {
@@ -1457,7 +1457,7 @@
    "persona": "c04",
    "variant": "pdf_two_column",
    "error": null,
-   "seconds": 0.09,
+   "seconds": 0.11,
    "text_chars": 1344,
    "name_returned": "Hannah Lindqvist",
    "text": {
@@ -1568,7 +1568,7 @@
    "persona": "c04",
    "variant": "docx_two_column",
    "error": null,
-   "seconds": 0.03,
+   "seconds": 0.05,
    "text_chars": 1360,
    "name_returned": "Hannah Lindqvist",
    "text": {
@@ -1679,7 +1679,7 @@
    "persona": "c04",
    "variant": "pdf_table",
    "error": null,
-   "seconds": 0.12,
+   "seconds": 0.11,
    "text_chars": 1435,
    "name_returned": "Hannah Lindqvist",
    "text": {
@@ -2123,7 +2123,7 @@
    "persona": "c05",
    "variant": "pdf_scan",
    "error": null,
-   "seconds": 2.44,
+   "seconds": 2.47,
    "text_chars": 1406,
    "name_returned": "Darnell Whitaker",
    "text": {
@@ -2236,7 +2236,7 @@
    "persona": "c06",
    "variant": "pdf_single",
    "error": null,
-   "seconds": 0.16,
+   "seconds": 0.14,
    "text_chars": 1984,
    "name_returned": "Alicia Tran",
    "text": {
@@ -2458,7 +2458,7 @@
    "persona": "c06",
    "variant": "doc_legacy",
    "error": null,
-   "seconds": 0.03,
+   "seconds": 0.05,
    "text_chars": 1960,
    "name_returned": "Alicia Tran",
    "text": {
@@ -2569,7 +2569,7 @@
    "persona": "c07",
    "variant": "pdf_single",
    "error": null,
-   "seconds": 0.08,
+   "seconds": 0.06,
    "text_chars": 741,
    "name_returned": "Carol Ann Whitfield",
    "text": {
@@ -2902,7 +2902,7 @@
    "persona": "c07",
    "variant": "png_screenshot",
    "error": null,
-   "seconds": 1.22,
+   "seconds": 1.19,
    "text_chars": 741,
    "name_returned": "Carol Ann Whitfield",
    "text": {
@@ -3015,7 +3015,7 @@
    "persona": "c08",
    "variant": "pdf_single",
    "error": null,
-   "seconds": 0.09,
+   "seconds": 0.08,
    "text_chars": 969,
    "name_returned": "Jamal Edwards",
    "text": {
@@ -3126,7 +3126,7 @@
    "persona": "c08",
    "variant": "pdf_two_column",
    "error": null,
-   "seconds": 0.09,
+   "seconds": 0.11,
    "text_chars": 966,
    "name_returned": "Jamal Edwards",
    "text": {
@@ -3348,7 +3348,7 @@
    "persona": "c08",
    "variant": "jpg_photo",
    "error": null,
-   "seconds": 1.66,
+   "seconds": 1.62,
    "text_chars": 969,
    "name_returned": "Jamal Edwards",
    "text": {
@@ -3461,7 +3461,7 @@
    "persona": "c09",
    "variant": "pdf_single",
    "error": null,
-   "seconds": 0.3,
+   "seconds": 0.28,
    "text_chars": 2027,
    "name_returned": "Robert Nakamura",
    "text": {
@@ -3572,7 +3572,7 @@
    "persona": "c09",
    "variant": "pdf_table",
    "error": null,
-   "seconds": 0.27,
+   "seconds": 0.2,
    "text_chars": 2118,
    "name_returned": "Robert Nakamura",
    "text": {
@@ -3683,7 +3683,7 @@
    "persona": "c09",
    "variant": "docx_table",
    "error": null,
-   "seconds": 0.03,
+   "seconds": 0.05,
    "text_chars": 2117,
    "name_returned": "Robert Nakamura",
    "text": {
@@ -3794,7 +3794,7 @@
    "persona": "c09",
    "variant": "pdf_scan",
    "error": null,
-   "seconds": 3.12,
+   "seconds": 3.14,
    "text_chars": 2029,
    "name_returned": "Robert Nakamura",
    "text": {
@@ -4129,7 +4129,7 @@
    "persona": "c10",
    "variant": "docx_two_column",
    "error": null,
-   "seconds": 0.05,
+   "seconds": 0.03,
    "text_chars": 1509,
    "name_returned": "Siobhan O'Connell",
    "text": {
@@ -4240,7 +4240,7 @@
    "persona": "c10",
    "variant": "doc_legacy",
    "error": null,
-   "seconds": 0.05,
+   "seconds": 0.03,
    "text_chars": 1469,
    "name_returned": "Siobhan O'Connell",
    "text": {
@@ -4351,7 +4351,7 @@
    "persona": "c11",
    "variant": "docx",
    "error": null,
-   "seconds": 0.05,
+   "seconds": 0.03,
    "text_chars": 1255,
    "name_returned": "Wayne Kowalczyk",
    "text": {
@@ -4573,7 +4573,7 @@
    "persona": "c11",
    "variant": "jpg_photo",
    "error": null,
-   "seconds": 1.88,
+   "seconds": 1.94,
    "text_chars": 1245,
    "name_returned": "Wayne Kowalczyk",
    "text": {
@@ -4686,7 +4686,7 @@
    "persona": "c12",
    "variant": "txt",
    "error": null,
-   "seconds": 0.02,
+   "seconds": 0.03,
    "text_chars": 931,
    "name_returned": "Mei-Ling Zhao",
    "text": {
@@ -4797,7 +4797,7 @@
    "persona": "c12",
    "variant": "pdf_single",
    "error": null,
-   "seconds": 0.09,
+   "seconds": 0.08,
    "text_chars": 928,
    "name_returned": "Mei-Ling Zhao",
    "text": {

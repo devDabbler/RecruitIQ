@@ -3,14 +3,14 @@
  "mode": "production",
  "provider_order": "openrouter:google/gemini-3.1-flash-lite,anthropic",
  "settings": {},
- "created": "2026-12-23 13:13 UTC",
+ "created": "2026-12-23 13:35 UTC",
  "files": [
   {
    "file": "c01-txt.txt",
    "persona": "c01",
    "variant": "txt",
    "error": null,
-   "seconds": 3.3,
+   "seconds": 3.58,
    "text_chars": 1838,
    "name_returned": "Priya Raman",
    "text": {
@@ -108,10 +108,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4380,
-      "completion_tokens": 1009,
-      "total_tokens": 5389,
-      "cost": 0.0026085,
+      "prompt_tokens": 4544,
+      "completion_tokens": 1092,
+      "total_tokens": 5636,
+      "cost": 0.002774,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -120,9 +120,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.0026085,
-       "upstream_inference_prompt_cost": 0.001095,
-       "upstream_inference_completions_cost": 0.0015135
+       "upstream_inference_cost": 0.002774,
+       "upstream_inference_prompt_cost": 0.001136,
+       "upstream_inference_completions_cost": 0.001638
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -150,7 +150,7 @@
    "persona": "c01",
    "variant": "pdf_single",
    "error": null,
-   "seconds": 3.78,
+   "seconds": 3.91,
    "text_chars": 1835,
    "name_returned": "Priya Raman",
    "text": {
@@ -248,10 +248,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4380,
-      "completion_tokens": 1009,
-      "total_tokens": 5389,
-      "cost": 0.0026085,
+      "prompt_tokens": 4544,
+      "completion_tokens": 1092,
+      "total_tokens": 5636,
+      "cost": 0.002774,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -260,9 +260,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.0026085,
-       "upstream_inference_prompt_cost": 0.001095,
-       "upstream_inference_completions_cost": 0.0015135
+       "upstream_inference_cost": 0.002774,
+       "upstream_inference_prompt_cost": 0.001136,
+       "upstream_inference_completions_cost": 0.001638
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -290,7 +290,7 @@
    "persona": "c01",
    "variant": "pdf_two_column",
    "error": null,
-   "seconds": 3.48,
+   "seconds": 3.64,
    "text_chars": 1830,
    "name_returned": "Priya Raman",
    "text": {
@@ -388,10 +388,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4403,
-      "completion_tokens": 1014,
-      "total_tokens": 5417,
-      "cost": 0.00262175,
+      "prompt_tokens": 4567,
+      "completion_tokens": 1102,
+      "total_tokens": 5669,
+      "cost": 0.00279475,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -400,9 +400,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00262175,
-       "upstream_inference_prompt_cost": 0.00110075,
-       "upstream_inference_completions_cost": 0.001521
+       "upstream_inference_cost": 0.00279475,
+       "upstream_inference_prompt_cost": 0.00114175,
+       "upstream_inference_completions_cost": 0.001653
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -430,7 +430,7 @@
    "persona": "c01",
    "variant": "docx",
    "error": null,
-   "seconds": 3.36,
+   "seconds": 3.78,
    "text_chars": 1839,
    "name_returned": "Priya Raman",
    "text": {
@@ -528,10 +528,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4371,
-      "completion_tokens": 1009,
-      "total_tokens": 5380,
-      "cost": 0.00260625,
+      "prompt_tokens": 4535,
+      "completion_tokens": 1089,
+      "total_tokens": 5624,
+      "cost": 0.00276725,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -540,9 +540,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00260625,
-       "upstream_inference_prompt_cost": 0.00109275,
-       "upstream_inference_completions_cost": 0.0015135
+       "upstream_inference_cost": 0.00276725,
+       "upstream_inference_prompt_cost": 0.00113375,
+       "upstream_inference_completions_cost": 0.0016335
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -570,7 +570,7 @@
    "persona": "c01",
    "variant": "pdf_scan",
    "error": null,
-   "seconds": 12.73,
+   "seconds": 9.8,
    "text_chars": 1835,
    "name_returned": "Priya Raman",
    "text": {
@@ -696,10 +696,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4380,
-      "completion_tokens": 1009,
-      "total_tokens": 5389,
-      "cost": 0.0026085,
+      "prompt_tokens": 4544,
+      "completion_tokens": 1057,
+      "total_tokens": 5601,
+      "cost": 0.0027215,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -708,9 +708,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.0026085,
-       "upstream_inference_prompt_cost": 0.001095,
-       "upstream_inference_completions_cost": 0.0015135
+       "upstream_inference_cost": 0.0027215,
+       "upstream_inference_prompt_cost": 0.001136,
+       "upstream_inference_completions_cost": 0.0015855
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -728,7 +728,7 @@
    ],
    "reader_disagreements": 1,
    "check": {
-    "values": 43,
+    "values": 41,
     "wrong": 0,
     "caught": 0,
     "slipped": 0,
@@ -741,7 +741,7 @@
    "persona": "c02",
    "variant": "pdf_single",
    "error": null,
-   "seconds": 3.56,
+   "seconds": 3.45,
    "text_chars": 1688,
    "name_returned": "Denise Okafor",
    "text": {
@@ -839,10 +839,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4389,
-      "completion_tokens": 1075,
-      "total_tokens": 5464,
-      "cost": 0.00270975,
+      "prompt_tokens": 4553,
+      "completion_tokens": 1077,
+      "total_tokens": 5630,
+      "cost": 0.00275375,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -851,9 +851,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00270975,
-       "upstream_inference_prompt_cost": 0.00109725,
-       "upstream_inference_completions_cost": 0.0016125
+       "upstream_inference_cost": 0.00275375,
+       "upstream_inference_prompt_cost": 0.00113825,
+       "upstream_inference_completions_cost": 0.0016155
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -868,7 +868,7 @@
    "readers": [],
    "reader_disagreements": 0,
    "check": {
-    "values": 50,
+    "values": 48,
     "wrong": 0,
     "caught": 0,
     "slipped": 0,
@@ -881,7 +881,7 @@
    "persona": "c02",
    "variant": "pdf_table",
    "error": null,
-   "seconds": 3.64,
+   "seconds": 3.74,
    "text_chars": 1782,
    "name_returned": "Denise Okafor",
    "text": {
@@ -979,10 +979,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4408,
+      "prompt_tokens": 4572,
       "completion_tokens": 1080,
-      "total_tokens": 5488,
-      "cost": 0.002722,
+      "total_tokens": 5652,
+      "cost": 0.002763,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -991,8 +991,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.002722,
-       "upstream_inference_prompt_cost": 0.001102,
+       "upstream_inference_cost": 0.002763,
+       "upstream_inference_prompt_cost": 0.001143,
        "upstream_inference_completions_cost": 0.00162
       },
       "completion_tokens_details": {
@@ -1021,7 +1021,7 @@
    "persona": "c02",
    "variant": "docx_table",
    "error": null,
-   "seconds": 3.47,
+   "seconds": 3.39,
    "text_chars": 1775,
    "name_returned": "Denise Okafor",
    "text": {
@@ -1119,10 +1119,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4397,
-      "completion_tokens": 1080,
-      "total_tokens": 5477,
-      "cost": 0.00271925,
+      "prompt_tokens": 4561,
+      "completion_tokens": 1078,
+      "total_tokens": 5639,
+      "cost": 0.00275725,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -1131,9 +1131,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00271925,
-       "upstream_inference_prompt_cost": 0.00109925,
-       "upstream_inference_completions_cost": 0.00162
+       "upstream_inference_cost": 0.00275725,
+       "upstream_inference_prompt_cost": 0.00114025,
+       "upstream_inference_completions_cost": 0.001617
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -1148,7 +1148,7 @@
    "readers": [],
    "reader_disagreements": 0,
    "check": {
-    "values": 50,
+    "values": 49,
     "wrong": 0,
     "caught": 0,
     "slipped": 0,
@@ -1161,7 +1161,7 @@
    "persona": "c02",
    "variant": "docx_two_column",
    "error": null,
-   "seconds": 3.83,
+   "seconds": 3.56,
    "text_chars": 1708,
    "name_returned": "Denise Okafor",
    "text": {
@@ -1259,10 +1259,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4386,
-      "completion_tokens": 1080,
-      "total_tokens": 5466,
-      "cost": 0.0027165,
+      "prompt_tokens": 4550,
+      "completion_tokens": 1078,
+      "total_tokens": 5628,
+      "cost": 0.0027545,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -1271,9 +1271,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.0027165,
-       "upstream_inference_prompt_cost": 0.0010965,
-       "upstream_inference_completions_cost": 0.00162
+       "upstream_inference_cost": 0.0027545,
+       "upstream_inference_prompt_cost": 0.0011375,
+       "upstream_inference_completions_cost": 0.001617
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -1288,7 +1288,7 @@
    "readers": [],
    "reader_disagreements": 0,
    "check": {
-    "values": 50,
+    "values": 49,
     "wrong": 0,
     "caught": 0,
     "slipped": 0,
@@ -1301,7 +1301,7 @@
    "persona": "c03",
    "variant": "pdf_single",
    "error": null,
-   "seconds": 2.77,
+   "seconds": 2.97,
    "text_chars": 996,
    "name_returned": "Tomás Herrera",
    "text": {
@@ -1399,10 +1399,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4231,
+      "prompt_tokens": 4395,
       "completion_tokens": 766,
-      "total_tokens": 4997,
-      "cost": 0.00220675,
+      "total_tokens": 5161,
+      "cost": 0.00224775,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -1411,8 +1411,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00220675,
-       "upstream_inference_prompt_cost": 0.00105775,
+       "upstream_inference_cost": 0.00224775,
+       "upstream_inference_prompt_cost": 0.00109875,
        "upstream_inference_completions_cost": 0.001149
       },
       "completion_tokens_details": {
@@ -1441,7 +1441,7 @@
    "persona": "c03",
    "variant": "docx",
    "error": null,
-   "seconds": 2.78,
+   "seconds": 3.0,
    "text_chars": 1001,
    "name_returned": "Tomás Herrera",
    "text": {
@@ -1539,10 +1539,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4227,
+      "prompt_tokens": 4391,
       "completion_tokens": 766,
-      "total_tokens": 4993,
-      "cost": 0.00220575,
+      "total_tokens": 5157,
+      "cost": 0.00224675,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -1551,8 +1551,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00220575,
-       "upstream_inference_prompt_cost": 0.00105675,
+       "upstream_inference_cost": 0.00224675,
+       "upstream_inference_prompt_cost": 0.00109775,
        "upstream_inference_completions_cost": 0.001149
       },
       "completion_tokens_details": {
@@ -1581,7 +1581,7 @@
    "persona": "c03",
    "variant": "jpg_photo",
    "error": null,
-   "seconds": 7.16,
+   "seconds": 7.11,
    "text_chars": 996,
    "name_returned": "Tomás Herrera",
    "text": {
@@ -1707,10 +1707,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4231,
+      "prompt_tokens": 4395,
       "completion_tokens": 766,
-      "total_tokens": 4997,
-      "cost": 0.00220675,
+      "total_tokens": 5161,
+      "cost": 0.00224775,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -1719,8 +1719,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00220675,
-       "upstream_inference_prompt_cost": 0.00105775,
+       "upstream_inference_cost": 0.00224775,
+       "upstream_inference_prompt_cost": 0.00109875,
        "upstream_inference_completions_cost": 0.001149
       },
       "completion_tokens_details": {
@@ -1752,7 +1752,7 @@
    "persona": "c03",
    "variant": "doc_legacy",
    "error": null,
-   "seconds": 3.72,
+   "seconds": 2.92,
    "text_chars": 979,
    "name_returned": "Tomás Herrera",
    "text": {
@@ -1850,10 +1850,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4227,
+      "prompt_tokens": 4391,
       "completion_tokens": 766,
-      "total_tokens": 4993,
-      "cost": 0.00220575,
+      "total_tokens": 5157,
+      "cost": 0.00224675,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -1862,8 +1862,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00220575,
-       "upstream_inference_prompt_cost": 0.00105675,
+       "upstream_inference_cost": 0.00224675,
+       "upstream_inference_prompt_cost": 0.00109775,
        "upstream_inference_completions_cost": 0.001149
       },
       "completion_tokens_details": {
@@ -1892,7 +1892,7 @@
    "persona": "c04",
    "variant": "pdf_two_column",
    "error": null,
-   "seconds": 3.25,
+   "seconds": 3.3,
    "text_chars": 1344,
    "name_returned": "Hannah Lindqvist",
    "text": {
@@ -1990,10 +1990,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4286,
+      "prompt_tokens": 4450,
       "completion_tokens": 804,
-      "total_tokens": 5090,
-      "cost": 0.0022775,
+      "total_tokens": 5254,
+      "cost": 0.0023185,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -2002,8 +2002,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.0022775,
-       "upstream_inference_prompt_cost": 0.0010715,
+       "upstream_inference_cost": 0.0023185,
+       "upstream_inference_prompt_cost": 0.0011125,
        "upstream_inference_completions_cost": 0.001206
       },
       "completion_tokens_details": {
@@ -2032,7 +2032,7 @@
    "persona": "c04",
    "variant": "docx_two_column",
    "error": null,
-   "seconds": 3.44,
+   "seconds": 3.55,
    "text_chars": 1360,
    "name_returned": "Hannah Lindqvist",
    "text": {
@@ -2130,10 +2130,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4268,
+      "prompt_tokens": 4432,
       "completion_tokens": 803,
-      "total_tokens": 5071,
-      "cost": 0.0022715,
+      "total_tokens": 5235,
+      "cost": 0.0023125,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -2142,8 +2142,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.0022715,
-       "upstream_inference_prompt_cost": 0.001067,
+       "upstream_inference_cost": 0.0023125,
+       "upstream_inference_prompt_cost": 0.001108,
        "upstream_inference_completions_cost": 0.0012045
       },
       "completion_tokens_details": {
@@ -2172,7 +2172,7 @@
    "persona": "c04",
    "variant": "pdf_table",
    "error": null,
-   "seconds": 3.42,
+   "seconds": 3.23,
    "text_chars": 1435,
    "name_returned": "Hannah Lindqvist",
    "text": {
@@ -2270,10 +2270,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4295,
+      "prompt_tokens": 4459,
       "completion_tokens": 803,
-      "total_tokens": 5098,
-      "cost": 0.00227825,
+      "total_tokens": 5262,
+      "cost": 0.00231925,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -2282,8 +2282,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00227825,
-       "upstream_inference_prompt_cost": 0.00107375,
+       "upstream_inference_cost": 0.00231925,
+       "upstream_inference_prompt_cost": 0.00111475,
        "upstream_inference_completions_cost": 0.0012045
       },
       "completion_tokens_details": {
@@ -2312,7 +2312,7 @@
    "persona": "c05",
    "variant": "txt",
    "error": null,
-   "seconds": 3.34,
+   "seconds": 3.58,
    "text_chars": 1405,
    "name_returned": "Darnell Whitaker",
    "text": {
@@ -2410,10 +2410,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4317,
+      "prompt_tokens": 4481,
       "completion_tokens": 943,
-      "total_tokens": 5260,
-      "cost": 0.00249375,
+      "total_tokens": 5424,
+      "cost": 0.00253475,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -2422,8 +2422,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00249375,
-       "upstream_inference_prompt_cost": 0.00107925,
+       "upstream_inference_cost": 0.00253475,
+       "upstream_inference_prompt_cost": 0.00112025,
        "upstream_inference_completions_cost": 0.0014145
       },
       "completion_tokens_details": {
@@ -2452,7 +2452,7 @@
    "persona": "c05",
    "variant": "pdf_single",
    "error": null,
-   "seconds": 3.3,
+   "seconds": 3.28,
    "text_chars": 1402,
    "name_returned": "Darnell Whitaker",
    "text": {
@@ -2550,10 +2550,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4316,
-      "completion_tokens": 940,
-      "total_tokens": 5256,
-      "cost": 0.002489,
+      "prompt_tokens": 4480,
+      "completion_tokens": 941,
+      "total_tokens": 5421,
+      "cost": 0.0025315,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -2562,9 +2562,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.002489,
-       "upstream_inference_prompt_cost": 0.001079,
-       "upstream_inference_completions_cost": 0.00141
+       "upstream_inference_cost": 0.0025315,
+       "upstream_inference_prompt_cost": 0.00112,
+       "upstream_inference_completions_cost": 0.0014115
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -2579,7 +2579,7 @@
    "readers": [],
    "reader_disagreements": 0,
    "check": {
-    "values": 41,
+    "values": 40,
     "wrong": 0,
     "caught": 0,
     "slipped": 0,
@@ -2592,7 +2592,7 @@
    "persona": "c05",
    "variant": "docx",
    "error": null,
-   "seconds": 3.33,
+   "seconds": 3.38,
    "text_chars": 1409,
    "name_returned": "Darnell Whitaker",
    "text": {
@@ -2690,10 +2690,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4306,
-      "completion_tokens": 943,
-      "total_tokens": 5249,
-      "cost": 0.002491,
+      "prompt_tokens": 4470,
+      "completion_tokens": 901,
+      "total_tokens": 5371,
+      "cost": 0.002469,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -2702,9 +2702,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.002491,
-       "upstream_inference_prompt_cost": 0.0010765,
-       "upstream_inference_completions_cost": 0.0014145
+       "upstream_inference_cost": 0.002469,
+       "upstream_inference_prompt_cost": 0.0011175,
+       "upstream_inference_completions_cost": 0.0013515
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -2732,7 +2732,7 @@
    "persona": "c05",
    "variant": "pdf_scan",
    "error": null,
-   "seconds": 8.97,
+   "seconds": 9.08,
    "text_chars": 1402,
    "name_returned": "Darnell Whitaker",
    "text": {
@@ -2858,10 +2858,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4316,
-      "completion_tokens": 940,
-      "total_tokens": 5256,
-      "cost": 0.002489,
+      "prompt_tokens": 4480,
+      "completion_tokens": 943,
+      "total_tokens": 5423,
+      "cost": 0.0025345,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -2870,9 +2870,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.002489,
-       "upstream_inference_prompt_cost": 0.001079,
-       "upstream_inference_completions_cost": 0.00141
+       "upstream_inference_cost": 0.0025345,
+       "upstream_inference_prompt_cost": 0.00112,
+       "upstream_inference_completions_cost": 0.0014145
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -2903,7 +2903,7 @@
    "persona": "c06",
    "variant": "pdf_single",
    "error": null,
-   "seconds": 4.09,
+   "seconds": 3.78,
    "text_chars": 1984,
    "name_returned": "Alicia Tran",
    "text": {
@@ -3001,10 +3001,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4500,
-      "completion_tokens": 1146,
-      "total_tokens": 5646,
-      "cost": 0.002844,
+      "prompt_tokens": 4664,
+      "completion_tokens": 1149,
+      "total_tokens": 5813,
+      "cost": 0.0028895,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -3013,9 +3013,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.002844,
-       "upstream_inference_prompt_cost": 0.001125,
-       "upstream_inference_completions_cost": 0.001719
+       "upstream_inference_cost": 0.0028895,
+       "upstream_inference_prompt_cost": 0.001166,
+       "upstream_inference_completions_cost": 0.0017235
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -3043,7 +3043,7 @@
    "persona": "c06",
    "variant": "docx_table",
    "error": null,
-   "seconds": 3.89,
+   "seconds": 3.36,
    "text_chars": 2078,
    "name_returned": "Alicia Tran",
    "text": {
@@ -3141,10 +3141,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4506,
+      "prompt_tokens": 4670,
       "completion_tokens": 1149,
-      "total_tokens": 5655,
-      "cost": 0.00285,
+      "total_tokens": 5819,
+      "cost": 0.002891,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -3153,8 +3153,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00285,
-       "upstream_inference_prompt_cost": 0.0011265,
+       "upstream_inference_cost": 0.002891,
+       "upstream_inference_prompt_cost": 0.0011675,
        "upstream_inference_completions_cost": 0.0017235
       },
       "completion_tokens_details": {
@@ -3183,7 +3183,7 @@
    "persona": "c06",
    "variant": "doc_legacy",
    "error": null,
-   "seconds": 3.69,
+   "seconds": 3.73,
    "text_chars": 1960,
    "name_returned": "Alicia Tran",
    "text": {
@@ -3281,10 +3281,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4490,
-      "completion_tokens": 1146,
-      "total_tokens": 5636,
-      "cost": 0.0028415,
+      "prompt_tokens": 4654,
+      "completion_tokens": 1149,
+      "total_tokens": 5803,
+      "cost": 0.002887,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -3293,9 +3293,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.0028415,
-       "upstream_inference_prompt_cost": 0.0011225,
-       "upstream_inference_completions_cost": 0.001719
+       "upstream_inference_cost": 0.002887,
+       "upstream_inference_prompt_cost": 0.0011635,
+       "upstream_inference_completions_cost": 0.0017235
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -3322,146 +3322,6 @@
    "file": "c07-pdf-single.pdf",
    "persona": "c07",
    "variant": "pdf_single",
-   "error": null,
-   "seconds": 2.45,
-   "text_chars": 741,
-   "name_returned": "Carol Ann Whitfield",
-   "text": {
-    "titles": [
-     1,
-     1
-    ],
-    "employers": [
-     1,
-     1
-    ],
-    "dates": [
-     1,
-     1
-    ],
-    "bullets": [
-     5,
-     5
-    ],
-    "certifications": [
-     0,
-     0
-    ],
-    "projects": [
-     0,
-     0
-    ]
-   },
-   "counts": {
-    "job_title": [
-     1,
-     1
-    ],
-    "job_employer": [
-     1,
-     1
-    ],
-    "job_start": [
-     1,
-     1
-    ],
-    "job_end": [
-     1,
-     1
-    ],
-    "bullets": [
-     5,
-     5
-    ],
-    "certifications": [
-     0,
-     0
-    ],
-    "projects": [
-     0,
-     0
-    ],
-    "contact": [
-     4,
-     4
-    ],
-    "education": [
-     3,
-     3
-    ],
-    "skills": [
-     5,
-     5
-    ]
-   },
-   "bullets": {
-    "exact": 5,
-    "near": 0,
-    "merged_or_split": 0,
-    "wrong_job": 0,
-    "changed": 0,
-    "missing": 0
-   },
-   "invented": {
-    "jobs": 0,
-    "bullets": 0,
-    "certifications": 0,
-    "projects": 0,
-    "education": 0
-   },
-   "invented_total": 0,
-   "invented_skills": 0,
-   "jobs_found": 1,
-   "jobs_expected": 1,
-   "perfect": true,
-   "notes": [],
-   "ai_calls": [
-    {
-     "kind": "parse",
-     "provider": "openrouter",
-     "model": "google/gemini-3.1-flash-lite",
-     "usage": {
-      "prompt_tokens": 4133,
-      "completion_tokens": 522,
-      "total_tokens": 4655,
-      "cost": 0.00181625,
-      "is_byok": false,
-      "prompt_tokens_details": {
-       "cached_tokens": 0,
-       "cache_write_tokens": 0,
-       "audio_tokens": 0,
-       "video_tokens": 0
-      },
-      "cost_details": {
-       "upstream_inference_cost": 0.00181625,
-       "upstream_inference_prompt_cost": 0.00103325,
-       "upstream_inference_completions_cost": 0.000783
-      },
-      "completion_tokens_details": {
-       "reasoning_tokens": 0,
-       "image_tokens": 0,
-       "audio_tokens": 0
-      }
-     }
-    }
-   ],
-   "model_answered": true,
-   "read_method": "pdf-text",
-   "readers": [],
-   "reader_disagreements": 0,
-   "check": {
-    "values": 19,
-    "wrong": 0,
-    "caught": 0,
-    "slipped": 0,
-    "false_alarms": 0,
-    "missing_flags": 0
-   }
-  },
-  {
-   "file": "c07-pdf-two-column.pdf",
-   "persona": "c07",
-   "variant": "pdf_two_column",
    "error": null,
    "seconds": 2.58,
    "text_chars": 741,
@@ -3561,10 +3421,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4137,
+      "prompt_tokens": 4297,
       "completion_tokens": 522,
-      "total_tokens": 4659,
-      "cost": 0.00181725,
+      "total_tokens": 4819,
+      "cost": 0.00185725,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -3573,8 +3433,148 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00181725,
-       "upstream_inference_prompt_cost": 0.00103425,
+       "upstream_inference_cost": 0.00185725,
+       "upstream_inference_prompt_cost": 0.00107425,
+       "upstream_inference_completions_cost": 0.000783
+      },
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "image_tokens": 0,
+       "audio_tokens": 0
+      }
+     }
+    }
+   ],
+   "model_answered": true,
+   "read_method": "pdf-text",
+   "readers": [],
+   "reader_disagreements": 0,
+   "check": {
+    "values": 19,
+    "wrong": 0,
+    "caught": 0,
+    "slipped": 0,
+    "false_alarms": 0,
+    "missing_flags": 0
+   }
+  },
+  {
+   "file": "c07-pdf-two-column.pdf",
+   "persona": "c07",
+   "variant": "pdf_two_column",
+   "error": null,
+   "seconds": 2.64,
+   "text_chars": 741,
+   "name_returned": "Carol Ann Whitfield",
+   "text": {
+    "titles": [
+     1,
+     1
+    ],
+    "employers": [
+     1,
+     1
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ]
+   },
+   "counts": {
+    "job_title": [
+     1,
+     1
+    ],
+    "job_employer": [
+     1,
+     1
+    ],
+    "job_start": [
+     1,
+     1
+    ],
+    "job_end": [
+     1,
+     1
+    ],
+    "bullets": [
+     5,
+     5
+    ],
+    "certifications": [
+     0,
+     0
+    ],
+    "projects": [
+     0,
+     0
+    ],
+    "contact": [
+     4,
+     4
+    ],
+    "education": [
+     3,
+     3
+    ],
+    "skills": [
+     5,
+     5
+    ]
+   },
+   "bullets": {
+    "exact": 5,
+    "near": 0,
+    "merged_or_split": 0,
+    "wrong_job": 0,
+    "changed": 0,
+    "missing": 0
+   },
+   "invented": {
+    "jobs": 0,
+    "bullets": 0,
+    "certifications": 0,
+    "projects": 0,
+    "education": 0
+   },
+   "invented_total": 0,
+   "invented_skills": 0,
+   "jobs_found": 1,
+   "jobs_expected": 1,
+   "perfect": true,
+   "notes": [],
+   "ai_calls": [
+    {
+     "kind": "parse",
+     "provider": "openrouter",
+     "model": "google/gemini-3.1-flash-lite",
+     "usage": {
+      "prompt_tokens": 4301,
+      "completion_tokens": 522,
+      "total_tokens": 4823,
+      "cost": 0.00185825,
+      "is_byok": false,
+      "prompt_tokens_details": {
+       "cached_tokens": 0,
+       "cache_write_tokens": 0,
+       "audio_tokens": 0,
+       "video_tokens": 0
+      },
+      "cost_details": {
+       "upstream_inference_cost": 0.00185825,
+       "upstream_inference_prompt_cost": 0.00107525,
        "upstream_inference_completions_cost": 0.000783
       },
       "completion_tokens_details": {
@@ -3603,7 +3603,7 @@
    "persona": "c07",
    "variant": "docx",
    "error": null,
-   "seconds": 2.67,
+   "seconds": 2.84,
    "text_chars": 742,
    "name_returned": "Carol Ann Whitfield",
    "text": {
@@ -3701,10 +3701,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4129,
+      "prompt_tokens": 4293,
       "completion_tokens": 522,
-      "total_tokens": 4651,
-      "cost": 0.00181525,
+      "total_tokens": 4815,
+      "cost": 0.00185625,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -3713,8 +3713,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00181525,
-       "upstream_inference_prompt_cost": 0.00103225,
+       "upstream_inference_cost": 0.00185625,
+       "upstream_inference_prompt_cost": 0.00107325,
        "upstream_inference_completions_cost": 0.000783
       },
       "completion_tokens_details": {
@@ -3743,7 +3743,7 @@
    "persona": "c07",
    "variant": "png_screenshot",
    "error": null,
-   "seconds": 6.47,
+   "seconds": 6.36,
    "text_chars": 741,
    "name_returned": "Carol Ann Whitfield",
    "text": {
@@ -3869,10 +3869,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4133,
-      "completion_tokens": 520,
-      "total_tokens": 4653,
-      "cost": 0.00181325,
+      "prompt_tokens": 4297,
+      "completion_tokens": 522,
+      "total_tokens": 4819,
+      "cost": 0.00185725,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -3881,9 +3881,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00181325,
-       "upstream_inference_prompt_cost": 0.00103325,
-       "upstream_inference_completions_cost": 0.00078
+       "upstream_inference_cost": 0.00185725,
+       "upstream_inference_prompt_cost": 0.00107425,
+       "upstream_inference_completions_cost": 0.000783
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -3914,7 +3914,7 @@
    "persona": "c08",
    "variant": "pdf_single",
    "error": null,
-   "seconds": 2.84,
+   "seconds": 2.91,
    "text_chars": 969,
    "name_returned": "Jamal Edwards",
    "text": {
@@ -4012,10 +4012,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4195,
-      "completion_tokens": 651,
-      "total_tokens": 4846,
-      "cost": 0.00202525,
+      "prompt_tokens": 4359,
+      "completion_tokens": 699,
+      "total_tokens": 5058,
+      "cost": 0.00213825,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -4024,9 +4024,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00202525,
-       "upstream_inference_prompt_cost": 0.00104875,
-       "upstream_inference_completions_cost": 0.0009765
+       "upstream_inference_cost": 0.00213825,
+       "upstream_inference_prompt_cost": 0.00108975,
+       "upstream_inference_completions_cost": 0.0010485
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -4054,7 +4054,7 @@
    "persona": "c08",
    "variant": "pdf_two_column",
    "error": null,
-   "seconds": 3.03,
+   "seconds": 3.39,
    "text_chars": 966,
    "name_returned": "Jamal Edwards",
    "text": {
@@ -4152,10 +4152,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4204,
-      "completion_tokens": 653,
-      "total_tokens": 4857,
-      "cost": 0.0020305,
+      "prompt_tokens": 4368,
+      "completion_tokens": 699,
+      "total_tokens": 5067,
+      "cost": 0.0021405,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -4164,9 +4164,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.0020305,
-       "upstream_inference_prompt_cost": 0.001051,
-       "upstream_inference_completions_cost": 0.0009795
+       "upstream_inference_cost": 0.0021405,
+       "upstream_inference_prompt_cost": 0.001092,
+       "upstream_inference_completions_cost": 0.0010485
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -4194,7 +4194,7 @@
    "persona": "c08",
    "variant": "docx",
    "error": null,
-   "seconds": 2.91,
+   "seconds": 2.75,
    "text_chars": 975,
    "name_returned": "Jamal Edwards",
    "text": {
@@ -4292,10 +4292,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4191,
-      "completion_tokens": 651,
-      "total_tokens": 4842,
-      "cost": 0.00202425,
+      "prompt_tokens": 4355,
+      "completion_tokens": 701,
+      "total_tokens": 5056,
+      "cost": 0.00214025,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -4304,9 +4304,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00202425,
-       "upstream_inference_prompt_cost": 0.00104775,
-       "upstream_inference_completions_cost": 0.0009765
+       "upstream_inference_cost": 0.00214025,
+       "upstream_inference_prompt_cost": 0.00108875,
+       "upstream_inference_completions_cost": 0.0010515
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -4334,7 +4334,7 @@
    "persona": "c08",
    "variant": "jpg_photo",
    "error": null,
-   "seconds": 7.53,
+   "seconds": 6.88,
    "text_chars": 969,
    "name_returned": "Jamal Edwards",
    "text": {
@@ -4460,10 +4460,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4196,
-      "completion_tokens": 651,
-      "total_tokens": 4847,
-      "cost": 0.0020255,
+      "prompt_tokens": 4360,
+      "completion_tokens": 701,
+      "total_tokens": 5061,
+      "cost": 0.0021415,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -4472,9 +4472,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.0020255,
-       "upstream_inference_prompt_cost": 0.001049,
-       "upstream_inference_completions_cost": 0.0009765
+       "upstream_inference_cost": 0.0021415,
+       "upstream_inference_prompt_cost": 0.00109,
+       "upstream_inference_completions_cost": 0.0010515
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -4505,7 +4505,7 @@
    "persona": "c09",
    "variant": "pdf_single",
    "error": null,
-   "seconds": 4.12,
+   "seconds": 4.06,
    "text_chars": 2027,
    "name_returned": "Robert Nakamura",
    "text": {
@@ -4603,10 +4603,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4541,
+      "prompt_tokens": 4705,
       "completion_tokens": 1366,
-      "total_tokens": 5907,
-      "cost": 0.00318425,
+      "total_tokens": 6071,
+      "cost": 0.00322525,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -4615,8 +4615,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00318425,
-       "upstream_inference_prompt_cost": 0.00113525,
+       "upstream_inference_cost": 0.00322525,
+       "upstream_inference_prompt_cost": 0.00117625,
        "upstream_inference_completions_cost": 0.002049
       },
       "completion_tokens_details": {
@@ -4645,7 +4645,7 @@
    "persona": "c09",
    "variant": "pdf_table",
    "error": null,
-   "seconds": 4.26,
+   "seconds": 3.92,
    "text_chars": 2118,
    "name_returned": "Robert Nakamura",
    "text": {
@@ -4743,10 +4743,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4559,
-      "completion_tokens": 1366,
-      "total_tokens": 5925,
-      "cost": 0.00318875,
+      "prompt_tokens": 4723,
+      "completion_tokens": 1364,
+      "total_tokens": 6087,
+      "cost": 0.00322675,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -4755,9 +4755,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00318875,
-       "upstream_inference_prompt_cost": 0.00113975,
-       "upstream_inference_completions_cost": 0.002049
+       "upstream_inference_cost": 0.00322675,
+       "upstream_inference_prompt_cost": 0.00118075,
+       "upstream_inference_completions_cost": 0.002046
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -4772,7 +4772,7 @@
    "readers": [],
    "reader_disagreements": 0,
    "check": {
-    "values": 67,
+    "values": 66,
     "wrong": 0,
     "caught": 0,
     "slipped": 0,
@@ -4785,7 +4785,7 @@
    "persona": "c09",
    "variant": "docx_table",
    "error": null,
-   "seconds": 4.19,
+   "seconds": 3.95,
    "text_chars": 2117,
    "name_returned": "Robert Nakamura",
    "text": {
@@ -4883,10 +4883,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4544,
+      "prompt_tokens": 4708,
       "completion_tokens": 1366,
-      "total_tokens": 5910,
-      "cost": 0.003185,
+      "total_tokens": 6074,
+      "cost": 0.003226,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -4895,8 +4895,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.003185,
-       "upstream_inference_prompt_cost": 0.001136,
+       "upstream_inference_cost": 0.003226,
+       "upstream_inference_prompt_cost": 0.001177,
        "upstream_inference_completions_cost": 0.002049
       },
       "completion_tokens_details": {
@@ -4925,7 +4925,7 @@
    "persona": "c09",
    "variant": "pdf_scan",
    "error": null,
-   "seconds": 11.19,
+   "seconds": 11.11,
    "text_chars": 2027,
    "name_returned": "Robert Nakamura",
    "text": {
@@ -5051,10 +5051,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4541,
-      "completion_tokens": 1363,
-      "total_tokens": 5904,
-      "cost": 0.00317975,
+      "prompt_tokens": 4705,
+      "completion_tokens": 1364,
+      "total_tokens": 6069,
+      "cost": 0.00322225,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -5063,9 +5063,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00317975,
-       "upstream_inference_prompt_cost": 0.00113525,
-       "upstream_inference_completions_cost": 0.0020445
+       "upstream_inference_cost": 0.00322225,
+       "upstream_inference_prompt_cost": 0.00117625,
+       "upstream_inference_completions_cost": 0.002046
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -5083,7 +5083,7 @@
    ],
    "reader_disagreements": 0,
    "check": {
-    "values": 67,
+    "values": 66,
     "wrong": 0,
     "caught": 0,
     "slipped": 0,
@@ -5096,7 +5096,7 @@
    "persona": "c10",
    "variant": "pdf_single",
    "error": null,
-   "seconds": 3.55,
+   "seconds": 3.41,
    "text_chars": 1493,
    "name_returned": "Siobhan O'Connell",
    "text": {
@@ -5194,10 +5194,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4354,
-      "completion_tokens": 944,
-      "total_tokens": 5298,
-      "cost": 0.0025045,
+      "prompt_tokens": 4518,
+      "completion_tokens": 946,
+      "total_tokens": 5464,
+      "cost": 0.0025485,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -5206,9 +5206,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.0025045,
-       "upstream_inference_prompt_cost": 0.0010885,
-       "upstream_inference_completions_cost": 0.001416
+       "upstream_inference_cost": 0.0025485,
+       "upstream_inference_prompt_cost": 0.0011295,
+       "upstream_inference_completions_cost": 0.001419
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -5236,7 +5236,7 @@
    "persona": "c10",
    "variant": "pdf_two_column",
    "error": null,
-   "seconds": 3.47,
+   "seconds": 3.09,
    "text_chars": 1490,
    "name_returned": "Siobhan O'Connell",
    "text": {
@@ -5334,10 +5334,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4372,
+      "prompt_tokens": 4536,
       "completion_tokens": 947,
-      "total_tokens": 5319,
-      "cost": 0.0025135,
+      "total_tokens": 5483,
+      "cost": 0.0025545,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -5346,8 +5346,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.0025135,
-       "upstream_inference_prompt_cost": 0.001093,
+       "upstream_inference_cost": 0.0025545,
+       "upstream_inference_prompt_cost": 0.001134,
        "upstream_inference_completions_cost": 0.0014205
       },
       "completion_tokens_details": {
@@ -5376,7 +5376,7 @@
    "persona": "c10",
    "variant": "docx_two_column",
    "error": null,
-   "seconds": 3.64,
+   "seconds": 3.5,
    "text_chars": 1509,
    "name_returned": "Siobhan O'Connell",
    "text": {
@@ -5474,10 +5474,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4355,
+      "prompt_tokens": 4519,
       "completion_tokens": 946,
-      "total_tokens": 5301,
-      "cost": 0.00250775,
+      "total_tokens": 5465,
+      "cost": 0.00254875,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -5486,8 +5486,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00250775,
-       "upstream_inference_prompt_cost": 0.00108875,
+       "upstream_inference_cost": 0.00254875,
+       "upstream_inference_prompt_cost": 0.00112975,
        "upstream_inference_completions_cost": 0.001419
       },
       "completion_tokens_details": {
@@ -5516,7 +5516,7 @@
    "persona": "c10",
    "variant": "doc_legacy",
    "error": null,
-   "seconds": 3.41,
+   "seconds": 4.33,
    "text_chars": 1469,
    "name_returned": "Siobhan O'Connell",
    "text": {
@@ -5614,10 +5614,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4346,
+      "prompt_tokens": 4510,
       "completion_tokens": 946,
-      "total_tokens": 5292,
-      "cost": 0.0025055,
+      "total_tokens": 5456,
+      "cost": 0.0025465,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -5626,8 +5626,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.0025055,
-       "upstream_inference_prompt_cost": 0.0010865,
+       "upstream_inference_cost": 0.0025465,
+       "upstream_inference_prompt_cost": 0.0011275,
        "upstream_inference_completions_cost": 0.001419
       },
       "completion_tokens_details": {
@@ -5656,7 +5656,7 @@
    "persona": "c11",
    "variant": "docx",
    "error": null,
-   "seconds": 2.97,
+   "seconds": 3.28,
    "text_chars": 1255,
    "name_returned": "Wayne Kowalczyk",
    "text": {
@@ -5754,10 +5754,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4263,
-      "completion_tokens": 825,
-      "total_tokens": 5088,
-      "cost": 0.00230325,
+      "prompt_tokens": 4427,
+      "completion_tokens": 826,
+      "total_tokens": 5253,
+      "cost": 0.00234575,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -5766,9 +5766,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00230325,
-       "upstream_inference_prompt_cost": 0.00106575,
-       "upstream_inference_completions_cost": 0.0012375
+       "upstream_inference_cost": 0.00234575,
+       "upstream_inference_prompt_cost": 0.00110675,
+       "upstream_inference_completions_cost": 0.001239
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -5783,7 +5783,7 @@
    "readers": [],
    "reader_disagreements": 0,
    "check": {
-    "values": 37,
+    "values": 36,
     "wrong": 0,
     "caught": 0,
     "slipped": 0,
@@ -5796,7 +5796,7 @@
    "persona": "c11",
    "variant": "pdf_table",
    "error": null,
-   "seconds": 3.3,
+   "seconds": 3.78,
    "text_chars": 1340,
    "name_returned": "Wayne Kowalczyk",
    "text": {
@@ -5894,10 +5894,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4285,
-      "completion_tokens": 829,
-      "total_tokens": 5114,
-      "cost": 0.00231475,
+      "prompt_tokens": 4449,
+      "completion_tokens": 826,
+      "total_tokens": 5275,
+      "cost": 0.00235125,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -5906,9 +5906,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00231475,
-       "upstream_inference_prompt_cost": 0.00107125,
-       "upstream_inference_completions_cost": 0.0012435
+       "upstream_inference_cost": 0.00235125,
+       "upstream_inference_prompt_cost": 0.00111225,
+       "upstream_inference_completions_cost": 0.001239
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -5923,7 +5923,7 @@
    "readers": [],
    "reader_disagreements": 0,
    "check": {
-    "values": 37,
+    "values": 36,
     "wrong": 0,
     "caught": 0,
     "slipped": 0,
@@ -5936,7 +5936,7 @@
    "persona": "c11",
    "variant": "jpg_photo",
    "error": null,
-   "seconds": 7.89,
+   "seconds": 7.8,
    "text_chars": 1250,
    "name_returned": "Wayne Kowalczyk",
    "text": {
@@ -6062,10 +6062,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4268,
-      "completion_tokens": 825,
-      "total_tokens": 5093,
-      "cost": 0.0023045,
+      "prompt_tokens": 4432,
+      "completion_tokens": 826,
+      "total_tokens": 5258,
+      "cost": 0.002347,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -6074,9 +6074,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.0023045,
-       "upstream_inference_prompt_cost": 0.001067,
-       "upstream_inference_completions_cost": 0.0012375
+       "upstream_inference_cost": 0.002347,
+       "upstream_inference_prompt_cost": 0.001108,
+       "upstream_inference_completions_cost": 0.001239
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -6094,7 +6094,7 @@
    ],
    "reader_disagreements": 1,
    "check": {
-    "values": 37,
+    "values": 36,
     "wrong": 0,
     "caught": 0,
     "slipped": 0,
@@ -6107,7 +6107,7 @@
    "persona": "c12",
    "variant": "txt",
    "error": null,
-   "seconds": 2.91,
+   "seconds": 3.03,
    "text_chars": 931,
    "name_returned": "Mei-Ling Zhao",
    "text": {
@@ -6205,10 +6205,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4200,
+      "prompt_tokens": 4364,
       "completion_tokens": 691,
-      "total_tokens": 4891,
-      "cost": 0.0020865,
+      "total_tokens": 5055,
+      "cost": 0.0021275,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -6217,8 +6217,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.0020865,
-       "upstream_inference_prompt_cost": 0.00105,
+       "upstream_inference_cost": 0.0021275,
+       "upstream_inference_prompt_cost": 0.001091,
        "upstream_inference_completions_cost": 0.0010365
       },
       "completion_tokens_details": {
@@ -6247,7 +6247,7 @@
    "persona": "c12",
    "variant": "pdf_single",
    "error": null,
-   "seconds": 2.95,
+   "seconds": 3.11,
    "text_chars": 928,
    "name_returned": "Mei-Ling Zhao",
    "text": {
@@ -6345,10 +6345,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4197,
-      "completion_tokens": 688,
-      "total_tokens": 4885,
-      "cost": 0.00208125,
+      "prompt_tokens": 4361,
+      "completion_tokens": 691,
+      "total_tokens": 5052,
+      "cost": 0.00212675,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -6357,9 +6357,9 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00208125,
-       "upstream_inference_prompt_cost": 0.00104925,
-       "upstream_inference_completions_cost": 0.001032
+       "upstream_inference_cost": 0.00212675,
+       "upstream_inference_prompt_cost": 0.00109025,
+       "upstream_inference_completions_cost": 0.0010365
       },
       "completion_tokens_details": {
        "reasoning_tokens": 0,
@@ -6387,7 +6387,7 @@
    "persona": "c12",
    "variant": "docx_header",
    "error": null,
-   "seconds": 2.83,
+   "seconds": 3.2,
    "text_chars": 931,
    "name_returned": "Mei-Ling Zhao",
    "text": {
@@ -6485,10 +6485,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4192,
+      "prompt_tokens": 4356,
       "completion_tokens": 691,
-      "total_tokens": 4883,
-      "cost": 0.0020845,
+      "total_tokens": 5047,
+      "cost": 0.0021255,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -6497,8 +6497,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.0020845,
-       "upstream_inference_prompt_cost": 0.001048,
+       "upstream_inference_cost": 0.0021255,
+       "upstream_inference_prompt_cost": 0.001089,
        "upstream_inference_completions_cost": 0.0010365
       },
       "completion_tokens_details": {
@@ -6527,7 +6527,7 @@
    "persona": "c12",
    "variant": "png_screenshot",
    "error": null,
-   "seconds": 6.7,
+   "seconds": 6.98,
    "text_chars": 928,
    "name_returned": "Mei-Ling Zhao",
    "text": {
@@ -6653,10 +6653,10 @@
      "provider": "openrouter",
      "model": "google/gemini-3.1-flash-lite",
      "usage": {
-      "prompt_tokens": 4197,
+      "prompt_tokens": 4361,
       "completion_tokens": 691,
-      "total_tokens": 4888,
-      "cost": 0.00208575,
+      "total_tokens": 5052,
+      "cost": 0.00212675,
       "is_byok": false,
       "prompt_tokens_details": {
        "cached_tokens": 0,
@@ -6665,8 +6665,8 @@
        "video_tokens": 0
       },
       "cost_details": {
-       "upstream_inference_cost": 0.00208575,
-       "upstream_inference_prompt_cost": 0.00104925,
+       "upstream_inference_cost": 0.00212675,
+       "upstream_inference_prompt_cost": 0.00109025,
        "upstream_inference_completions_cost": 0.0010365
       },
       "completion_tokens_details": {
@@ -6696,18 +6696,18 @@
  ],
  "cost": {
   "calls": 54,
-  "input_tokens": 208246,
-  "output_tokens": 44025,
+  "input_tokens": 215790,
+  "output_tokens": 44572,
   "by_model": {
    "openrouter:google/gemini-3.1-flash-lite": [
     54,
-    208246,
-    44025
+    215790,
+    44572
    ]
   },
   "image_calls": 8,
   "image_usd": 0.006630499999999999,
-  "usd_reported": 0.11809900000000005,
-  "usd": 0.11809900000000005
+  "usd_reported": 0.12080550000000001,
+  "usd": 0.12080550000000001
  }
 }

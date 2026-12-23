@@ -33,8 +33,8 @@ def without_other_sections():
 def test_the_model_is_given_a_place_for_every_other_section():
     prompt = create_extraction_prompt("resume text")
     assert '"other_sections": [{"heading": "...", "above_experience": false' in OUTPUT_SHAPE
-    assert 'goes in "other_sections", one object per section, in the order they appear' in prompt
-    assert "it is on the resume twice" in prompt
+    assert 'goes in "other_sections", in the order they appear' in prompt
+    assert "A bullet that says again what a job's bullet says is still copied here." in prompt
     assert 'Never move a job out of "experience" into here.' in prompt
     schema = extraction_schema()
     assert "other_sections" in schema["required"]

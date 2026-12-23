@@ -238,7 +238,10 @@ def test_prompt_asks_for_a_copy_and_carries_no_schema():
     # Providers receive the schema separately; a second copy here cost 13,000
     # characters per call and pushed the resume out of a small context window.
     assert "$defs" not in prompt and '"properties"' not in prompt
-    assert len(prompt) < 6500
+    # The rules themselves have grown as sections gained a place in the
+    # answer (skill headings, projects' bullets, other sections). The limit
+    # is a tripwire for a schema creeping back in, not a budget for rules.
+    assert len(prompt) < 7000
     # Every list the result keeps is sketched, so a small model does not skip it.
     for key in ("responsibilities", "start_date", "end_date", "skills", "email", "phone"):
         assert f'"{key}"' in prompt

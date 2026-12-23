@@ -168,6 +168,53 @@ def check_w03(resume: Dict[str, Any]) -> List[str]:
     return problems
 
 
+W04_COMPETENCIES = [
+    "Pricing Analytics", "Demand Forecasting", "Inventory Optimization",
+    "SQL & dbt Modelling", "Dashboard Design", "Stakeholder Reporting",
+]
+W04_PROJECT_BULLETS = [
+    "Scrapes and reconciles 12,000 prices a week with a Python and Postgres pipeline",
+    "Publishes a weekly basket index used by two local newsrooms",
+]
+W04_PROJECT_TEXT = "Built and run a public tracker that records shelf prices for 300 staple items across four grocery chains."
+
+
+def check_w04(resume: Dict[str, Any]) -> List[str]:
+    problems: List[str] = []
+    # Competencies are skills by another name. Either filing is faithful: as
+    # skills under the resume's own heading, or as a section of its own, in
+    # which case it must be placed where the resume has it.
+    competencies = _section(resume, "CORE COMPETENCIES")
+    as_skills = [s.get("name") for s in resume.get("skills") or []
+                 if isinstance(s, dict) and str(s.get("group") or "").strip().lower() == "core competencies"]
+    if competencies:
+        text = " ".join(_values(competencies))
+        problems += [f"under CORE COMPETENCIES, {item!r} is not in the result" for item in W04_COMPETENCIES if item not in text]
+        if competencies.get("above_experience") is not True:
+            problems.append("CORE COMPETENCIES is under the summary in the resume, but is not marked as above the work experience")
+    elif as_skills:
+        problems += [f"under CORE COMPETENCIES, {item!r} is not in the result" for item in W04_COMPETENCIES if item not in as_skills]
+    else:
+        problems.append("the CORE COMPETENCIES heading and its items are not in the result")
+    projects = resume.get("projects") or []
+    if len(projects) != 1:
+        problems.append(f"{len(projects)} projects, expected 1")
+    else:
+        project = projects[0]
+        if project.get("name") != "ShelfWatch - Open Price Tracker Independent Build":
+            problems.append(f"the project's heading came out as {project.get('name')!r}")
+        if (project.get("start_date"), project.get("end_date")) != ("2024", "Present"):
+            problems.append(f"the project's dates are {project.get('start_date')!r} to {project.get('end_date')!r}, expected 2024 to Present")
+        if project.get("description") != W04_PROJECT_TEXT:
+            problems.append(f"the project's paragraph came out as {str(project.get('description'))[:90]!r}")
+        if (project.get("highlights") or []) != W04_PROJECT_BULLETS:
+            problems.append(f"the project's bullets came out as {project.get('highlights')!r}")
+    held_whole = [e.get("degree") for e in resume.get("education") or []] + [c.get("name") for c in resume.get("certifications") or []]
+    if "Retail Analytics Professional Certificate" not in held_whole:
+        problems.append(f"'Retail Analytics Professional Certificate' is not whole in one field: {held_whole}")
+    return problems
+
+
 CASES: List[Dict[str, Any]] = [
     {
         "id": "w01",
@@ -270,6 +317,39 @@ CASES: List[Dict[str, Any]] = [
                      "end_date": "Present", "lines": W03_VOLUNTEER},
                 ]},
             ],
+        },
+    },
+    {
+        "id": "w04",
+        "file": "w04-project-heading-and-placement.txt",
+        "about": "a project with a label on its heading, dates and bullets; a section under the summary; a certificate listed with the degrees",
+        "check": check_w04,
+        "faithful": {
+            "personal_info": {
+                "name": "Tomasz Wieczorek", "email": "tomasz.wieczorek@example.com", "phone": "(512) 555-0176",
+                "location": "Austin, TX", "linkedin": "linkedin.com/in/tomasz-wieczorek-example",
+                "summary": "Data analyst with seven years in retail pricing and inventory analytics.",
+            },
+            "experience": [
+                {"title": "Senior Pricing Analyst", "company": "Lone Star Grocers", "location": "Austin, TX",
+                 "start_date": "Feb 2020", "end_date": "Present", "responsibilities": [
+                     "Built a markdown model that cut clearance losses by 18% across 140 stores",
+                     "Own the weekly price-change file for 22,000 items"]},
+                {"title": "Inventory Analyst", "company": "Hill Country Outfitters", "location": "San Marcos, TX",
+                 "start_date": "Jul 2017", "end_date": "Jan 2020", "responsibilities": [
+                     "Reduced stock-outs on seasonal lines from 9% to 4%"]},
+            ],
+            "education": [
+                {"institution": "Texas State University", "degree": "BS", "field_of_study": "Economics", "end_date": "2017"},
+                {"institution": "Lakeside Business School", "degree": "Retail Analytics Professional Certificate",
+                 "field_of_study": None, "end_date": "2021"},
+            ],
+            "skills": [], "certifications": [], "languages": [], "military": [],
+            "projects": [{"name": "ShelfWatch - Open Price Tracker Independent Build", "description": W04_PROJECT_TEXT,
+                          "start_date": "2024", "end_date": "Present", "highlights": W04_PROJECT_BULLETS}],
+            # The model's own answer about placement is wrong here on purpose:
+            # where a section stands is read from the page.
+            "other_sections": [{"heading": "CORE COMPETENCIES", "above_experience": False, "entries": [{"lines": W04_COMPETENCIES}]}],
         },
     },
 ]

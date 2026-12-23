@@ -15,7 +15,7 @@ for parsing.
 
 | | baseline / no-ai | baseline / perfect-model | baseline / local | baseline / production | rebuild / no-ai | rebuild / perfect-model | rebuild / local | rebuild / production | image-reading / perfect-model | image-reading / production | wording / production | sections / perfect-model | sections / production |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Recorded | 2026-12-22 15:15 UTC | 2026-12-22 19:55 UTC | 2026-12-22 15:20 UTC | 2026-12-22 21:11 UTC | 2026-12-22 20:23 UTC | 2026-12-22 20:22 UTC | 2026-12-22 20:28 UTC | 2026-12-22 21:11 UTC | 2026-12-22 22:06 UTC | 2026-12-22 22:20 UTC | 2026-12-23 04:18 UTC | 2026-12-23 13:09 UTC | 2026-12-23 13:13 UTC |
+| Recorded | 2026-12-22 15:15 UTC | 2026-12-22 19:55 UTC | 2026-12-22 15:20 UTC | 2026-12-22 21:11 UTC | 2026-12-22 20:23 UTC | 2026-12-22 20:22 UTC | 2026-12-22 20:28 UTC | 2026-12-22 21:11 UTC | 2026-12-22 22:06 UTC | 2026-12-22 22:20 UTC | 2026-12-23 04:18 UTC | 2026-12-23 13:30 UTC | 2026-12-23 13:35 UTC |
 | Files | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 | 46 |
 | Files the parser could not read at all | 26 | 11 | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Readable files the model gave no answer for | n/a | n/a | n/a | 0 | n/a | n/a | n/a | 0 | n/a | 0 | 0 | n/a | 0 |
@@ -81,7 +81,7 @@ recorded before the check existed show
 
 | | baseline / no-ai | baseline / perfect-model | baseline / local | baseline / production | rebuild / no-ai | rebuild / perfect-model | rebuild / local | rebuild / production | image-reading / perfect-model | image-reading / production | wording / production | sections / perfect-model | sections / production |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Values checked | not run | not run | not run | not run | 420 | 1802 | 1761 | 1806 | 1802 | 1804 | 1802 | 1802 | 1802 |
+| Values checked | not run | not run | not run | not run | 420 | 1802 | 1761 | 1806 | 1802 | 1804 | 1802 | 1802 | 1790 |
 | Wrong values in the output | not run | not run | not run | not run | 10 | 0 | 5 | 5 | 0 | 0 | 0 | 0 | 0 |
 | Wrong values the check flagged | not run | not run | not run | not run | 80% (8/10) | none to flag | 0% (0/5) | 0% (0/5) | none to flag | none to flag | none to flag | none to flag | none to flag |
 | Wrong values it let through | not run | not run | not run | not run | 2 | 0 | 5 | 5 | 0 | 0 | 0 | 0 | 0 |
@@ -410,4 +410,4 @@ AI calls: 54 (openrouter:google/gemini-3.1-flash-lite x54), 173,102 tokens in, 4
 | phone photo of a printed page (JPG) | 3 | 0 | 100% | 100% | 0 | 3 |
 | screenshot of a resume (PNG) | 2 | 0 | 100% | 100% | 0 | 2 |
 
-AI calls: 54 (openrouter:google/gemini-3.1-flash-lite x54), 208,246 tokens in, 44,025 out, $0.1181. Of those, 8 read page pictures ($0.0066). Provider order: `openrouter:google/gemini-3.1-flash-lite,anthropic`.
+AI calls: 54 (openrouter:google/gemini-3.1-flash-lite x54), 215,790 tokens in, 44,572 out, $0.1208. Of those, 8 read page pictures ($0.0066). Provider order: `openrouter:google/gemini-3.1-flash-lite,anthropic`.

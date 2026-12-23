@@ -180,7 +180,39 @@ def _skills(data: Dict[str, Any]) -> List[Skill]:
     return out
 
 
-def _other_sections(data: Dict[str, Any]) -> List[OtherSection]:
+_EXPERIENCE_HEADINGS = frozenset((
+    "experience", "work experience", "professional experience", "employment", "employment history",
+    "work history", "career history", "relevant experience", "professional history", "career experience",
+))
+
+
+def _line_key(line: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", line.lower()).strip()
+
+
+def _stands_above_experience(heading: str, text: str, said: bool) -> bool:
+    """Whether a section comes before the work experience in the resume.
+
+    Read from the page, not taken on the model's word: asked the same
+    question, the model put a "Core competencies" section that sits under the
+    summary at the end. The first line that is the section's heading is
+    compared with the first line that is a heading for work experience. When
+    either cannot be found, the model's answer stands.
+    """
+    want = _line_key(heading)
+    section_at = experience_at = None
+    for number, line in enumerate((text or "").split("\n")):
+        key = _line_key(line)
+        if section_at is None and want and key == want:
+            section_at = number
+        if experience_at is None and key in _EXPERIENCE_HEADINGS:
+            experience_at = number
+    if section_at is None or experience_at is None:
+        return said
+    return section_at < experience_at
+
+
+def _other_sections(data: Dict[str, Any], text: str = "") -> List[OtherSection]:
     """Sections the resume has that are none of the named ones, kept in the
     order the resume gives them. An entry or a section with nothing in it is
     left out; nothing else is."""
@@ -206,7 +238,8 @@ def _other_sections(data: Dict[str, Any]) -> List[OtherSection]:
                 entries.append(entry)
         heading = _text(section.get("heading")).rstrip(":").strip()
         if entries or heading:
-            out.append(OtherSection(heading=heading, above_experience=bool(section.get("above_experience")), entries=entries))
+            above = _stands_above_experience(heading, text, bool(section.get("above_experience")))
+            out.append(OtherSection(heading=heading, above_experience=above, entries=entries))
     return out
 
 
@@ -255,7 +288,7 @@ def resume_from_extraction(data: Dict[str, Any], text: str) -> ResumeData:
         certifications=_certifications(data),
         languages=languages,
         military=_each(data.get("military"), lambda m: Military(**m), "military"),
-        other_sections=_other_sections(data),
+        other_sections=_other_sections(data, text),
         raw_text=text,
     )
 

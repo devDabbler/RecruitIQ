@@ -377,6 +377,8 @@ def _items(resume: Dict[str, Any]) -> List[Dict[str, Any]]:
         base = f"projects[{i}]"
         add(f"{base}.name", "text", project.get("name"), f"Project ({where})")
         add(f"{base}.description", "bullet", project.get("description"), f"Project description ({where})")
+        add(f"{base}.start_date", "date", project.get("start_date"), f"Project start ({where})", near=(project.get("name"),))
+        add(f"{base}.end_date", "date", project.get("end_date"), f"Project end ({where})", near=(project.get("name"),))
         for j, bullet in enumerate(project.get("highlights") or []):
             add(f"{base}.highlights[{j}]", "bullet", bullet, f"Bullet under project {where}")
 
@@ -600,7 +602,10 @@ def _missing_lines(source: _Source, items: List[Dict[str, Any]]) -> List[Dict[st
         if len(tokens) == 2:
             if len(absent) < 2:
                 continue
-        elif covered >= COVERED_THRESHOLD or len(absent) < 2:
+        elif not any(_YEAR_RE.fullmatch(word) for word in absent) and (covered >= COVERED_THRESHOLD or len(absent) < 2):
+            # A line with one stray word unaccounted for is let through. A
+            # year is not a stray word: "ShelfWatch | 2024 - Present" with the
+            # name kept and the dates dropped is missing its dates.
             continue
         # A short all-capitals line is a section heading we do not know.
         letters = [c for c in line if c.isalpha()]

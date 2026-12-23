@@ -116,6 +116,11 @@ class CertificationAnswer(_TextFields):
 class ProjectAnswer(_TextFields):
     name: Optional[str] = None
     description: Optional[str] = None
+    # Without these a project's dates were dropped and its bullets were run
+    # together into the description.
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+    highlights: List[str] = Field(default_factory=list)
 
 
 class LanguageAnswer(_TextFields):
