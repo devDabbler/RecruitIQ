@@ -236,6 +236,58 @@ def test_layout_keeps_right_aligned_dates_on_the_title_line():
     assert "Job title number 3 2019 2021" in lines
 
 
+def _nearly_empty_page():
+    """The last page of a resume, holding a few lines only: a header with
+    something at each end, a centred heading, three short lines, a sentence
+    that wraps on to a third line, and a footer."""
+    placed = [
+        ("Northwind Staffing", 100, 40), ("Presented by A Recruiter", 430, 40),
+        ("Staffing and recruiting", 100, 53), ("555 0100 recruiter@northwind.example", 390, 53),
+        ("VOLUNTEER WORK", 250, 100),
+        ("Co-Founder", 54, 120), ("2019 to Present", 54, 134), ("Riverside Food Bank", 54, 148),
+        ("Started a weekend food bank with four neighbours and grew it to serve two hundred", 54, 162),
+        ("families a month across three districts with forty regular volunteers on the rota", 54, 176),
+        ("and one borrowed van.", 54, 190),
+        ("Presented by Northwind Staffing. Please contact your recruiter before the candidate.", 54, 750),
+    ]
+    words = []
+    for text, x0, top in placed:
+        words += _words([text], x0, top)
+    return words
+
+
+def test_layout_does_not_make_two_columns_of_a_nearly_empty_page():
+    """A few long lines run through the band the short lines leave empty.
+    They are running text, not a second column: counted as one, the page was
+    read as two columns and the end of the sentence came before its start."""
+    lines = [ln for ln in layout_text(_nearly_empty_page()).split("\n") if ln]
+    assert lines == [
+        "Northwind Staffing Presented by A Recruiter",
+        "Staffing and recruiting 555 0100 recruiter@northwind.example",
+        "VOLUNTEER WORK",
+        "Co-Founder", "2019 to Present", "Riverside Food Bank",
+        "Started a weekend food bank with four neighbours and grew it to serve two hundred",
+        "families a month across three districts with forty regular volunteers on the rota",
+        "and one borrowed van.",
+        "Presented by Northwind Staffing. Please contact your recruiter before the candidate.",
+    ]
+
+
+def test_layout_still_reads_a_short_two_column_page_as_two_columns():
+    """The same test must not cost a real sidebar: six short lines down the
+    left with a paragraph beside them are still two columns, under a line
+    that runs the width of the page."""
+    top = ["Jordan Example, Senior Analyst, Columbus, Ohio, available from the first of March"]
+    left = ["SKILLS", "Python", "SQL", "Excel", "Tableau", "Jira"]
+    right = ["Analyst at Northwind Traders", "Built weekly sales reports for forty stores",
+             "and trained six store managers to use them", "Cut month end close from nine days",
+             "to four by automating reconciliations", "Presented findings to the director"]
+    text = layout_text(_words(top, 40, 60) + _words(left, 40, 100) + _words(right, 220, 103))
+    assert text.startswith("Jordan Example")
+    assert text.index("Jira") < text.index("Analyst at Northwind")
+    assert not any("Python" in ln and "Built" in ln for ln in text.split("\n"))
+
+
 def test_rtf_and_html_helpers_drop_markup():
     assert rtf_to_text(r"{\rtf1 A{\*\generator Word}B\par C}") == "AB\nC"
     assert html_to_text("<p>a<br>b</p><script>x()</script>").split() == ["a", "b"]
