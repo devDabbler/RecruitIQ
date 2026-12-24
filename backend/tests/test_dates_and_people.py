@@ -70,6 +70,10 @@ def test_a_position_keeps_its_own_dates_not_its_clients():
     # rank) is not one more job. Said after the corpus run in which a
     # veteran's rank line came back as a fourth job.
     assert "The line that covers them is not a position: never make an entry of it" in PROMPT
+    # What is written under that line for the whole period is not dropped
+    # with it. Read against real resumes, a file that describes each
+    # employer above its dated roles lost those nine lines.
+    assert 'put it, in its place, in the "responsibilities" of the first position listed under the line' in PROMPT
 
 
 def test_no_word_for_a_current_job_is_made_up():
@@ -79,10 +83,34 @@ def test_no_word_for_a_current_job_is_made_up():
 # ----------------------------------------------------------------- people --
 
 def test_the_reader_is_asked_how_many_people_the_file_holds():
-    assert '"people_count": 1' in OUTPUT_SHAPE
-    assert '"people_count"' in PROMPT and "only the first person" in PROMPT
-    # Referees and the authors of recommendations are not a second resume.
-    assert "referees" in PROMPT
+    # Asked last, after the resume has been copied, and shown last.
+    assert OUTPUT_SHAPE.rstrip().rstrip("}").rstrip().endswith('"people_count": 1')
+    assert '15. Last, in "people_count"' in PROMPT
+    # And it is last in the answer format the provider is given. With it
+    # first there and last in the sketch, the model wrote it first and then
+    # ended its answer on a comma, waiting to write it again: not valid, and
+    # the whole answer was thrown away. 4 of 46 corpus files in one run.
+    assert list(ExtractionContract.model_json_schema()["properties"])[-1] == "people_count"
+    # A referee or the writer of a recommendation is not a second resume,
+    # and what they wrote is still copied.
+    assert "is not a second person" in PROMPT and "copied like the rest" in PROMPT
+
+
+def test_the_count_does_not_tell_the_reader_to_leave_anything_out():
+    """The first wording said to transcribe only the first person and take
+    nothing from anyone else. Read against real resumes it cost a long
+    summary nine tenths of its text and a site profile its recommendations,
+    on every read. The count is a question about the file; what to do with
+    a file of two people is for the caller."""
+    assert "only the first person" not in PROMPT and "take nothing" not in PROMPT
+
+
+def test_the_summary_is_copied_whole():
+    """No rule said what to do with the summary. A long one, or one written
+    as bullets, was kept or cut to its first lines depending on what else
+    the rules said: 5,000 letters in one reading, 140 in the next."""
+    assert 'is copied whole into "summary"' in PROMPT
+    assert "Never shorten it and never keep only its first lines" in PROMPT
 
 
 def test_the_count_is_read_as_a_number_however_it_is_written():

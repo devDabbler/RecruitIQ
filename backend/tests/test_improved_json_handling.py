@@ -84,3 +84,31 @@ def test_unparseable_input_returns_valid_shape(junk):
     result = extract_json_from_llm_response(junk)
     assert isinstance(result, dict)
     assert "personal_info" in result
+
+
+# ------------------------------------------------- a comma before the end --
+
+REPLY_WITH_A_STRAY_COMMA = """{
+  "personal_info": {"name": "Wayne Kowalczyk", "summary": "Wires panels, conduit,} and trays [see below,]"},
+  "experience": [
+    {"title": "Journeyman Electrician", "company": "Three Rivers Electric Co.", "responsibilities": ["Ran conduit", "Pulled wire",]},
+    {"title": "Apprentice Electrician", "company": "Allegheny Power", "responsibilities": []},
+  ],
+  "military": [],
+  "other_sections": [],
+}"""
+
+
+def test_a_comma_before_a_closing_bracket_does_not_cost_the_whole_answer():
+    """The production model ended a full, correct answer with `[],` and then
+    the closing brace. The repairs that followed returned a fragment, the
+    resume came out empty, and the parser fell back to its regex reader
+    without a word. Seen on 4 of 46 corpus files in one run."""
+    from backend.services.improved_json_handling import extract_json_from_llm_response
+
+    got = extract_json_from_llm_response(REPLY_WITH_A_STRAY_COMMA)
+    assert list(got) == ["personal_info", "experience", "military", "other_sections"]
+    assert [job["title"] for job in got["experience"]] == ["Journeyman Electrician", "Apprentice Electrician"]
+    assert got["experience"][0]["responsibilities"] == ["Ran conduit", "Pulled wire"]
+    # A comma inside the candidate's own words is theirs and stays.
+    assert got["personal_info"]["summary"] == "Wires panels, conduit,} and trays [see below,]"
