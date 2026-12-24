@@ -42,7 +42,7 @@ from collections import Counter, defaultdict
 from dataclasses import replace
 from difflib import SequenceMatcher
 from pathlib import Path
-from typing import Any, Dict, List, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .text_extraction import (
     SCANS_SKIPPED_NOTE,
@@ -73,6 +73,9 @@ SAME_LINE_OVERLAP = 0.5
 # ...or, sharing no whole word, above this likeness letter by letter.
 SAME_LINE_LETTERS = 0.8
 MAX_LETTER_PAIRS = 4000
+# Two leftover words this long or longer, alike letter by letter, are one
+# word read two ways.
+SAME_WORD_MIN_LETTERS = 3
 # Disagreements kept with a parse. The count is always the full number.
 MAX_DISAGREEMENTS = 100
 ILLEGIBLE = "[illegible]"
@@ -360,16 +363,15 @@ def compare_readings(ocr_text: str, model_text: str) -> List[Dict[str, str]]:
     a_only: List[Tuple[int, int, Token]] = []
     b_only: List[Tuple[int, int, Token]] = []
 
+    # Where the readers have different words in the same place on a line.
+    replaced: List[Tuple[int, int, int, int, List[Token], List[Token]]] = []
+
     for i, j in pairs:
         a_tokens, b_tokens = a_lines[i][1], b_lines[j][1]
         matcher = SequenceMatcher(None, [k for _, k in a_tokens], [k for _, k in b_tokens], autojunk=False)
         for tag, i1, i2, j1, j2 in matcher.get_opcodes():
             if tag == "replace":
-                found.append((j / max(1, len(b_lines)), {
-                    "ocr": " ".join(w for w, _ in a_tokens[i1:i2]),
-                    "model": " ".join(w for w, _ in b_tokens[j1:j2]),
-                    "line": b_lines[j][0],
-                }))
+                replaced.append((i, j, i1, j1, a_tokens[i1:i2], b_tokens[j1:j2]))
             elif tag == "delete":
                 a_only.extend((i, n, a_tokens[n]) for n in range(i1, i2))
             elif tag == "insert":
@@ -381,20 +383,94 @@ def compare_readings(ocr_text: str, model_text: str) -> List[Dict[str, str]]:
         if j not in b_paired:
             b_only.extend((j, n, token) for n, token in enumerate(b_lines[j][1]))
 
-    # 3. Cancel the words that are on both lists, then report the rest.
+    # 3. A reader that runs two printed lines together (a certificate and the
+    # body that issued it, set against the right margin) has the second line's
+    # words where the other reader has the end of the first. Those words are
+    # on the other reader's list as a line nobody matched. That is the same
+    # words on different lines, not a disagreement, and it used to be reported
+    # twice: once as words read differently, once as a line one reader lost.
+    #
+    # So when every word on one side of such a place is on the other reader's
+    # one-sided list, those words are taken off both, and what the other
+    # reader has there is a word only it read. It is all of one side or
+    # nothing, and never both sides, so dates the readers put beside
+    # different jobs are still reported as they were.
+    def held_elsewhere(tokens: List[Token], others: List[Tuple[int, int, Token]]) -> Optional[List[int]]:
+        taken: List[int] = []
+        for token in tokens:
+            hit = next((k for k, entry in enumerate(others) if k not in taken and entry[2][1] == token[1]), None)
+            if hit is None:
+                return None
+            taken.append(hit)
+        return taken
+
+    a_late: List[Tuple[int, int, Token]] = []
+    b_late: List[Tuple[int, int, Token]] = []
+    for i, j, i1, j1, a_part, b_part in replaced:
+        a_hits = held_elsewhere(a_part, b_only)
+        b_hits = held_elsewhere(b_part, a_only)
+        if (a_hits is None) == (b_hits is None):
+            found.append((j / max(1, len(b_lines)), {
+                "ocr": " ".join(w for w, _ in a_part),
+                "model": " ".join(w for w, _ in b_part),
+                "line": b_lines[j][0],
+            }))
+        elif a_hits is not None:
+            for k in sorted(a_hits, reverse=True):
+                del b_only[k]
+            b_late.extend((j, j1 + n, token) for n, token in enumerate(b_part))
+        else:
+            for k in sorted(b_hits, reverse=True):
+                del a_only[k]
+            a_late.extend((i, i1 + n, token) for n, token in enumerate(a_part))
+    a_only.extend(a_late)
+    b_only.extend(b_late)
+
+    # 4. Cancel the words that are on both lists.
     both = Counter(t[1] for _, _, t in a_only) & Counter(t[1] for _, _, t in b_only)
 
-    def one_sided(entries, lines, side: str) -> None:
+    def left_over(entries: List[Tuple[int, int, Token]]) -> List[Tuple[int, int, Token]]:
         budget = Counter(both)
         kept = []
         for line, n, token in sorted(entries):
             if budget[token[1]] > 0:
                 budget[token[1]] -= 1
             else:
-                kept.append((line, n, token[0]))
-        # Neighbouring words on one line are one finding.
+                kept.append((line, n, token))
+        return kept
+
+    a_kept, b_kept = left_over(a_only), left_over(b_only)
+
+    # 5. One word read two ways that the readers also put on different lines
+    # ("IIBA," on a line of its own for one, "IBA," at the end of the line
+    # above for the other) is one disagreement with both readings in it, not
+    # two words each reader is said to have missed. Short words are left
+    # alone: two letters are too few to say they are the same word.
+    close: List[Tuple[float, int, int]] = []
+    if len(a_kept) * len(b_kept) <= MAX_LETTER_PAIRS:
+        for x, (_, _, a_token) in enumerate(a_kept):
+            for y, (_, _, b_token) in enumerate(b_kept):
+                if min(len(a_token[1]), len(b_token[1])) < SAME_WORD_MIN_LETTERS:
+                    continue
+                matcher = SequenceMatcher(None, a_token[1], b_token[1], autojunk=False)
+                if matcher.quick_ratio() >= SAME_LINE_LETTERS and matcher.ratio() >= SAME_LINE_LETTERS:
+                    close.append((-matcher.ratio(), x, y))
+    a_same, b_same = set(), set()
+    for _, x, y in sorted(close):
+        if x not in a_same and y not in b_same:
+            a_same.add(x)
+            b_same.add(y)
+            line = b_kept[y][0]
+            found.append((line / max(1, len(b_lines)), {
+                "ocr": a_kept[x][2][0], "model": b_kept[y][2][0], "line": b_lines[line][0],
+            }))
+
+    # 6. Report what only one reader has. Neighbouring words on one line are
+    # one finding.
+    def one_sided(kept: List[Tuple[int, int, Token]], taken: set, lines, side: str) -> None:
         group: List[Tuple[int, int, str]] = []
-        for entry in kept + [(-1, -1, "")]:
+        rest = [(line, n, token[0]) for at, (line, n, token) in enumerate(kept) if at not in taken]
+        for entry in rest + [(-1, -1, "")]:
             if group and (entry[0] != group[-1][0] or entry[1] != group[-1][1] + 1):
                 line = group[0][0]
                 words = " ".join(w for _, _, w in group)
@@ -406,7 +482,7 @@ def compare_readings(ocr_text: str, model_text: str) -> List[Dict[str, str]]:
                 group = []
             group.append(entry)
 
-    one_sided(a_only, a_lines, "ocr")
-    one_sided(b_only, b_lines, "model")
+    one_sided(a_kept, a_same, a_lines, "ocr")
+    one_sided(b_kept, b_same, b_lines, "model")
     found.sort(key=lambda item: item[0])
     return [entry for _, entry in found]

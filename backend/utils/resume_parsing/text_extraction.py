@@ -59,6 +59,40 @@ MAX_OCR_PAGES = 8
 OCR_DPI = 300
 # Longest side, in pixels, an image is allowed to keep before OCR.
 MAX_IMAGE_SIDE = 4200
+# A phone photograph, set right before OCR reads it (`_set_right`). tesseract
+# loses whole lines of a page shot a few degrees off level or lit unevenly: on
+# a made-up resume photographed 3.5 degrees off level on a desk it read 108 of
+# about 230 words, and the comparison with the hosted model's reading then
+# listed 22 disagreements for a page the model had read correctly. Set right,
+# it read 228 words and 4 disagreements were left (2026-12-23).
+#
+# The tilt is measured at this width, in quarter degrees out to NEAR_TILT and
+# whole degrees beyond it out to MAX_TILT. A turn must beat the level page by
+# TILT_MARGIN, or the page is level and the "best" angle is noise from a
+# shadow or the edge of a desk. A far turn is a large change to the page and
+# needs an unmistakable peak: twice the level page and half again the best
+# near angle.
+TILT_WIDTH = 500
+NEAR_TILT = 5.0
+MAX_TILT = 20.0
+TILT_STEP = 0.25
+TILT_MARGIN = 1.15
+FAR_TILT_MARGIN = 2.0
+FAR_OVER_NEAR = 1.5
+# The paper's brightness differs by more than this many grey levels (of 255)
+# across the picture: a shadow, a dim corner, or a desk around the page.
+UNEVEN_LIGHT = 40
+# A tilt smaller than this is left alone: tesseract reads a flatbed scan half
+# a degree off level as well turned as not (measured on the corpus's scans).
+WORTH_TURNING = 1.0
+# tesseract's confidence, out of 100, in a word it is sure of.
+SURE_WORD = 60.0
+# The reading of the page set right replaces the first only when it holds this
+# many times the words tesseract is sure of. On the corpus's photographs, which
+# tesseract already reads well, the two readings are within a word of each
+# other and one swap lost a date; on the photograph above it was 222 words
+# against 103.
+CLEARLY_MORE = 1.1
 
 SCANS_SKIPPED_NOTE = "some pages are scans and were skipped: OCR is not installed"
 
@@ -662,7 +696,7 @@ def _ocr_words(image: Any) -> Tuple[List[Word], Dict[Tuple[int, int, int], List[
             continue
         left, top = data["left"][i], data["top"][i]
         w = {"x0": float(left), "x1": float(left + data["width"][i]),
-             "top": float(top), "bottom": float(top + data["height"][i]), "text": text}
+             "top": float(top), "bottom": float(top + data["height"][i]), "text": text, "conf": conf}
         words.append(w)
         key = (data["block_num"][i], data["par_num"][i], data["line_num"][i])
         by_line.setdefault(key, []).append(w)
@@ -686,10 +720,131 @@ def _skew(by_line: Dict[Tuple[int, int, int], List[Word]], width: float) -> floa
     return statistics.median(slopes) if len(slopes) >= 3 else 0.0
 
 
+def _ink(image: Any) -> Any:
+    """The page's ink as white on black, at a small working size. Ink is what
+    is darker than the paper around it, so a shadow or a table is not ink."""
+    from PIL import Image, ImageChops, ImageFilter
+
+    small = image.resize((TILT_WIDTH, max(1, round(image.height * TILT_WIDTH / image.width))), Image.BILINEAR)
+    around = small.filter(ImageFilter.GaussianBlur(12))
+    return ImageChops.subtract(around, small).point(lambda v: 255 if v > 40 else 0)
+
+
+def _tilt(image: Any) -> float:
+    """How far the lines of text are from level, as the angle in degrees to
+    turn the picture by. 0.0 for a level page.
+
+    The ink is turned through the range and added up row by row. Lines of
+    text give the sharpest peaks and troughs when they lie flat.
+    """
+    from PIL import Image, ImageStat
+
+    if min(image.size) < 64:
+        return 0.0
+    ink = _ink(image)
+
+    def score(angle: float) -> float:
+        turned = ink.rotate(angle, resample=Image.BILINEAR, fillcolor=0)
+        return ImageStat.Stat(turned.resize((1, turned.height), Image.BOX)).var[0]
+
+    level = score(0.0)
+    best, best_score = 0.0, level
+    steps = int(round(NEAR_TILT / TILT_STEP))
+    for n in range(-steps, steps + 1):
+        s = score(n * TILT_STEP)
+        if s > best_score:
+            best, best_score = n * TILT_STEP, s
+    far, far_score = None, best_score
+    for sign in (-1, 1):
+        for n in range(1, int(round(MAX_TILT - NEAR_TILT)) + 1):
+            s = score(sign * (NEAR_TILT + n))
+            if s > far_score:
+                far, far_score = sign * (NEAR_TILT + n), s
+    if far is not None and far_score >= FAR_TILT_MARGIN * level and far_score >= FAR_OVER_NEAR * best_score:
+        best, best_score = far, far_score
+        for n in range(-3, 4):
+            angle = far + n * TILT_STEP
+            if abs(angle) <= MAX_TILT:
+                s = score(angle)
+                if s > best_score:
+                    best, best_score = angle, s
+    if abs(best) >= MAX_TILT or best_score < TILT_MARGIN * level:
+        return 0.0
+    return best
+
+
+def _paper(image: Any) -> Any:
+    """How bright the paper is around each point of the page, at an eighth of
+    the size: the brightest thing nearby, smoothed."""
+    from PIL import Image, ImageFilter
+
+    small = image.resize((max(1, image.width // 8), max(1, image.height // 8)), Image.BILINEAR)
+    return small.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(6))
+
+
+def _light_is_uneven(paper: Any) -> bool:
+    counts = paper.histogram()
+    total = sum(counts)
+
+    def level_at(share: float) -> int:
+        seen = 0
+        for value, count in enumerate(counts):
+            seen += count
+            if seen >= share * total:
+                return value
+        return 255
+
+    return level_at(0.95) - level_at(0.05) > UNEVEN_LIGHT
+
+
+def _set_right(image: Any) -> Optional[Any]:
+    """A photograph made easier for tesseract: its light evened out and its
+    lines of text turned level. None for a page that is level and evenly lit
+    already, which is every clean scan and screenshot.
+
+    Only the copy OCR reads is changed. No word is touched, and the picture a
+    hosted model is sent (image_reading.py) is the one that was uploaded.
+    """
+    from PIL import Image, ImageChops, ImageOps, ImageStat
+
+    paper = _paper(image)
+    uneven = _light_is_uneven(paper)
+    angle = _tilt(image)
+    if abs(angle) < WORTH_TURNING:
+        angle = 0.0
+    if not uneven and not angle:
+        return None
+    fill = 255
+    if uneven:
+        # Each point against the paper around it: a shadow, a dim corner and
+        # the desk the page lies on all come out white.
+        image = ImageChops.invert(ImageChops.subtract(paper.resize(image.size, Image.BILINEAR), image))
+    else:
+        edge = image.crop((0, 0, image.width, max(1, image.height // 40)))
+        fill = int(ImageStat.Stat(edge).median[0])
+    if angle:
+        # The canvas grows to hold the turned page, so nothing at its edge is lost.
+        image = image.rotate(angle, resample=Image.BICUBIC, expand=True, fillcolor=fill)
+    return ImageOps.autocontrast(image)
+
+
+def _sure_words(words: Sequence[Word]) -> int:
+    return sum(1 for w in words if w.get("conf", 0.0) >= SURE_WORD)
+
+
 def _ocr_image(image: Any, dpi: Optional[int] = None) -> str:
     _require_ocr()
     image = _prepare_image(image)
     words, by_line = _ocr_words(image)
+    # A photograph is read a second time set right, and that reading is kept
+    # only when it is clearly the fuller one. The first reading is how every
+    # picture was read before, so a picture tesseract already read well comes
+    # out exactly as it did.
+    again = _set_right(image)
+    if again is not None:
+        words_again, by_line_again = _ocr_words(again)
+        if _sure_words(words_again) > CLEARLY_MORE * _sure_words(words):
+            image, words, by_line = again, words_again, by_line_again
     if not words:
         return ""
     slope = _skew(by_line, image.width)
