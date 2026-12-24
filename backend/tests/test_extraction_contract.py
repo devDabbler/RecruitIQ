@@ -8,6 +8,7 @@ fixtures whose name/email/phone were extracted perfectly still scored 0%.
 """
 import json
 
+from backend.utils.resume_parsing.contracts.extraction_contract import ANSWER_ONLY_FIELDS
 from backend.utils.resume_parsing.contracts.resume_contract import ResumeV2
 from backend.utils.resume_parsing.extractors.structured_extractor import (
     MODEL_EXCLUDED_FIELDS,
@@ -25,7 +26,9 @@ def test_raw_text_excluded_from_extraction_schema():
 def test_every_other_contract_field_survives():
     """Exclusion must be surgical — dropping a real extraction target would
     silently lower recall instead of raising it."""
-    expected = set(ResumeV2.model_fields) - set(MODEL_EXCLUDED_FIELDS)
+    # The answer also says how many people the file holds, which is about
+    # the file and is not stored on the resume.
+    expected = (set(ResumeV2.model_fields) - set(MODEL_EXCLUDED_FIELDS)) | set(ANSWER_ONLY_FIELDS)
     assert set(extraction_schema()["properties"]) == expected
 
 
