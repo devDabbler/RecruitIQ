@@ -169,6 +169,129 @@ def test_a_picture_without_ocr_fails_clearly(monkeypatch):
         assert "scan or a photo" in str(err.value)
 
 
+# ------------------------------------------------------------ photographs --
+
+DESK = 70
+
+
+def _drawn_page(width=1000, height=1300):
+    """A white page with lines of 'text': rows of short dark bars, a bullet
+    list and headings. Drawn, so these tests need no OCR."""
+    from PIL import Image, ImageDraw
+
+    page = Image.new("L", (width, height), 255)
+    draw = ImageDraw.Draw(page)
+    y = 90
+    for row in range(48):
+        x, end = 90, (880 if row % 7 else 420)
+        while x < end:
+            w = 22 + (row * 7 + x) % 46
+            draw.rectangle((x, y, min(x + w, end), y + 11), fill=25)
+            x += w + 12
+        y += 24 if row % 7 else 40
+    return page
+
+
+def _photographed(page, tilt=0.0, shadow=1.0, desk=True):
+    """The page as a phone would take it: lying on a dark desk, turned by
+    `tilt` degrees, and darker towards one side by `shadow`."""
+    from PIL import Image, ImageEnhance
+
+    back = DESK if desk else 255
+    photo = Image.new("L", (int(page.width * 1.3), int(page.height * 1.25)), back)
+    turned = page.convert("L").rotate(tilt, expand=True, fillcolor=back, resample=Image.BICUBIC)
+    photo.paste(turned, ((photo.width - turned.width) // 2, (photo.height - turned.height) // 2))
+    if shadow < 1.0:
+        shade = Image.linear_gradient("L").rotate(90).resize(photo.size)
+        photo = Image.composite(photo, ImageEnhance.Brightness(photo).enhance(shadow), shade)
+    return photo
+
+
+def test_a_level_evenly_lit_page_is_left_exactly_as_it_is():
+    """A clean scan or a screenshot is read once, the way it always was."""
+    page = _drawn_page()
+    assert tx._tilt(page) == 0.0
+    assert not tx._light_is_uneven(tx._paper(page))
+    assert tx._set_right(page) is None
+
+
+@pytest.mark.parametrize("tilt", [-14.0, -6.0, -3.5, 2.0, 9.0, 18.0])
+def test_the_tilt_of_a_photographed_page_is_measured(tilt):
+    found = tx._tilt(_photographed(_drawn_page(), tilt=tilt))
+    # The angle to turn the picture by is the opposite of the way it lies.
+    assert abs(found + tilt) <= 1.0, found
+
+
+def test_a_shadow_or_a_desk_is_not_taken_for_a_tilt():
+    assert tx._tilt(_photographed(_drawn_page(), tilt=0.0, shadow=0.5)) == 0.0
+
+
+def test_a_flatbed_scan_half_a_degree_off_is_not_turned():
+    scan = _photographed(_drawn_page(), tilt=0.5, desk=False)
+    assert tx._set_right(scan) is None
+
+
+def test_a_page_set_right_is_level_and_evenly_lit():
+    photo = _photographed(_drawn_page(), tilt=6.0, shadow=0.5)
+    assert tx._light_is_uneven(tx._paper(photo))
+    again = tx._set_right(photo)
+    assert again is not None
+    assert abs(tx._tilt(again)) < tx.WORTH_TURNING
+    # The desk and the shadow are gone: what is left around the ink is white.
+    assert not tx._light_is_uneven(tx._paper(again))
+    # Turning grew the canvas, so nothing at the edge of the page was lost.
+    assert again.width >= photo.width and again.height >= photo.height
+
+
+def _reading(count, sure):
+    words = [{"x0": 10.0 + 40 * (i % 10), "x1": 40.0 + 40 * (i % 10), "top": 20.0 * (i // 10),
+              "bottom": 20.0 * (i // 10) + 12, "text": f"w{i}", "conf": 95.0 if i < sure else 20.0}
+             for i in range(count)]
+    return words, {}
+
+
+@pytest.mark.parametrize("sure_again, kept", [(104, "first"), (110, "first"), (111, "again"), (220, "again")])
+def test_the_second_reading_is_kept_only_when_it_is_clearly_fuller(monkeypatch, sure_again, kept):
+    """A picture tesseract already reads well must come out as it always
+    did: on the corpus's photographs the two readings are a word apart, and
+    swapping them lost a date."""
+    readings = iter([_reading(120, 100), _reading(230, sure_again)])
+    monkeypatch.setattr(tx, "ocr_available", lambda: True)
+    monkeypatch.setattr(tx, "_ocr_words", lambda image: next(readings))
+    text = tx._ocr_image(_photographed(_drawn_page(), tilt=6.0))
+    assert len(text.split()) == (120 if kept == "first" else 230)
+
+
+def test_a_level_page_is_read_once(monkeypatch):
+    calls = []
+    monkeypatch.setattr(tx, "ocr_available", lambda: True)
+    monkeypatch.setattr(tx, "_ocr_words", lambda image: calls.append(1) or _reading(50, 50))
+    tx._ocr_image(_drawn_page())
+    assert len(calls) == 1
+
+
+@needs_ocr
+@pytest.mark.parametrize("tilt, shadow, desk", [(9.0, 0.6, True), (-6.0, 0.8, True), (0.0, 0.6, False)],
+                         ids=["tilted-and-shadowed", "tilted", "level-with-a-shadow"])
+def test_a_phone_photograph_off_level_or_in_shadow_is_read(monkeypatch, tilt, shadow, desk):
+    """What this is for: tesseract lost most of a page photographed a few
+    degrees off level, and every line it lost was then reported as a place
+    where the two readers of a photograph disagree."""
+    entry = next(m for m in MANIFEST if m["variant"] == "pdf_single")
+    page = tx.render_pdf_pages(FILES / entry["file"], [0], 150)[0]
+    photo = _photographed(page, tilt=tilt, shadow=shadow, desk=desk)
+
+    right, total, counts = _facts(tx._ocr_image(photo), entry["persona"])
+    assert right / total >= 0.85, counts
+    for field in ("titles", "employers"):
+        assert counts[field][0] == counts[field][1], counts
+
+    # And it is the setting right that does it.
+    monkeypatch.setattr(tx, "_set_right", lambda image: None)
+    as_before, _, _ = _facts(tx._ocr_image(photo), entry["persona"])
+    assert as_before < right
+
+
 # ------------------------------------------------------------ normalising --
 
 def test_normalize_never_changes_a_word():
