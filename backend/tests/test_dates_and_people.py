@@ -66,6 +66,10 @@ def test_a_position_keeps_its_own_dates_not_its_clients():
     """Several roles under one client, the client's whole span on one line
     and each role's own dates on the next: two roles took the client's."""
     assert "its own dates, never the dates that cover them all" in PROMPT
+    # The line over them (a client and its span, a service branch and a
+    # rank) is not one more job. Said after the corpus run in which a
+    # veteran's rank line came back as a fourth job.
+    assert "The line that covers them is not a position: never make an entry of it" in PROMPT
 
 
 def test_no_word_for_a_current_job_is_made_up():
