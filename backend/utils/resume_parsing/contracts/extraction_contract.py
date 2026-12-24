@@ -209,7 +209,17 @@ def _objects(value: Any, key: str = "name") -> Any:
     return value
 
 
+# What the reader is asked about the FILE, not about the person. These are
+# part of the answer and are not fields of a stored resume.
+ANSWER_ONLY_FIELDS = ("people_count",)
+
+
 class ExtractionContract(_Answer):
+    # How many people's resumes the text holds, as the reader counts them.
+    # None when it did not say. A file of two people came back as one
+    # resume holding both people's jobs, and comparing that with the file
+    # passes it: every value is in the file. Only the reader can tell.
+    people_count: Optional[int] = None
     personal_info: PersonalInfoAnswer = Field(default_factory=PersonalInfoAnswer)
     experience: List[ExperienceAnswer] = Field(default_factory=list)
     education: List[EducationAnswer] = Field(default_factory=list)
@@ -219,6 +229,17 @@ class ExtractionContract(_Answer):
     languages: List[LanguageAnswer] = Field(default_factory=list)
     military: List[MilitaryAnswer] = Field(default_factory=list)
     other_sections: List[OtherSectionAnswer] = Field(default_factory=list)
+
+    @field_validator("people_count", mode="before")
+    @classmethod
+    def _people(cls, value: Any) -> Any:
+        if isinstance(value, bool):
+            return None
+        if isinstance(value, (int, float)):
+            return int(value) if value >= 1 else None
+        if isinstance(value, str) and value.strip().isdigit():
+            return int(value.strip()) or None
+        return None
 
     @field_validator("personal_info", mode="before")
     @classmethod

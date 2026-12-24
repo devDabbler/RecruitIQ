@@ -143,10 +143,12 @@ class ResumeParser:
             # Primary: LLM structured extraction via the provider chain
             # ----------------------------------------------------------------
             resume_data: Optional[ResumeData] = None
+            people_count: Optional[int] = None
             try:
                 llm_result = await self.structured_extractor.extract(text, file_path)
                 if llm_result and isinstance(llm_result, dict):
                     resume_data = resume_from_extraction(llm_result, text)
+                    people_count = llm_result.get("people_count")
                     # The comparison is CPU work; keep it off the event loop.
                     first_look = await asyncio.to_thread(check_fidelity, resume_data.to_dict(), text)
                     if _is_fabricated(first_look):
@@ -186,6 +188,11 @@ class ResumeParser:
                 report = await asyncio.to_thread(check_fidelity, resume_data.to_dict(), text)
                 report["source"] = source
                 report["read_method"] = extracted.method
+                # How many people's resumes the reader says the file holds
+                # (None: it did not say, or the backup readers were used).
+                # More than one means the result may mix people, which the
+                # comparison above cannot see.
+                report["people_count"] = people_count if source == "ai" else None
                 report["read_notes"] = list(extracted.notes)
                 # Who read the pages that are pictures ([] when there are
                 # none), and every word two readers disagree on. One reader
