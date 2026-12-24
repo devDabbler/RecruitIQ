@@ -1163,14 +1163,27 @@ def _projects_under_a_job(places: _Places, resume: Dict[str, Any]) -> List[Dict[
 
 def _military_under_education(page: _Page, resume: Dict[str, Any]) -> List[Dict[str, Any]]:
     """A military entry whose every line stands, on the page, under the
-    Education heading."""
+    Education heading: a course, or a school given by name only, printed
+    as service. Its branch, rank and title are looked at as well as its
+    lists, since a school's name can be put in any of them."""
     found = []
+    # A school's name in capitals on a line of its own looks like a heading.
+    # A line that holds a school or degree the result lists under education
+    # is not one.
+    schooling: Set[int] = set()
+    for entry in resume.get("education") or []:
+        for name in ("institution", "degree"):
+            for hit in page.hits(_text(entry.get(name)) if isinstance(entry, dict) else ""):
+                schooling.update(range(page.row_of[hit[0]], page.row_of[hit[1] - 1] + 1))
 
-    def section(place: int) -> str:
-        """The heading a place stands under. Any line on the way up that
-        reads like a heading and names the forces ("Military training",
-        "Army schools:") is taken for the heading, whatever its letters."""
-        for row in range(page.row_of[place], -1, -1):
+    def section(place: int, own: Set[int]) -> str:
+        """The heading a place stands under, looking up from the line above
+        it and past the entry's own lines. Any line on the way that reads
+        like a heading and names the forces ("Military training", "Army
+        schools:") is taken for the heading, whatever its letters."""
+        for row in range(page.row_of[place] - 1, -1, -1):
+            if row in schooling or row in own:
+                continue
             if page.is_heading(row) or (page.may_be_heading(row) and _OF_THE_FORCES & set(_norm(page.row_text(row)).split())):
                 return page.row_text(row).rstrip(":").strip()
         return ""
@@ -1178,11 +1191,14 @@ def _military_under_education(page: _Page, resume: Dict[str, Any]) -> List[Dict[
     for index, entry in enumerate(resume.get("military") or []):
         if not isinstance(entry, dict):
             continue
-        title = _text(entry.get("title"))
-        texts = [title] if len(_norm(title).split()) >= 2 else []
+        # One word ("Army") is on too many lines to say where it came from.
+        texts = [_text(entry.get(name)) for name in ("title", "branch", "rank")]
         for name in ("responsibilities", "awards", "training", "deployments"):
-            texts += [line for _n, line in _lines_of(entry.get(name)) if len(_norm(line).split()) >= 3]
-        over = [section(lo) for text in texts for lo, _hi in page.hits(text)]
+            texts += [line for _n, line in _lines_of(entry.get(name))]
+        texts = [text for text in texts if len(_norm(text).split()) >= 2 and page.hits(text)]
+        hits = [hit for text in texts for hit in page.hits(text)]
+        own = {row for hit in hits for row in range(page.row_of[hit[0]], page.row_of[hit[1] - 1] + 1)}
+        over = [section(lo, own) for lo, _hi in hits]
         words = [set(_norm(heading).split()) for heading in over]
         if not over or not all({"education", "academic"} & w and not (_OF_THE_FORCES | {"training"}) & w for w in words):
             continue

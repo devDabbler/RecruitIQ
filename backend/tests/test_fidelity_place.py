@@ -678,3 +678,39 @@ def test_a_heading_in_ordinary_letters_over_the_projects_is_still_a_heading(head
     said = {"personal_info": {"name": "Dana Whitfield"}, "experience": copy.deepcopy(PROJECT_JOBS),
             "projects": copy.deepcopy(PROJECTS[:2])}
     assert report_of(said, text)["under_wrong_heading"] == []
+
+
+# ------------------------------- a school by name only, printed as service --
+
+def school_as_service(field, capitals, heading=None):
+    """Education lists two schools. The second is a name on a line of its
+    own, set like the first school's name, with no degree, dates or place.
+    The result keeps one school and prints the other as a military entry."""
+    first, second = "Lakeshore Technical College", "Northgate Career Institute"
+    shown = (lambda name: name.upper()) if capitals else (lambda name: name)
+    lines = ["Dana Whitfield", "EXPERIENCE", "Shift Supervisor | Harborline Freight | Mar 2019 - Present",
+             "- Ran the night shift for a cross-dock of forty people",
+             "EDUCATION", shown(first), "Associate of Applied Science, Logistics, 2015"]
+    lines += ([heading] if heading else []) + [shown(second)]
+    text = "\n".join(lines)
+    said = {"personal_info": {"name": "Dana Whitfield"}, "experience": copy.deepcopy(PROJECT_JOBS[:1]),
+            "education": [{"institution": first, "degree": "Associate of Applied Science", "field_of_study": "Logistics",
+                           "end_date": "2015"}],
+            "military": [{field: second}]}
+    resume = built(said, text)
+    assert [entry.get(field) for entry in resume["military"]] == [second]
+    return check_fidelity(resume, text)
+
+
+@pytest.mark.parametrize("field", ["title", "branch", "rank"])
+@pytest.mark.parametrize("capitals", [True, False], ids=["capitals", "ordinary letters"])
+def test_a_school_named_on_a_line_of_its_own_and_printed_as_military_service_is_reported(field, capitals):
+    report = school_as_service(field, capitals)
+    assert old_keys_are_clean(report), report
+    assert [(m["label"], m["found_under"], m["values"], m["fields"]) for m in report["under_wrong_heading"]] == [
+        ("Military service", "EDUCATION", ["Northgate Career Institute"], ["military[0]"])]
+
+
+@pytest.mark.parametrize("heading", ["MILITARY SERVICE", "DEPLOYMENTS", "Service schools"])
+def test_the_same_name_under_a_heading_of_its_own_is_left_alone(heading):
+    assert school_as_service("title", True, heading=heading)["under_wrong_heading"] == []
