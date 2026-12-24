@@ -11,6 +11,33 @@ from typing import Dict, Any
 logger = logging.getLogger(__name__)
 
 
+def _without_trailing_commas(text: str) -> str:
+    """``text`` with every comma that stands before a closing bracket removed,
+    outside strings only: a comma inside a value is the writer's own."""
+    out = []
+    in_string = escaped = False
+    for char in text:
+        if in_string:
+            out.append(char)
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+        elif char in "}]":
+            at = len(out) - 1
+            while at >= 0 and out[at].isspace():
+                at -= 1
+            if at >= 0 and out[at] == ",":
+                del out[at]
+        out.append(char)
+    return "".join(out)
+
+
 def _try_strict_parse(text: str):
     """Return the parsed dict if `text` is already valid JSON, else None.
 
@@ -65,6 +92,13 @@ def extract_json_from_llm_response(response_text: str) -> Dict[str, Any]:
     # longest *inner* match — silently returning one experience entry instead of
     # the whole resume. Found by evals 2026-08-27.
     parsed = _try_strict_parse(response_text)
+    if parsed is not None:
+        return parsed
+
+    # The commonest slip of a capable model is a comma before a closing
+    # bracket. Mend that alone and try again before anything heavier: the
+    # heuristics below can return a fragment of a full, correct answer.
+    parsed = _try_strict_parse(_without_trailing_commas(response_text))
     if parsed is not None:
         return parsed
 

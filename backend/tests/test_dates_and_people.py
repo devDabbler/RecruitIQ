@@ -86,6 +86,11 @@ def test_the_reader_is_asked_how_many_people_the_file_holds():
     # Asked last, after the resume has been copied, and shown last.
     assert OUTPUT_SHAPE.rstrip().rstrip("}").rstrip().endswith('"people_count": 1')
     assert '15. Last, in "people_count"' in PROMPT
+    # And it is last in the answer format the provider is given. With it
+    # first there and last in the sketch, the model wrote it first and then
+    # ended its answer on a comma, waiting to write it again: not valid, and
+    # the whole answer was thrown away. 4 of 46 corpus files in one run.
+    assert list(ExtractionContract.model_json_schema()["properties"])[-1] == "people_count"
     # A referee or the writer of a recommendation is not a second resume,
     # and what they wrote is still copied.
     assert "is not a second person" in PROMPT and "copied like the rest" in PROMPT

@@ -215,11 +215,6 @@ ANSWER_ONLY_FIELDS = ("people_count",)
 
 
 class ExtractionContract(_Answer):
-    # How many people's resumes the text holds, as the reader counts them.
-    # None when it did not say. A file of two people came back as one
-    # resume holding both people's jobs, and comparing that with the file
-    # passes it: every value is in the file. Only the reader can tell.
-    people_count: Optional[int] = None
     personal_info: PersonalInfoAnswer = Field(default_factory=PersonalInfoAnswer)
     experience: List[ExperienceAnswer] = Field(default_factory=list)
     education: List[EducationAnswer] = Field(default_factory=list)
@@ -229,6 +224,13 @@ class ExtractionContract(_Answer):
     languages: List[LanguageAnswer] = Field(default_factory=list)
     military: List[MilitaryAnswer] = Field(default_factory=list)
     other_sections: List[OtherSectionAnswer] = Field(default_factory=list)
+    # How many people's resumes the text holds, as the reader counts them.
+    # None when it did not say. A file of two people came back as one
+    # resume holding both people's jobs, and comparing that with the file
+    # passes it: every value is in the file. Only the reader can tell.
+    # Asked last and kept last, here and in the sketch the model is shown
+    # (OUTPUT_SHAPE): the two must agree on where it goes.
+    people_count: Optional[int] = None
 
     @field_validator("people_count", mode="before")
     @classmethod
