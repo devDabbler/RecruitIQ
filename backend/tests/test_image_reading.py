@@ -157,6 +157,44 @@ def test_an_illegible_mark_shows_up_against_the_word_ocr_read():
     assert [(d["ocr"], d["model"]) for d in found] == [("Welder,", "[illegible],")]
 
 
+def test_two_lines_run_together_by_one_reader_are_reported_once():
+    """OCR lost the "I" and ran the issuer, set against the right margin,
+    into the certificate's line. The model has the issuer on a line of its
+    own. That used to be two findings: "I" against "Scrum.org, 2020", and
+    "Scrum.org, 2020" as a line OCR never read."""
+    ocr = "Certifications\nProfessional Scrum Master Scrum.org, 2020\nOhio University"
+    model = "Certifications\nProfessional Scrum Master I\nScrum.org, 2020\nOhio University"
+    assert compare_readings(ocr, model) == [
+        {"ocr": "", "model": "I", "line": "Professional Scrum Master I"},
+    ]
+
+
+def test_one_word_read_two_ways_on_different_lines_is_one_disagreement():
+    """"IIBA," on its own line for the model, "IBA," at the end of the line
+    above for OCR: one word, two readings, both shown."""
+    ocr = "Certified Business Analysis Professional (CBAP) IBA, 2019\nOhio University"
+    model = "Certified Business Analysis Professional (CBAP)\nIIBA, 2019\nOhio University"
+    assert compare_readings(ocr, model) == [
+        {"ocr": "IBA,", "model": "IIBA,", "line": "IIBA, 2019"},
+    ]
+
+
+def test_dates_the_readers_put_beside_different_jobs_are_still_two_disagreements():
+    ocr = "Analyst at Northwind 2019\nManager at Contoso 2020"
+    model = "Analyst at Northwind 2020\nManager at Contoso 2019"
+    found = compare_readings(ocr, model)
+    assert [(d["ocr"], d["model"]) for d in found] == [("2019", "2020"), ("2020", "2019")]
+
+
+def test_short_words_one_reader_each_saw_are_not_joined_into_one():
+    """Two letters are too few to call two leftovers the same word."""
+    ocr = "Led the migration\nto"
+    model = "Led the migration\nTX"
+    found = compare_readings(ocr, model)
+    assert {"ocr": "to", "model": "", "line": "to"} in found
+    assert {"ocr": "", "model": "TX", "line": "TX"} in found
+
+
 @needs_ocr
 @pytest.mark.parametrize("entry", PICTURE_FILES, ids=[m["file"] for m in PICTURE_FILES])
 def test_real_ocr_against_the_true_text_disagrees_on_a_few_words_only(entry):
