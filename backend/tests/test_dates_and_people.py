@@ -70,6 +70,10 @@ def test_a_position_keeps_its_own_dates_not_its_clients():
     # rank) is not one more job. Said after the corpus run in which a
     # veteran's rank line came back as a fourth job.
     assert "The line that covers them is not a position: never make an entry of it" in PROMPT
+    # What is written under that line for the whole period is not dropped
+    # with it. Read against real resumes, a file that describes each
+    # employer above its dated roles lost those nine lines.
+    assert 'put it, in its place, in the "responsibilities" of the first position listed under the line' in PROMPT
 
 
 def test_no_word_for_a_current_job_is_made_up():
