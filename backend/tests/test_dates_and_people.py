@@ -79,10 +79,29 @@ def test_no_word_for_a_current_job_is_made_up():
 # ----------------------------------------------------------------- people --
 
 def test_the_reader_is_asked_how_many_people_the_file_holds():
-    assert '"people_count": 1' in OUTPUT_SHAPE
-    assert '"people_count"' in PROMPT and "only the first person" in PROMPT
-    # Referees and the authors of recommendations are not a second resume.
-    assert "referees" in PROMPT
+    # Asked last, after the resume has been copied, and shown last.
+    assert OUTPUT_SHAPE.rstrip().rstrip("}").rstrip().endswith('"people_count": 1')
+    assert '15. Last, in "people_count"' in PROMPT
+    # A referee or the writer of a recommendation is not a second resume,
+    # and what they wrote is still copied.
+    assert "is not a second person" in PROMPT and "copied like the rest" in PROMPT
+
+
+def test_the_count_does_not_tell_the_reader_to_leave_anything_out():
+    """The first wording said to transcribe only the first person and take
+    nothing from anyone else. Read against real resumes it cost a long
+    summary nine tenths of its text and a site profile its recommendations,
+    on every read. The count is a question about the file; what to do with
+    a file of two people is for the caller."""
+    assert "only the first person" not in PROMPT and "take nothing" not in PROMPT
+
+
+def test_the_summary_is_copied_whole():
+    """No rule said what to do with the summary. A long one, or one written
+    as bullets, was kept or cut to its first lines depending on what else
+    the rules said: 5,000 letters in one reading, 140 in the next."""
+    assert 'is copied whole into "summary"' in PROMPT
+    assert "Never shorten it and never keep only its first lines" in PROMPT
 
 
 def test_the_count_is_read_as_a_number_however_it_is_written():

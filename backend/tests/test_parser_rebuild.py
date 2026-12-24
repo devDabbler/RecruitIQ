@@ -241,8 +241,9 @@ def test_prompt_asks_for_a_copy_and_carries_no_schema():
     # The rules themselves have grown as sections gained a place in the
     # answer (skill headings, projects' bullets, other sections). The limit
     # is a tripwire for a schema creeping back in, not a budget for rules.
-    # Raised from 7000 when the rules on dates and on a file of several people were added.
-    assert len(prompt) < 8000
+    # Raised from 7000 when the rules on dates and on a file of several people
+    # were added, and to 8500 with the rule that the summary is copied whole.
+    assert len(prompt) < 8500
     # Every list the result keeps is sketched, so a small model does not skip it.
     for key in ("responsibilities", "start_date", "end_date", "skills", "email", "phone"):
         assert f'"{key}"' in prompt
