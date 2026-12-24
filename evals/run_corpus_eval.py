@@ -143,6 +143,9 @@ class _PerfectModel:
         return json.dumps(perfect_answer(self.truth))
 
 
+PLACE_KEYS = ("lost_from_headings", "under_wrong_heading", "taken_from_elsewhere")
+
+
 def check_stats(result: Optional[Dict[str, Any]], truth: Dict[str, Any]) -> Optional[Dict[str, int]]:
     """How the parser's own fidelity check did on this file, judged against
     the persona: which wrong values it flagged, which it let through, and how
@@ -155,7 +158,10 @@ def check_stats(result: Optional[Dict[str, Any]], truth: Dict[str, Any]) -> Opti
     mine = check_fidelity(result, raw, detail=True)
     real = check_fidelity(result, layout.canonical_text(truth), detail=True)
     stats = {"values": 0, "wrong": 0, "caught": 0, "slipped": 0, "false_alarms": 0,
-             "missing_flags": len(mine["missing"])}
+             "missing_flags": len(mine["missing"]),
+             # Findings about where things stand. With the perfect model the
+             # answer is right, so every one of these is a false alarm.
+             **{key: len(mine.get(key) or []) for key in PLACE_KEYS}}
     for a, b in zip(mine["items"], real["items"]):
         if a["kind"] == "skill":
             continue
@@ -363,7 +369,8 @@ def _sum_checks(files: List[Dict[str, Any]]) -> Optional[Dict[str, int]]:
     checks = [f["check"] for f in files if f.get("check")]
     if not checks:
         return None
-    return {k: sum(c[k] for c in checks) for k in checks[0]}
+    # A run recorded before a count existed does not have it.
+    return {k: sum(c[k] for c in checks) for k in checks[0] if all(k in c for c in checks)}
 
 
 def _cost(run_data: Dict[str, Any]) -> Dict[str, Any]:
@@ -548,6 +555,24 @@ def write_report() -> None:
             "| Flags on values that were right | " + " | ".join(cell(t, lambda c: str(c["false_alarms"])) for t in totals) + " |",
             "| Original lines flagged as missing | " + " | ".join(cell(t, lambda c: str(c["missing_flags"])) for t in totals) + " |",
         ]
+        place_rows = (("lost_from_headings", "Pieces of a job's heading the job does not keep"),
+                      ("under_wrong_heading", "Bullets and entries under the wrong job or heading"),
+                      ("taken_from_elsewhere", "Values given to an entry from elsewhere in the file"))
+        if any(t["check"] and key in t["check"] for t in totals for key, _label in place_rows):
+            lines += [
+                "",
+                "The check also looks at where things stand on the page. These",
+                "findings are counted on their own: one finding can cover several",
+                "values. In a `perfect-model` run the answer is right, so each one",
+                "is a false alarm. Runs recorded before these checks existed show",
+                "\"not run\".",
+                "",
+                "| | " + " | ".join(names) + " |",
+                "|" + "---|" * (len(names) + 1),
+            ]
+            for key, label in place_rows:
+                lines.append(f"| {label} | " + " | ".join(
+                    str(t["check"][key]) if t["check"] and key in t["check"] else "not run" for t in totals) + " |")
 
     lines += [
         "",
