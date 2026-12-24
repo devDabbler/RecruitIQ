@@ -22,7 +22,10 @@ FABRICATED_SHARE = 0.5
 
 def _is_fabricated(report: dict) -> bool:
     checked = report["checked"]
-    return checked >= 8 and len(report["not_found"]) / checked > FABRICATED_SHARE
+    # A value the check ran out of room to look for ("searched": False) is
+    # not known to be made up, so it does not count towards the share.
+    not_there = [entry for entry in report["not_found"] if entry.get("searched") is not False]
+    return checked >= 8 and len(not_there) / checked > FABRICATED_SHARE
 
 logger = logging.getLogger(__name__)
 

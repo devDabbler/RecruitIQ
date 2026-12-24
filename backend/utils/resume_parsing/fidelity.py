@@ -65,6 +65,39 @@ COVERED_THRESHOLD = 0.7
 # something else on the page.
 DATE_WINDOW = 300
 
+# A value that is not on the page word for word is looked for in its closest
+# wording. The full search compares it, letter by letter, with every stretch
+# of the page that starts on one of its words. That is right and affordable
+# for a job title on a short page. For a paragraph of a thousand letters on a
+# long page it took an hour, so the search is given room, in milliseconds as
+# worked out from the sizes involved (not measured, so the same resume gets
+# the same report on any machine):
+#
+# * a full search is made while it fits in FULL_SEARCH_ONE_MS and the full
+#   searches of one check fit in FULL_SEARCH_MS together;
+# * otherwise a shorter search is made: the few places that share the most
+#   words with the value, lined up word by word;
+# * once all the searches of one check have used SEARCH_MS, no more are
+#   made. A value is then reported as not found, marked "searched": False,
+#   and the report counts them in "search_cut_short".
+FULL_SEARCH_ONE_MS = 120
+FULL_SEARCH_MS = 300
+SEARCH_MS = 1000
+# What one comparison costs: by letters, for each pair of letters; by words,
+# for each word of the value; and for each word of the page passed over.
+_LETTER_PAIR_MS = 30e-6
+_WORD_MS = 4e-3
+_PAGE_WORD_MS = 6e-4
+# The shorter search looks at this many places. A value up to SMALL_LETTERS
+# long is compared by letters at each of them and has its edges settled by
+# letters. A longer one, up to SCORED_LETTERS, gets its final score by
+# letters at the best two. Longer still, it is scored by the words that
+# line up, each counted at its length.
+SHORT_SEARCH_PLACES = 6
+SHORT_SEARCH_FINE = 2
+SMALL_LETTERS = 80
+SCORED_LETTERS = 600
+
 _MONTHS = {
     "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
     "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
@@ -165,6 +198,12 @@ class _Source:
         self.squashed = re.sub(r"\s+", "", self.text.lower())
         self.dates, self.years = _dates_in(self.text)
         self.has_present = bool(_PRESENT_RE.search(self.text))
+        # Room left for the searches for a closest wording, and how many
+        # were not made for want of it.
+        self.full_left = float(FULL_SEARCH_MS)
+        self.search_left = float(SEARCH_MS)
+        self.cut_short = 0
+        self._joined: Optional[str] = None
         self.date_mentions = _date_mentions(self.text)
 
     def find(self, value: Any) -> List[int]:
@@ -224,7 +263,8 @@ class _Source:
 
     def closest(self, value: str) -> Tuple[float, str]:
         """Best-matching stretch of the original for a value that is not in it
-        word for word: (similarity, the original wording)."""
+        word for word: (similarity, the original wording). When there is no
+        room left to search, (0.0, "") and ``cut_short`` goes up by one."""
         want = _norm(value).split()
         if not want or not self.tokens:
             return 0.0, ""
@@ -234,32 +274,55 @@ class _Source:
         want_set = set(want)
         # Enough shared words to be worth a search, or the same letters with
         # the spaces in different places ("Bright Path" for "BrightPath").
-        respaced = "".join(want) in self.norm.replace(" ", "")
+        if self._joined is None:
+            self._joined = self.norm.replace(" ", "")
+        respaced = "".join(want) in self._joined
         if len(want_set & self.vocab) / len(want_set) < 0.4 and not respaced:
             return 0.0, ""
         want_text = " ".join(want)
-        best = (0.0, 0, 0)
         n = len(want)
         sizes = sorted({max(1, n - max(1, n // 4)), n, n + max(1, n // 4)})
-        # Only start a window where at least one of its words is wanted.
-        starts = [i for i, tok in enumerate(self.tokens) if tok in want_set]
-        if respaced:
-            joined = "".join(want)
-            starts += [i for i, tok in enumerate(self.tokens) if len(tok) >= 3 and tok in joined]
-        seen_starts = set()
-        for anchor in starts:
-            for back in (0, 1, 2):
-                start = anchor - back
-                if start < 0 or start in seen_starts:
+        pair = len(want_text) ** 2 * _LETTER_PAIR_MS
+        room = min(FULL_SEARCH_ONE_MS, self.full_left, self.search_left)
+        # At least one window in three of those a full search would make,
+        # counted without listing them: enough to rule most of them out.
+        if (sum(len(self.where.get(word, ())) for word in want_set) * len(sizes) + 77) * pair <= room or respaced:
+            # Only start a window where at least one of its words is wanted.
+            anchors = [i for i, tok in enumerate(self.tokens) if tok in want_set]
+            if respaced:
+                joined = "".join(want)
+                anchors += [i for i, tok in enumerate(self.tokens) if len(tok) >= 3 and tok in joined]
+            starts: List[int] = []
+            seen_starts: Set[int] = set()
+            for anchor in anchors:
+                for back in (0, 1, 2):
+                    start = anchor - back
+                    if start >= 0 and start not in seen_starts:
+                        seen_starts.add(start)
+                        starts.append(start)
+            full = (len(starts) * len(sizes) + 77) * pair
+            if full <= room:
+                self.full_left -= full
+                self.search_left -= full
+                return self._full_search(want_text, starts, sizes)
+        short = len(self.tokens) * _PAGE_WORD_MS + SHORT_SEARCH_PLACES * n * _WORD_MS
+        if short > self.search_left:
+            self.cut_short += 1
+            return 0.0, ""
+        self.search_left -= short
+        return self._short_search(want, want_text, respaced)
+
+    def _full_search(self, want_text: str, starts: Sequence[int], sizes: Sequence[int]) -> Tuple[float, str]:
+        """Every stretch that starts on a word of the value, by letters."""
+        best = (0.0, 0, 0)
+        for start in starts:
+            for size in sizes:
+                window = self.tokens[start:start + size]
+                if not window:
                     continue
-                seen_starts.add(start)
-                for size in sizes:
-                    window = self.tokens[start:start + size]
-                    if not window:
-                        continue
-                    score = SequenceMatcher(None, want_text, " ".join(window), autojunk=False).ratio()
-                    if score > best[0]:
-                        best = (score, start, min(start + size, len(self.tokens)))
+                score = SequenceMatcher(None, want_text, " ".join(window), autojunk=False).ratio()
+                if score > best[0]:
+                    best = (score, start, min(start + size, len(self.tokens)))
         score, start, stop = best
         if not score:
             return 0.0, ""
@@ -270,8 +333,132 @@ class _Source:
                 trial = SequenceMatcher(None, want_text, " ".join(self.tokens[lo:hi]), autojunk=False).ratio()
                 if trial > score:
                     score, start, stop = trial, lo, hi
-        snippet = self.text[self.spans[start][0]:self.spans[stop - 1][1]]
-        return score, re.sub(r"\s+", " ", snippet).strip()
+        return score, self._wording(start, stop)
+
+    def _wording(self, start: int, stop: int) -> str:
+        return re.sub(r"\s+", " ", self.text[self.spans[start][0]:self.spans[stop - 1][1]]).strip()
+
+    def _short_search(self, want: List[str], want_text: str, respaced: bool) -> Tuple[float, str]:
+        """The places that share the most words with the value, each lined up
+        with it word by word. Far cheaper than the full search, and it finds
+        the same stretch whenever the value is the page's wording with words
+        changed, dropped or added. What it can miss is a value whose words
+        are mostly different ones from the page's."""
+        n, total = len(want), len(self.tokens)
+        pad = max(2, n // 4)
+        # How many of the value's words each stretch holds. A stretch is a
+        # little longer than the value, so a value that left a word out
+        # still has all its words in one.
+        reach = n + max(1, n // 4)
+        need: Dict[str, int] = {}
+        for word in want:
+            need[word] = need.get(word, 0) + 1
+        have: Dict[str, int] = {}
+        shared = 0
+        scored: List[Tuple[int, int]] = []
+        for i, token in enumerate(self.tokens):
+            if token in need:
+                have[token] = have.get(token, 0) + 1
+                shared += have[token] <= need[token]
+            if i >= reach and self.tokens[i - reach] in need:
+                gone = self.tokens[i - reach]
+                shared -= have[gone] <= need[gone]
+                have[gone] -= 1
+            if shared and (i >= reach - 1 or i == total - 1):
+                scored.append((-shared, max(0, i - reach + 1)))
+        scored.sort()
+        places: List[int] = []
+        # One place for each part of the page, not the same few words
+        # counted from a word earlier and a word later.
+        apart = reach if n <= 6 else n // 2
+        for _shared, start in scored:
+            if all(abs(start - other) >= apart for other in places):
+                places.append(start)
+                if len(places) == SHORT_SEARCH_PLACES:
+                    break
+        if respaced:
+            joined = "".join(want)
+            places += [i for i, tok in enumerate(self.tokens) if len(tok) >= 3 and tok in joined][:SHORT_SEARCH_PLACES]
+
+        # Line each place up with the value, word by word, and keep the
+        # stretch from the first word that lines up to the last.
+        by_words = SequenceMatcher(None, autojunk=False)
+        by_words.set_seq2(want)
+        # (how alike, first word, one past the last, and how many words of
+        # the value come before and after the ones that lined up)
+        found: List[Tuple[float, int, int, int, int]] = []
+        for place in places:
+            lo, hi = max(0, place - pad), min(total, place + reach + pad)
+            window = self.tokens[lo:hi]
+            by_words.set_seq1(window)
+            blocks = [block for block in by_words.get_matching_blocks() if block.size]
+            # A stray "the" or "of" some words off at either end is not
+            # where the value starts or stops.
+            while (len(blocks) > 1 and blocks[1].a - blocks[0].a - blocks[0].size > 2
+                   and all(t in _STOPWORDS for t in window[blocks[0].a:blocks[0].a + blocks[0].size])):
+                blocks.pop(0)
+            while (len(blocks) > 1 and blocks[-1].a - blocks[-2].a - blocks[-2].size > 2
+                   and all(t in _STOPWORDS for t in window[blocks[-1].a:blocks[-1].a + blocks[-1].size])):
+                blocks.pop()
+            if not blocks:
+                found.append((0.0, place, min(total, place + max(1, n - 1)), 0, 0))
+                continue
+            start, stop = lo + blocks[0].a, lo + blocks[-1].a + blocks[-1].size
+            lined_up = sum(len(window[at]) + 1 for block in blocks for at in range(block.a, block.a + block.size))
+            there = sum(len(token) + 1 for token in self.tokens[start:stop])
+            found.append((2 * lined_up / (len(want_text) + 1 + there), start, stop,
+                          blocks[0].b, n - blocks[-1].b - blocks[-1].size))
+        if not found:
+            return 0.0, ""
+        found.sort(key=lambda entry: (-entry[0], entry[1]))
+
+        # By letters, as the full search scores, where the value is short
+        # enough for that: the final score, and the edges of the stretch.
+        if len(want_text) > SCORED_LETTERS:
+            score, start, stop = found[0][:3]
+            return score, self._wording(start, stop)
+        pair = len(want_text) ** 2 * _LETTER_PAIR_MS
+
+        def by_letters(start: int, stop: int) -> float:
+            self.search_left -= pair
+            return SequenceMatcher(None, want_text, " ".join(self.tokens[start:stop]), autojunk=False).ratio()
+
+        best = (0.0, 0, 0)
+        # A short value shares few words with any place, so the words that
+        # line up say little about which place is best or where it starts
+        # and stops: try every place, and settle the edges by letters.
+        fine = found if respaced or len(want_text) <= SMALL_LETTERS else found[:SHORT_SEARCH_FINE]
+        for _score, start, stop, before, after in fine:
+            score = by_letters(start, stop)
+            if len(want_text) <= SMALL_LETTERS and (want[0] != self.tokens[start] or want[-1] != self.tokens[stop - 1]):
+                # An edge of the value did not line up with a word: move
+                # each edge a word at a time for as long as that helps.
+                for _step in range(8):
+                    trials = [(start - 1, stop), (start + 1, stop), (start, stop + 1), (start, stop - 1)]
+                    better = [(by_letters(lo, hi), lo, hi) for lo, hi in trials if 0 <= lo < hi <= total]
+                    top = max(better, default=(0.0, 0, 0))
+                    if top[0] <= score:
+                        break
+                    score, start, stop = top
+            else:
+                # The value's first or last words lined up with nothing: a
+                # word changed, or two run together, at the edge. The page's
+                # wording has about as many words there as the value does.
+                first, last = start, stop
+                if before:
+                    for lo in (first - before, first - before - 1, first - before + 1):
+                        trial = by_letters(lo, stop) if 0 <= lo < first else 0.0
+                        if trial > score:
+                            score, start = trial, lo
+                if after:
+                    for hi in (last + after, last + after + 1, last + after - 1):
+                        trial = by_letters(start, hi) if last < hi <= total else 0.0
+                        if trial > score:
+                            score, stop = trial, hi
+            if score > best[0]:
+                best = (score, start, stop)
+        score, start, stop = best
+        return (score, self._wording(start, stop)) if score else (0.0, "")
 
 
 def _dates_in(text: str) -> Tuple[Set[Tuple[int, int]], Set[int]]:
@@ -510,8 +697,14 @@ def _check_item(item: Dict[str, Any], source: _Source) -> Dict[str, Any]:
                 result["status"] = "changed"
                 result["closest"] = limited
         return result
+    unsearched = source.cut_short
     score, snippet = source.closest(value)
-    if score >= CHANGED_THRESHOLD:
+    if source.cut_short > unsearched:
+        # Not on the page as written, and whether it is close to something
+        # on the page was not looked into.
+        result["status"] = "not_found"
+        result["searched"] = False
+    elif score >= CHANGED_THRESHOLD:
         result["status"] = "changed"
         result["closest"] = snippet
     else:
@@ -1498,7 +1691,16 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
               "where":  [entry, ...],         # the job, certification or degree it was given to
           }],
           "place_checked": bool,      # False: those three could not be worked out and are empty
+          "search_cut_short": int,    # values in not_found marked "searched": False (see below)
         }
+
+    A value that is not in the original word for word is looked for in its
+    closest wording, which decides between ``changed`` and ``not_found``.
+    That search has a fixed amount of room (SEARCH_MS). On a resume with a
+    great many such values it can run out; the values left are then listed
+    in ``not_found`` with ``"searched": False`` and no ``closest``, and
+    ``search_cut_short`` counts them. Such a value is not on the page as
+    written; it may still be a rewording of something that is.
 
     ``ok`` is false when any of the seven lists has an entry.
     ``detail=True`` adds ``items``: every value with its status.
@@ -1510,6 +1712,8 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
         keep = {k: entry[k] for k in ("field", "label", "value") if k in entry}
         if entry.get("closest"):
             keep["closest"] = entry["closest"]
+        if entry.get("searched") is False:
+            keep["searched"] = False
         return keep
 
     # Skills are routinely reworded or inferred by a model; they are checked,
@@ -1540,6 +1744,7 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
         "skills_not_found": skills_not_found,
         **place,
         "place_checked": place_checked,
+        "search_cut_short": sum(1 for c in facts if c.get("searched") is False),
     }
     if detail:
         report["items"] = checked
