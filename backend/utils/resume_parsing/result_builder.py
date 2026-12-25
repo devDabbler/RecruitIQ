@@ -13,6 +13,7 @@ import logging
 import re
 from typing import Any, Dict, Iterable, List, Optional
 
+from .fidelity import military_jobs_among_the_jobs
 from .models.resume_schema import (
     Certification, Education, Experience, Language, Military, OtherEntry, OtherSection,
     PersonalInfo, Project, ResumeData, Skill,
@@ -282,6 +283,55 @@ def _mend(value: Any, broken: List[Any]) -> Any:
     return value
 
 
+_SERVICE_DETAILS = ("clearances", "awards", "training", "deployments")
+
+
+def _service_among_the_jobs(data: Dict[str, Any], text: str) -> Dict[str, Any]:
+    """Put a military job the resume lists among its jobs back among them.
+
+    The model is told that a military job with its own title, dates and
+    duties is an entry in "experience", with the branch as the employer. It
+    mostly does that. When it files one under "military" instead, the job
+    leaves the work history and is printed after it, under a heading the
+    resume does not have. An entry is moved only when every line of it
+    stands, in the resume, under the heading over the jobs; one that stands
+    under a heading of its own for the forces stays where the model put it.
+    What is not part of the job (a rank beside a title, a unit, clearances,
+    awards) stays under military service, so nothing is dropped.
+    """
+    military, jobs = data.get("military"), data.get("experience")
+    if not isinstance(military, list) or not military:
+        return data
+    jobs = list(jobs) if isinstance(jobs, list) else []
+    moves = [(index, before) for index, before in military_jobs_among_the_jobs(text, military, jobs)
+             if not _text(military[index].get("description"))]
+    if not moves:
+        return data
+    put: Dict[int, List[Dict[str, Any]]] = {}
+    kept = list(military)
+    for index, before in moves:
+        entry = military[index]
+        title, rank = _text(entry.get("title")), _text(entry.get("rank"))
+        put.setdefault(before, []).append({
+            "title": title or rank,
+            "company": _text(entry.get("branch")) or _text(entry.get("organization")) or None,
+            "location": entry.get("location"),
+            "start_date": entry.get("start_date"),
+            "end_date": entry.get("end_date"),
+            "responsibilities": list(entry.get("responsibilities") or []),
+        })
+        rest = {key: entry.get(key) for key in ("branch", "organization", "unit") + _SERVICE_DETAILS if entry.get(key)}
+        if title and rank and _key(rank) != _key(title):
+            rest["rank"] = rank
+        # The branch alone is the job's employer now, and says nothing more.
+        kept[index] = rest if set(rest) - {"branch", "organization"} else None
+    experience: List[Dict[str, Any]] = []
+    for at, job in enumerate(jobs):
+        experience += put.get(at, []) + [job]
+    experience += put.get(len(jobs), [])
+    return {**data, "experience": experience, "military": [entry for entry in kept if entry is not None]}
+
+
 def _each(items: Any, build, label: str) -> List[Any]:
     """Build every entry it can. One bad entry costs that entry, not the resume."""
     out = []
@@ -300,6 +350,10 @@ def resume_from_extraction(data: Dict[str, Any], text: str) -> ResumeData:
     broken = _broken_words(text)
     if broken:
         data = _mend(data, broken)
+    try:
+        data = _service_among_the_jobs(data, text)
+    except Exception as exc:  # noqa: BLE001 - the answer as the model gave it is still a resume
+        logger.warning("Could not look for military jobs among the jobs: %s", exc)
     personal = data.get("personal_info") or {}
     if not isinstance(personal, dict):
         personal = {"name": str(personal)}

@@ -367,7 +367,14 @@ def veteran(as_service):
 
 
 def test_a_job_the_resume_lists_among_the_jobs_and_the_result_prints_as_service_is_reported():
-    report = report_of(veteran(as_service=True), VETERAN)
+    """The result builder now puts such a job back among the jobs, so the
+    check is given a result that still has it under military: one stored
+    before the builder did that, or made by another reader."""
+    resume = built(veteran(as_service=False), VETERAN)
+    job = resume["experience"].pop()
+    resume["military"] = [{"title": job["title"], "branch": job["company"], "location": job["location"],
+                           "start_date": job["start_date"], "end_date": job["end_date"], "responsibilities": job["highlights"]}]
+    report = check_fidelity(resume, VETERAN)
     assert [(e["label"], e["found_under"], e["values"], e["fields"]) for e in report["under_wrong_heading"]] == [
         ("Military service", "EXPERIENCE", ["Motor Transport Operator"], ["military[0]"])]
     assert report["ok"] is False
