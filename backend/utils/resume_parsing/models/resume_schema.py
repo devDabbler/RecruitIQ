@@ -125,7 +125,10 @@ class Experience(BaseModel):
     location: Optional[str] = None
     description: Optional[Union[str, List[str]]] = None
     highlights: Optional[List[str]] = None
-    
+    # What the resume writes beside the title or the employer that is neither
+    # ("(Contract)", "via Example Staffing"), each as written.
+    notes: Optional[List[str]] = None
+
     @validator('description')
     def validate_description(cls, v):
         """Convert description to properly formatted string with enhanced readability"""

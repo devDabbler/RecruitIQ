@@ -250,12 +250,17 @@ class ResumeParser:
             except Exception as conv_e:
                 self.logger.warning(f"Failed to normalise personal_info type: {conv_e}")
 
+        # A skill listed twice is kept once. A skill the resume lists under
+        # two of its own headings ("Languages: SQL" and "Databases: SQL") is
+        # in both lines of the original, so it is kept under both: dropped
+        # from the second, that line no longer says what the resume says.
         seen = set()
         unique_skills = []
         for skill in resume_data.skills or []:
             name = " ".join((skill.name or "").split())
-            if name and name.lower() not in seen:
-                seen.add(name.lower())
+            key = (" ".join((getattr(skill, "group", None) or "").lower().split()), name.lower())
+            if name and key not in seen:
+                seen.add(key)
                 skill.name = name
                 unique_skills.append(skill)
         resume_data.skills = unique_skills

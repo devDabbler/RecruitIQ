@@ -82,7 +82,12 @@ def _experience(raw: Dict[str, Any]) -> Experience:
         # Some models put the duties in one string. Its lines are the bullets;
         # a single paragraph stays one entry, never split by guesswork.
         bullets = _merge(_strings(exp["description"]))
+    # A note is kept apart from the title and the employer. One that only
+    # says again what either of them says is not a note.
+    named = {_key(_text(exp.get("title"))), _key(_text(exp.get("company")))}
+    notes = [note for note in _merge(_strings(exp.get("notes"))) if _key(note) not in named]
     return Experience(
+        notes=notes or None,
         company=_text(exp.get("company")) or None,
         title=_text(exp.get("title")) or None,
         start_date=_text(exp.get("start_date")) or None,
