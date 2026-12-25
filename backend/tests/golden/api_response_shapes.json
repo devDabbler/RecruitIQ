@@ -385,6 +385,7 @@
           "end_date": "str",
           "highlights": "null",
           "location": "null",
+          "notes": "null",
           "start_date": "str",
           "title": "str"
         }
