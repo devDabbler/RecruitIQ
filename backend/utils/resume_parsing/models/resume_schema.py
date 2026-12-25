@@ -30,19 +30,28 @@ class PersonalInfo(BaseModel):
         name = v.strip()
         if not name:
             return v
+
+        # Letters after a name are written in capitals on purpose: "Dana
+        # Whitcombe, MBA, PMP" is not "Dana Whitcombe, Mba, Pmp". Only the
+        # name itself, up to the first comma, is put in name case; what
+        # follows is kept as the resume writes it.
+        name, comma, after = name.partition(",")
+        name, rest = name.strip(), comma + after
+        if not name:
+            return v
         
         # Handle common cases
         # If it's already properly cased, return as is
         if name == name.title():
-            return name
+            return name + rest
         
         # If it's all caps, convert to title case
         if name.isupper():
-            return name.title()
+            return name.title() + rest
         
         # If it's all lowercase, convert to title case
         if name.islower():
-            return name.title()
+            return name.title() + rest
         
         # For mixed cases, try to normalize
         # Split by spaces and handle each part
@@ -75,7 +84,7 @@ class PersonalInfo(BaseModel):
                 # Standard case: first letter uppercase, rest lowercase
                 normalized_parts.append(part[0].upper() + part[1:].lower())
         
-        return ' '.join(normalized_parts)
+        return ' '.join(normalized_parts) + rest
 
 
 class Education(BaseModel):
