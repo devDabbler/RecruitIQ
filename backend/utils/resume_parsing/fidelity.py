@@ -25,7 +25,8 @@ because a result can be wrong with every word of it on the page:
 ``under_wrong_heading``   a bullet printed under one job that stands under
                           another, or under a heading before the jobs; a
                           project that stands under an employer; a military
-                          entry that stands under Education
+                          entry that stands under Education, or one with
+                          duties of its own that stands among the jobs
 ``taken_from_elsewhere``  a location, title, employer, issuer or school that
                           is on the page, but not beside the entry it is
                           given to
@@ -33,6 +34,14 @@ because a result can be wrong with every word of it on the page:
 They need to know where each job stands on the page, and say nothing about a
 job they cannot place for certain. A finding made in several places (the same
 note lost from seven jobs) is one entry with a count.
+
+Two more read the result against itself and against what the original claims:
+
+``dates_contradicted``    a job headed with one pair of dates whose own first
+                          line gives another (a role given its client's dates)
+``limits_dropped``        a word that grades or limits a claim ("familiar
+                          with", "expected", "client") that the original has
+                          more often than the result
 
 The comparison ignores case, punctuation, line wrapping and date format
 ("Jun 2021" and "2021-06" are the same date). It is made against the text the
@@ -543,6 +552,8 @@ def _items(resume: Dict[str, Any]) -> List[Dict[str, Any]]:
         add(f"{base}.title", "text", job.get("title"), f"Job title ({where})")
         add(f"{base}.company", "text", job.get("company"), f"Employer ({where})")
         add(f"{base}.location", "text", job.get("location"), f"Job location ({where})")
+        for j, note in enumerate(job.get("notes") or []):
+            add(f"{base}.notes[{j}]", "text", note, f"Note beside job ({where})")
         heading = (job.get("title"), job.get("company"))
         add(f"{base}.start_date", "date", job.get("start_date"), f"Start date ({where})", near=heading)
         add(f"{base}.end_date", "date", job.get("end_date"), f"End date ({where})", near=heading)
@@ -575,6 +586,8 @@ def _items(resume: Dict[str, Any]) -> List[Dict[str, Any]]:
         add(f"{base}.institution", "text", edu.get("institution"), f"School ({where})")
         add(f"{base}.degree", "text", edu.get("degree"), f"Degree ({where})")
         add(f"{base}.field_of_study", "text", edu.get("field_of_study"), f"Field of study ({where})")
+        # Not looked up before, so a town the model made up passed.
+        add(f"{base}.location", "text", edu.get("location"), f"School location ({where})")
         add(f"{base}.start_date", "date", edu.get("start_date"), f"Education start ({where})")
         add(f"{base}.end_date", "date", edu.get("end_date"), f"Education end ({where})")
 
@@ -964,6 +977,8 @@ SCHOOL_LINES = 4
 SHARED_SCHOOL_LINES = 8
 # An issuer stands within this many lines of its certification.
 ISSUER_LINES = 2
+# A school's town stands within this many lines of the school or its degree.
+TOWN_LINES = 2
 # A line of a heading that holds only its dates is no longer than this.
 DATE_LINE_WORDS = 10
 
@@ -1399,6 +1414,39 @@ def _military_under_education(page: _Page, resume: Dict[str, Any]) -> List[Dict[
     return _grouped(found, ("label", "found_under"), ("fields", "values"))
 
 
+# Headings a resume puts over its jobs.
+_OVER_THE_JOBS = frozenset((
+    "experience", "work experience", "professional experience", "employment", "employment history", "work history",
+    "career history", "relevant experience", "professional history", "career experience",
+))
+
+
+def _military_job_among_the_jobs(page: _Page, resume: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """A military entry with a title and duties of its own, every line of
+    which stands, on the page, under the heading over the jobs: a job the
+    resume lists among the others, taken out of them and printed as service.
+    An entry that holds only a branch, a rank, a clearance or awards is not
+    a job and is left alone, wherever it stands."""
+    found = []
+    for index, entry in enumerate(resume.get("military") or []):
+        if not isinstance(entry, dict):
+            continue
+        duties = [line for _n, line in _lines_of(entry.get("responsibilities")) if len(_norm(line).split()) >= MARK_WORDS]
+        title = _text(entry.get("title")) or _text(entry.get("rank"))
+        if not duties or not title:
+            continue
+        texts = [text for text in duties + ([title] if len(_norm(title).split()) >= 2 else []) if page.hits(text)]
+        over = []
+        for text in texts:
+            for lo, _hi in page.hits(text):
+                row = next((row for row in range(page.row_of[lo] - 1, -1, -1) if page.is_heading(row)), None)
+                over.append(page.row_text(row).rstrip(":").strip() if row is not None else "")
+        if not over or not all(_norm(heading) in _OVER_THE_JOBS for heading in over):
+            continue
+        found.append({"label": "Military service", "found_under": over[0], "fields": f"military[{index}]", "values": title})
+    return _grouped(found, ("label", "found_under"), ("fields", "values"))
+
+
 def _written_once_above(places: _Places, index: int, name: str, hit: Tuple[int, int]) -> bool:
     """Is this the title or employer of job ``index``, written once above the
     positions it covers? Nothing but jobs with the same title or employer may
@@ -1476,6 +1524,24 @@ def _values_from_elsewhere(places: _Places, resume: Dict[str, Any], status: Dict
             elif any(_written_once_above(places, index, name, hit) for hit in loose(value)):
                 continue
             report(label, value, field, places.labels[index])
+        # A note stands beside its own job's title or employer: in the
+        # job's heading, or on a line that names either of them, which is
+        # where it is when one employer is written once over two positions.
+        # A line that is another job's heading does not count, unless that
+        # job is with the same employer.
+        named: Set[int] = set()
+        for name in ("title", "company"):
+            for hit in loose(_text(job.get(name))):
+                other = places.in_heading[hit[0]]
+                if other in (-1, index) or (name == "company" and _norm(places.jobs[other].get("company")) == _norm(company)):
+                    named.update(range(page.span_rows(hit)[0], page.span_rows(hit)[1] + 1))
+        for n, note in _lines_of(job.get("notes")):
+            field = f"experience[{index}].notes[{n}]"
+            if status.get(field) != "ok" or not page.hits(note):
+                continue
+            if any(start <= hit[0] < stop or page.row_of[hit[0]] in named for hit in page.hits(note)):
+                continue
+            report("Note beside job", note, field, places.labels[index])
 
     certifications = [c if isinstance(c, dict) else {} for c in resume.get("certifications") or []]
     name_rows = []
@@ -1513,6 +1579,19 @@ def _values_from_elsewhere(places: _Places, resume: Dict[str, Any], status: Dict
         if any(_school_with_degree(page, found_at, anchor, reach, barriers) for found_at in rows for anchor in anchors):
             continue
         report("School", school, f"education[{index}].institution", degree)
+
+    # A school's town is written beside the school or its degree. The home
+    # town from the top of the page, given to a school that names no town,
+    # is on the page and nowhere near.
+    for index, entry in enumerate(education):
+        town = _text(entry.get("location"))
+        named = [page.span_rows(hit) for name in ("institution", "degree") for hit in page.hits(_text(entry.get(name)))]
+        if not page.hits(town) or not named or status.get(f"education[{index}].location") != "ok":
+            continue
+        rows = [page.span_rows(hit) for hit in page.hits(town)]
+        if not any(top <= last + TOWN_LINES and bottom >= first - TOWN_LINES for top, bottom in rows for first, last in named):
+            report("School location", town, f"education[{index}].location",
+                   _text(entry.get("institution")) or _text(entry.get("degree")))
     return _grouped(found, ("label", "value"), ("fields", "where"))
 
 
@@ -1592,7 +1671,7 @@ def _lost_from_headings(places: _Places, resume: Dict[str, Any], status: Dict[st
                 claimed.update(_norm(value).split())
             for _n, line in _lines_of(value):
                 words = _norm(line).split()
-                if len(_content(words)) <= _SHORT_VALUE:
+                if key == "notes" or len(_content(words)) <= _SHORT_VALUE:
                     claimed.update(words)
 
         for row in sorted(heading):
@@ -1638,6 +1717,136 @@ def _lost_from_headings(places: _Places, resume: Dict[str, Any], status: Dict[st
     return _grouped(found, ("text",), ("fields", "where", "lines"))
 
 
+# ---------------------------------------------------------------------------
+# What the result says against itself, and what it says more firmly
+# ---------------------------------------------------------------------------
+# Two more ways a result is wrong with every word of it on the page.
+#
+# * A job is headed with one pair of dates and its own first line gives
+#   another. A resume that lists several roles under one client writes the
+#   client's dates on the heading and each role's own dates at the start of
+#   the role. Given the client's dates, every role is dated wrongly, and both
+#   pairs of dates are on the page beside the job.
+# * A word that grades or limits a claim is in the original more often than
+#   in the result: "familiar with" before a list of tools, "(expected)" beside
+#   a degree, "client" beside a firm. The line still counts as kept, because
+#   one stray word is let through, and what is left claims more.
+
+_ONE_DATE = (rf"(?:\b(?:{_MONTH_NAME})\.?,?\s+(?:19|20)\d\d|(?:0?[1-9]|1[0-2])\s?[/.]\s?(?:19|20)\d\d"
+             r"|(?:19|20)\d\d[-/](?:0[1-9]|1[0-2])(?!\d)|(?:19|20)\d\d)")
+_NOW = r"(?:present|current|now|today|ongoing|to date)"
+_RANGE_RE = re.compile(
+    rf"(?<![\d/])({_ONE_DATE})\s*(?:-|\u2013|\u2014|\u2012|\u2212|~|\bto\b|\buntil\b|\bthrough\b)+\s*({_ONE_DATE}|{_NOW})(?![\d/])",
+    re.IGNORECASE)
+
+
+def _same_date(a: Any, b: Any) -> bool:
+    if a == "present" or b == "present":
+        return a == b
+    return a[0] == b[0] and (a[1] is None or b[1] is None or a[1] == b[1])
+
+
+def _dates_contradicted(resume: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Jobs whose first line gives a range of dates that is not the range
+    the job is headed with."""
+    found = []
+    experience = resume.get("experience")
+    for index, job in enumerate(experience if isinstance(experience, (list, tuple)) else []):
+        if not isinstance(job, dict):
+            continue
+        heading = (_parse_date(job.get("start_date")), _parse_date(job.get("end_date")))
+        if not all(heading):
+            continue
+        bullets = [line for _n, line in _lines_of(job.get("highlights"))]
+        if not bullets:
+            continue
+        written = [(match.group(0), (_parse_date(match.group(1)), _parse_date(match.group(2))))
+                   for match in _RANGE_RE.finditer(re.sub(r"\s+", " ", bullets[0]))]
+        written = [(text, pair) for text, pair in written if all(pair)]
+        if not written or any(_same_date(heading[0], pair[0]) and _same_date(heading[1], pair[1]) for _text_, pair in written):
+            continue
+        found.append({"field": f"experience[{index}]", "label": _job_label(job, index),
+                      "value": " - ".join(str(job.get(name)).strip() for name in ("start_date", "end_date")),
+                      "found": written[0][0], "line": bullets[0]})
+    return found
+
+
+# Words that grade or limit a claim. Each is counted as written here, after
+# case and punctuation are taken out ("part-time" is "part time").
+_LIMITS = (
+    "proficient", "proficiency", "familiar", "familiarity", "basic", "beginner", "beginners", "intermediate", "advanced",
+    "expert", "novice", "working knowledge", "some experience", "exposure to", "limited", "fluent", "native",
+    "conversational", "elementary", "in progress", "expected", "anticipated", "pursuing", "ongoing", "incomplete",
+    "not completed", "coursework", "candidate for", "trained", "training only", "certified", "expired", "inactive",
+    "lapsed", "former", "formerly", "acting", "interim", "volunteer", "part time", "contract", "contractor",
+    "temporary", "internship", "intern", "freelance", "client", "on behalf of",
+)
+# Fields the application fills in for itself, which are not the resume's words.
+_NOT_ITS_WORDS = frozenset(("category", "keywords", "bullet_points", "bullet_count"))
+
+
+def _said(node: Any, out: List[str]) -> List[str]:
+    """Every piece of text the result holds, each on its own."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key not in _NOT_THE_RESUME and key not in _NOT_ITS_WORDS:
+                _said(value, out)
+    elif isinstance(node, (list, tuple)):
+        for value in node:
+            _said(value, out)
+    elif isinstance(node, str):
+        if _norm(node):
+            out.append(_norm(node))
+    return out
+
+
+def _limits_dropped(source: _Source, resume: Dict[str, Any], told: Sequence[str]) -> List[Dict[str, Any]]:
+    """Words that grade or limit a claim and are in the original more often
+    than in the result. ``told`` is what the other lists already show the
+    reviewer of the original: a word in one of those is not reported twice."""
+    page = _Page(source)
+    # A heading over skills is written once on the page and held by every
+    # skill under it. Counted once, or five skills would hide four drops.
+    skills = [skill for skill in resume.get("skills") or [] if isinstance(skill, dict)]
+    headings = list(dict.fromkeys(_norm(skill.get("group")) for skill in skills if _norm(skill.get("group"))))
+    values = _said({**resume, "skills": [{**skill, "group": None} if isinstance(skill, dict) else skill
+                                         for skill in resume.get("skills") or []]}, []) + headings
+    # Two spaces between values, so that no run of words spans two of them.
+    said = "  " + "  ".join(values) + "  "
+    shown = "  " + "  ".join(_norm(text) for text in told if text) + "  "
+    held = [value.split() for value in values]
+    found = []
+    for limit in _LIMITS:
+        places = source.find(limit)
+        if not places:
+            continue
+        want = limit.split()
+        size = len(want)
+        short = len(places) - sum(1 for words in held for at in range(len(words) - size + 1) if words[at:at + size] == want)
+        if short <= 0:
+            continue
+        loose: List[int] = []
+        unplaced: List[int] = []
+        for place in places:
+            before = source.tokens[place - 1] if place else ""
+            after = source.tokens[place + size] if place + size < len(source.tokens) else ""
+            with_before, with_after = f" {before} {limit} ", f" {limit} {after} "
+            if (before and with_before in shown) or (after and with_after in shown):
+                short -= 1      # the reviewer is already shown this one
+            elif (before and with_before in said) or (after and with_after in said):
+                unplaced.append(place)
+            else:
+                loose.append(place)
+        if short <= 0:
+            continue
+        # The ones the result holds with neither neighbour are the ones it
+        # dropped. When every one has a neighbour (the same phrase written
+        # twice and kept once), any of them may be the one.
+        lines = list(dict.fromkeys(page.shown(page.row_of[place]) for place in (loose or unplaced)))
+        found.append({"word": limit, "count": min(short, len(loose)) if loose else short, "lines": lines})
+    return found
+
+
 def _check_places(source: _Source, resume: Dict[str, Any], checked: List[Dict[str, Any]],
                   missing: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
     page = _Page(source)
@@ -1646,7 +1855,7 @@ def _check_places(source: _Source, resume: Dict[str, Any], checked: List[Dict[st
     return {
         "lost_from_headings": _lost_from_headings(places, resume, status, missing),
         "under_wrong_heading": (_bullets_under_the_wrong_job(places) + _projects_under_a_job(places, resume)
-                                + _military_under_education(page, resume)),
+                                + _military_under_education(page, resume) + _military_job_among_the_jobs(page, resume)),
         "taken_from_elsewhere": _values_from_elsewhere(places, resume, status),
     }
 
@@ -1690,7 +1899,21 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
               "fields": [field, ...],         # "experience[0].location", "certifications[1].issuer", ...
               "where":  [entry, ...],         # the job, certification or degree it was given to
           }],
-          "place_checked": bool,      # False: those three could not be worked out and are empty
+          # What the result says against itself, and what it says more
+          # firmly than the original.
+          "dates_contradicted": [{
+              "field": "experience[2]",
+              "label": "Analyst at Redfern Mutual",
+              "value": "Jan 2019 - Dec 2022",   # the dates the job is headed with
+              "found": "Mar 2020 - Aug 2021",   # the dates its own first line gives
+              "line":  text,                    # that line
+          }],
+          "limits_dropped": [{
+              "word":  "familiar",            # a word that grades or limits a claim
+              "count": 1,                     # how many more times the original has it
+              "lines": [line, ...],           # the lines of the original that have it and the result does not
+          }],
+          "place_checked": bool,      # False: some of the lists from "lost_from_headings" on could not be worked out and are empty
           "search_cut_short": int,    # values in not_found marked "searched": False (see below)
         }
 
@@ -1702,7 +1925,7 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
     ``search_cut_short`` counts them. Such a value is not on the page as
     written; it may still be a rewording of something that is.
 
-    ``ok`` is false when any of the seven lists has an entry.
+    ``ok`` is false when any of the nine lists has an entry.
     ``detail=True`` adds ``items``: every value with its status.
     """
     source = _Source(original_text or "")
@@ -1732,9 +1955,18 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
     except Exception:  # noqa: BLE001 - a fault in the newer checks must not cost the report
         place_checked = False
         logger.warning("The check of where things stand failed; the rest of the report stands", exc_info=True)
+    said: Dict[str, List[Dict[str, Any]]] = {"dates_contradicted": [], "limits_dropped": []}
+    try:
+        told = [entry.get("text") for entry in missing]
+        told += [entry.get("closest") for entry in changed + not_found]
+        told += [line for entry in place["lost_from_headings"] for line in entry.get("lines") or []]
+        said = {"dates_contradicted": _dates_contradicted(resume), "limits_dropped": _limits_dropped(source, resume, told)}
+    except Exception:  # noqa: BLE001 - the same: these two must not cost the report either
+        place_checked = False
+        logger.warning("The check of dates and limiting words failed; the rest of the report stands", exc_info=True)
 
     report: Dict[str, Any] = {
-        "ok": not (changed or not_found or misplaced or missing or any(place.values())),
+        "ok": not (changed or not_found or misplaced or missing or any(place.values()) or any(said.values())),
         "checked": len(facts),
         "verbatim": sum(1 for c in facts if c["status"] == "ok"),
         "changed": changed,
@@ -1743,6 +1975,7 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
         "missing": missing,
         "skills_not_found": skills_not_found,
         **place,
+        **said,
         "place_checked": place_checked,
         "search_cut_short": sum(1 for c in facts if c.get("searched") is False),
     }

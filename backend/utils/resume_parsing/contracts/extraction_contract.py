@@ -84,10 +84,24 @@ class PersonalInfoAnswer(_TextFields):
 class ExperienceAnswer(_TextFields):
     title: Optional[str] = None
     company: Optional[str] = None
+    # What the resume writes beside the title or the employer that is neither:
+    # "(Contract)", the firm the work was done through, what the company is
+    # now part of. With nowhere to put it the model, told that "company" is
+    # the employer name only, dropped it. Kept in the same place here and in
+    # the sketch the model is shown (OUTPUT_SHAPE).
+    notes: List[str] = Field(default_factory=list)
     location: Optional[str] = None
     start_date: Optional[str] = None
     end_date: Optional[str] = None
     responsibilities: List[str] = Field(default_factory=list)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _one_note(cls, value: Any) -> Any:
+        """A model that writes "note": "(Contract)" meant the same thing."""
+        if isinstance(value, dict) and value.get("notes") in (None, "", []) and value.get("note") not in (None, "", []):
+            value = {**value, "notes": value["note"]}
+        return value
 
 
 class EducationAnswer(_TextFields):
