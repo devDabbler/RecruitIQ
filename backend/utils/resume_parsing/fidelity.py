@@ -43,6 +43,17 @@ Two more read the result against itself and against what the original claims:
                           with", "expected", "client") that the original has
                           more often than the result
 
+And five look for signs of a fault that the result carries in itself:
+
+``printed_twice``         the same job, twice over
+``made_from_own_words``   an employer that is words of the job's own title,
+                          or an issuer that is words of the certificate's
+                          own name, written nowhere else on the page
+``undated_jobs``          jobs with no dates among jobs that have them
+``open_ended_dates``      a job that began "since" a date, printed with that
+                          date alone
+``letters_spaced_out``    a name or heading printed as separate letters
+
 The comparison ignores case, punctuation, line wrapping and date format
 ("Jun 2021" and "2021-06" are the same date). It is made against the text the
 file reader produced, so it cannot see a reading error (OCR turning "Led a"
@@ -1610,8 +1621,14 @@ def _values_from_elsewhere(places: _Places, resume: Dict[str, Any], status: Dict
         # entry's. An employer's name is not a school's.
         shared = sum(1 for other in education if _norm(other.get("institution")) == _norm(school)) > 1
         reach = SHARED_SCHOOL_LINES if shared else SCHOOL_LINES
-        barriers = set() if shared else {row for i, other in enumerate(education) if i != index
-                                         for hit in page.hits(_text(other.get("degree"))) for row in page.span_rows(hit)}
+        # A school written once over several degrees reaches past the
+        # degrees it is given to, and no further: the degree of an entry
+        # with ANOTHER school between the two still ends it. Without that, a
+        # run of courses that names no school took the university written
+        # three lines below, past two other schools' degrees.
+        barriers = {row for i, other in enumerate(education)
+                    if i != index and not (shared and _norm(other.get("institution")) == _norm(school))
+                    for hit in page.hits(_text(other.get("degree"))) for row in page.span_rows(hit)}
         rows = [page.span_rows(hit) for hit in loose(school) if places.in_heading[hit[0]] < 0]
         if any(_school_with_degree(page, found_at, anchor, reach, barriers) for found_at in rows for anchor in anchors):
             continue
@@ -1884,6 +1901,234 @@ def _limits_dropped(source: _Source, resume: Dict[str, Any], told: Sequence[str]
     return found
 
 
+# ---------------------------------------------------------------------------
+# Signs of a fault that need no second opinion
+# ---------------------------------------------------------------------------
+# Five more ways a result is wrong with every word of it on the page, each
+# seen on real resumes with nothing to say so, and each leaving a sign that
+# can be looked for without a model:
+#
+# * the same job printed twice;
+# * an employer made of words of the job's own title, or an issuer made of
+#   words of the certificate's own name, when the page writes those words
+#   nowhere else: two roles under one employer each given an "employer"
+#   lifted from its title, a certificate given an issuer it does not name;
+# * a job with no dates among jobs that have them, which is what a role
+#   looks like when its dates stand once over several roles;
+# * a job that began "since" a month, printed with that month alone, so that
+#   it reads as a single date and no longer as a job still held;
+# * a name or a heading printed as separate letters, because the file spaces
+#   its letters out and they were read as words.
+
+# Words before a job's one date that say it is where the job began and that
+# the job goes on, and what may follow such a date to the same end.
+# A month may stand between the word and the place the date is found: in
+# "from Mar-2021" the date found is the year.
+_OPENS_BEFORE = re.compile(
+    rf"\b(since|from|as of|starting|started|beginning|began|effective)\W{{0,3}}(?:(?:{_MONTH_NAME})\W{{0,3}})?$", re.IGNORECASE)
+_OPENS_AFTER = re.compile(r"^\W{0,3}(?:(?:-|\u2013|\u2014|\bto\b)\s*(?:$|[|)\]])|\b(onwards?|forward)\b)", re.IGNORECASE)
+_SPACED_OUT = re.compile(r"(?<![^\W\d_])[^\W\d_](?:[ \t\u00a0]+[^\W\d_](?![^\W\d_])){3,}")
+# A value this short is in too many places to say where it came from.
+OWN_WORDS_LETTERS = 3
+# How many characters either side of a date are read as being about it.
+OPEN_REACH = 24
+
+
+def _inside(hit: Tuple[int, int], others: Sequence[Tuple[int, int]]) -> bool:
+    return any(lo <= hit[0] and hit[1] <= hi for lo, hi in others)
+
+
+def _printed_twice(page: _Page, resume: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Jobs the result holds twice over: the same title, employer, dates and
+    bullets. Left alone when the page itself writes the job's bullets twice."""
+    found, seen = [], {}
+    experience = resume.get("experience")
+    for index, job in enumerate(experience if isinstance(experience, (list, tuple)) else []):
+        if not isinstance(job, dict):
+            continue
+        bullets = tuple(_norm(line) for _n, line in _lines_of(job.get("highlights")))
+        key = (_norm(job.get("title")), _norm(job.get("company")), _norm(job.get("start_date")), _norm(job.get("end_date")), bullets)
+        if not (key[0] or key[1]):
+            continue
+        if key not in seen:
+            seen[key] = index
+            continue
+        marks = [line for _n, line in _lines_of(job.get("highlights")) if len(_norm(line).split()) >= MARK_WORDS and page.hits(line)]
+        twice_on_the_page = (all(len(page.hits(line)) >= 2 for line in marks) if marks
+                             else len(page.hits(_text(job.get("title")))) != 1)
+        if twice_on_the_page:
+            continue
+        found.append({"label": _job_label(job, index), "fields": [f"experience[{seen[key]}]", f"experience[{index}]"]})
+    return found
+
+
+def _made_from_own_words(page: _Page, resume: Dict[str, Any], status: Dict[str, str]) -> List[Dict[str, Any]]:
+    """An employer that is words of its job's own title, or an issuer that is
+    words of its certificate's own name, where the page does not also write
+    those words on their own beside that title or name. The same words in a
+    bullet or a list of skills further off are not the employer or the
+    issuer being named."""
+    found = []
+
+    def look(label: str, value: str, whole: str, field: str, where: str, reach: Optional[int],
+             alike: List[Tuple[int, int]]) -> None:
+        small, big = _norm(value), _norm(whole)
+        if len(small.replace(" ", "")) < OWN_WORDS_LETTERS or small == big or f" {small} " not in f" {big} ":
+            return
+        if status.get(field, "ok") != "ok":
+            return
+        hits, within = page.hits(value), page.hits(whole)
+        if not hits or not within:
+            return
+        rows = [page.span_rows(hit) for hit in within]
+        # Written on its own: not inside this title or name, nor inside the
+        # title of the job below or the name of the next certificate in the
+        # list. Four certificates that all begin with the same word do not
+        # name that word as their issuer. With a ``reach`` it must also
+        # stand within that many lines.
+        alone = [hit for hit in hits if not _inside(hit, alike)
+                 and (reach is None or any(first - reach <= page.row_of[hit[0]] <= last + reach for first, last in rows))]
+        if alone:
+            return
+        found.append({"label": label, "value": value, "from": whole, "field": field, "where": where,
+                      "line": page.shown(page.row_of[within[0][0]])})
+
+    experience = resume.get("experience")
+    jobs = [job for job in (experience if isinstance(experience, (list, tuple)) else [])]
+    titles = [hit for job in jobs if isinstance(job, dict) for hit in page.hits(_text(job.get("title")))]
+    # An employer is often written once, some way above the roles held
+    # there, so anywhere on the page counts: only the words inside a job's
+    # title or one of its bullets are not an employer being named.
+    bullets = [hit for job in jobs if isinstance(job, dict) for _n, line in _lines_of(job.get("highlights"))
+               for hit in page.hits(line)]
+    for index, job in enumerate(jobs):
+        if isinstance(job, dict):
+            look("Employer", _text(job.get("company")), _text(job.get("title")), f"experience[{index}].company",
+                 _job_label(job, index), None, titles + bullets)
+    certifications = resume.get("certifications") or []
+    names = [hit for cert in certifications if isinstance(cert, dict) for hit in page.hits(_text(cert.get("name")))]
+    for index, cert in enumerate(certifications):
+        if isinstance(cert, dict):
+            look("Certification issuer", _text(cert.get("issuer")), _text(cert.get("name")), f"certifications[{index}].issuer",
+                 _text(cert.get("name")), ISSUER_LINES, names)
+    return found
+
+
+def _undated_jobs(page: _Page, resume: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Jobs with no dates at all, when at least two other jobs have them and
+    the page gives a reason to think these had some: a dated job stands
+    above them, or a date is written just above their title, which is where
+    a range that covers several roles stands. A job the resume itself leaves
+    undated, at the head of the list with no date over it, is left alone, and
+    so is one that cannot be found on the page. One entry for all of them."""
+    source = page.source
+    experience = resume.get("experience")
+    jobs = [(index, job) for index, job in enumerate(experience if isinstance(experience, (list, tuple)) else [])
+            if isinstance(job, dict) and (_text(job.get("title")) or _text(job.get("company")))]
+    dated = [(index, job) for index, job in jobs if _text(job.get("start_date")) or _text(job.get("end_date"))]
+    if len(dated) < 2 or len(dated) == len(jobs):
+        return []
+
+    def place(job: Dict[str, Any]) -> Optional[int]:
+        """Where a job begins on the page: its title, when that is written
+        once, otherwise the first of its bullets."""
+        titles = source.positions(_text(job.get("title")))
+        if len(titles) == 1:
+            return titles[0]
+        lines = [pos for _n, line in _lines_of(job.get("highlights")) if len(_norm(line).split()) >= MARK_WORDS
+                 for pos in source.positions(line)]
+        return min(lines) if lines else None
+
+    heads = [at for at in (place(job) for _index, job in dated) if at is not None]
+    bare = []
+    for index, job in jobs:
+        if _text(job.get("start_date")) or _text(job.get("end_date")):
+            continue
+        at = place(job)
+        if at is None:
+            continue
+        under_a_dated_job = any(head < at for head in heads)
+        date_just_above = any(0 < at - pos <= DATE_WINDOW for pos, year, _month in source.date_mentions if year is not None)
+        if under_a_dated_job or date_just_above:
+            bare.append((index, job))
+    if not bare:
+        return []
+    return [{"count": len(bare), "fields": [f"experience[{index}]" for index, _job in bare],
+             "where": [_job_label(job, index) for index, job in bare]}]
+
+
+def _dates_on(line: str) -> List[Tuple[int, int, Any]]:
+    """Every date written on a line: where it starts and stops, and what it is."""
+    found: List[Tuple[int, int, Any]] = []
+    for pattern, _kind in _DATE_PATTERNS:
+        for match in pattern.finditer(line):
+            found.append((match.start(), match.end(), _parse_date(match.group())))
+    for match in _YEAR_RE.finditer(line):
+        if not any(start <= match.start() < stop for start, stop, _d in found):
+            found.append((match.start(), match.end(), (int(match.group(1)), None)))
+    return found
+
+
+def _open_ended_dates(page: _Page, resume: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Jobs given one date where the page, beside the job, writes that date
+    as the start of something still going on: "since March 2021", "from
+    2019", "March 2021 onwards", or the date and a dash with nothing after."""
+    source, found = page.source, []
+    experience = resume.get("experience")
+    for index, job in enumerate(experience if isinstance(experience, (list, tuple)) else []):
+        if not isinstance(job, dict):
+            continue
+        start, end = _text(job.get("start_date")), _text(job.get("end_date"))
+        if bool(start) == bool(end):
+            continue
+        parsed = _parse_date(start or end)
+        if not parsed or parsed == "present":
+            continue
+        anchors = [pos for name in ("title", "company") for pos in source.positions(_text(job.get(name)))]
+        if not anchors:
+            continue
+        rows = sorted({page.row_of[min(page.word_at(pos), len(source.tokens) - 1)] for pos in _matching_dates(source, parsed)
+                       if any(abs(pos - anchor) <= DATE_WINDOW for anchor in anchors)})
+        said = False
+        for row in rows:
+            line = page.row_text(row)
+            for at, stop, written in _dates_on(line):
+                if not written or written == "present" or not _same_date(written, parsed):
+                    continue
+                before, after = line[max(0, at - OPEN_REACH):at], line[stop:stop + OPEN_REACH]
+                # Another date or a word for "now" straight after it makes
+                # a range, and the result should then have two dates.
+                if _dates_on(after) or _PRESENT_RE.search(after):
+                    continue
+                if _OPENS_BEFORE.search(before) or _OPENS_AFTER.search(after):
+                    found.append({"field": f"experience[{index}]", "label": _job_label(job, index), "value": start or end,
+                                  "found": _LEAD_MARK.sub("", line)})
+                    said = True
+                    break
+            if said:
+                break
+    return found
+
+
+def _letters_spaced_out(checked: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """A name, title, employer, school or heading that is a run of single
+    letters: "J A N E  D O E"."""
+    return [{"field": item["field"], "label": item["label"], "value": item["value"]}
+            for item in checked if item["kind"] in ("name", "text") and _SPACED_OUT.search(item["value"])]
+
+
+def _check_signs(source: _Source, resume: Dict[str, Any], checked: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
+    page = _Page(source)
+    status = {item["field"]: item["status"] for item in checked}
+    return {
+        "printed_twice": _printed_twice(page, resume),
+        "made_from_own_words": _made_from_own_words(page, resume, status),
+        "undated_jobs": _undated_jobs(page, resume),
+        "open_ended_dates": _open_ended_dates(page, resume),
+        "letters_spaced_out": _letters_spaced_out(checked),
+    }
+
+
 def _check_places(source: _Source, resume: Dict[str, Any], checked: List[Dict[str, Any]],
                   missing: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
     page = _Page(source)
@@ -1950,6 +2195,23 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
               "count": 1,                     # how many more times the original has it
               "lines": [line, ...],           # the lines of the original that have it and the result does not
           }],
+          # Signs of a fault that the result carries in itself.
+          "printed_twice": [{"label": job, "fields": ["experience[1]", "experience[2]"]}],
+          "made_from_own_words": [{
+              "label": "Employer",            # or "Certification issuer"
+              "value": "Field Operations",    # what the result gives
+              "from":  "Lead, Field Operations",   # the title or certificate name it is part of
+              "field": "experience[3].company",
+              "where": job,                   # the job, or the certificate
+              "line":  line,                  # the line of the original that holds it
+          }],
+          "undated_jobs": [{"count": 2, "fields": [field, field], "where": [job, job]}],
+          "open_ended_dates": [{
+              "field": "experience[0]", "label": job,
+              "value": "March 2021",          # the one date the result gives the job
+              "found": "Since March 2021",    # the line of the original that says it goes on
+          }],
+          "letters_spaced_out": [{"field": "personal_info.name", "label": "Name", "value": "J A N E  D O E"}],
           "place_checked": bool,      # False: some of the lists from "lost_from_headings" on could not be worked out and are empty
           "search_cut_short": int,    # values in not_found marked "searched": False (see below)
         }
@@ -1962,7 +2224,7 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
     ``search_cut_short`` counts them. Such a value is not on the page as
     written; it may still be a rewording of something that is.
 
-    ``ok`` is false when any of the nine lists has an entry.
+    ``ok`` is false when any of the fourteen lists has an entry.
     ``detail=True`` adds ``items``: every value with its status.
     """
     source = _Source(original_text or "")
@@ -2002,8 +2264,17 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
         place_checked = False
         logger.warning("The check of dates and limiting words failed; the rest of the report stands", exc_info=True)
 
+    signs: Dict[str, List[Dict[str, Any]]] = {"printed_twice": [], "made_from_own_words": [], "undated_jobs": [],
+                                              "open_ended_dates": [], "letters_spaced_out": []}
+    try:
+        signs = _check_signs(source, resume, checked)
+    except Exception:  # noqa: BLE001 - the same: these must not cost the report either
+        place_checked = False
+        logger.warning("The check for signs of a fault failed; the rest of the report stands", exc_info=True)
+
     report: Dict[str, Any] = {
-        "ok": not (changed or not_found or misplaced or missing or any(place.values()) or any(said.values())),
+        "ok": not (changed or not_found or misplaced or missing or any(place.values()) or any(said.values())
+                   or any(signs.values())),
         "checked": len(facts),
         "verbatim": sum(1 for c in facts if c["status"] == "ok"),
         "changed": changed,
@@ -2013,6 +2284,7 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
         "skills_not_found": skills_not_found,
         **place,
         **said,
+        **signs,
         "place_checked": place_checked,
         "search_cut_short": sum(1 for c in facts if c.get("searched") is False),
     }
