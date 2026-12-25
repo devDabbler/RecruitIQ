@@ -1421,30 +1421,67 @@ _OVER_THE_JOBS = frozenset((
 ))
 
 
+def _among_the_jobs(page: _Page, entry: Any) -> Optional[Tuple[str, int]]:
+    """For a military entry with a title and duties of its own, every line
+    of which stands, on the page, under the heading over the jobs: that
+    heading, and the first word of its duties. None for any other entry. An
+    entry that holds only a branch, a rank, a clearance or awards is not a
+    job, wherever it stands."""
+    if not isinstance(entry, dict):
+        return None
+    duties = [line for _n, line in _lines_of(entry.get("responsibilities")) if len(_norm(line).split()) >= MARK_WORDS]
+    title = _text(entry.get("title")) or _text(entry.get("rank"))
+    # Where it stands is read from its duties. A title alone can be
+    # written anywhere, in a summary as easily as over a job.
+    if not title or not any(page.hits(duty) for duty in duties):
+        return None
+    texts = [text for text in duties + ([title] if len(_norm(title).split()) >= 2 else []) if page.hits(text)]
+    over = []
+    for text in texts:
+        for lo, _hi in page.hits(text):
+            row = next((row for row in range(page.row_of[lo] - 1, -1, -1) if page.is_heading(row)), None)
+            over.append(page.row_text(row).rstrip(":").strip() if row is not None else "")
+    if not over or not all(_norm(heading) in _OVER_THE_JOBS for heading in over):
+        return None
+    return over[0], min(lo for duty in duties for lo, _hi in page.hits(duty))
+
+
 def _military_job_among_the_jobs(page: _Page, resume: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """A military entry with a title and duties of its own, every line of
-    which stands, on the page, under the heading over the jobs: a job the
-    resume lists among the others, taken out of them and printed as service.
-    An entry that holds only a branch, a rank, a clearance or awards is not
-    a job and is left alone, wherever it stands."""
+    """A job the resume lists among the others, taken out of them and
+    printed as service (see ``_among_the_jobs``)."""
     found = []
     for index, entry in enumerate(resume.get("military") or []):
-        if not isinstance(entry, dict):
-            continue
-        duties = [line for _n, line in _lines_of(entry.get("responsibilities")) if len(_norm(line).split()) >= MARK_WORDS]
-        title = _text(entry.get("title")) or _text(entry.get("rank"))
-        if not duties or not title:
-            continue
-        texts = [text for text in duties + ([title] if len(_norm(title).split()) >= 2 else []) if page.hits(text)]
-        over = []
-        for text in texts:
-            for lo, _hi in page.hits(text):
-                row = next((row for row in range(page.row_of[lo] - 1, -1, -1) if page.is_heading(row)), None)
-                over.append(page.row_text(row).rstrip(":").strip() if row is not None else "")
-        if not over or not all(_norm(heading) in _OVER_THE_JOBS for heading in over):
-            continue
-        found.append({"label": "Military service", "found_under": over[0], "fields": f"military[{index}]", "values": title})
+        stands = _among_the_jobs(page, entry)
+        if stands:
+            found.append({"label": "Military service", "found_under": stands[0], "fields": f"military[{index}]",
+                          "values": _text(entry.get("title")) or _text(entry.get("rank"))})
     return _grouped(found, ("label", "found_under"), ("fields", "values"))
+
+
+def military_jobs_among_the_jobs(original_text: str, military: Any, jobs: Any) -> List[Tuple[int, int]]:
+    """Military entries that are jobs the resume lists among its jobs, each
+    with its place there: (index in ``military``, index in ``jobs`` of the
+    job it stands before; the number of jobs when it stands after them all).
+
+    Told that a military job is a job like any other, the model still files
+    one under military service now and then, and the result then prints it
+    after all the jobs under a heading the resume does not have. Where each
+    job stands is taken from its bullets: the first job whose bullets begin
+    further down the page than the entry's duties is the one it stands
+    before. A job whose bullets are not on the page is passed over."""
+    page = _Page(_Source(original_text or ""))
+    places: List[Optional[int]] = []
+    for job in jobs if isinstance(jobs, (list, tuple)) else []:
+        lines = (_lines_of(job.get("responsibilities")) + _lines_of(job.get("highlights"))) if isinstance(job, dict) else []
+        hits = [lo for _n, line in lines if len(_norm(line).split()) >= MARK_WORDS for lo, _hi in page.hits(line)]
+        places.append(min(hits) if hits else None)
+    out = []
+    for index, entry in enumerate(military if isinstance(military, (list, tuple)) else []):
+        stands = _among_the_jobs(page, entry)
+        if stands:
+            before = next((i for i, place in enumerate(places) if place is not None and place > stands[1]), len(places))
+            out.append((index, before))
+    return out
 
 
 def _written_once_above(places: _Places, index: int, name: str, hit: Tuple[int, int]) -> bool:
