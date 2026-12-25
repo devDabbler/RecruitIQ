@@ -29,7 +29,7 @@ import threading
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -514,15 +514,161 @@ def _table_block(table: Any) -> Optional[Dict[str, Any]]:
 # ---------------------------------------------------------------------------
 # PDF
 # ---------------------------------------------------------------------------
+# Two ways a PDF's letters come out as the wrong words, both seen on a real
+# resume, and neither the candidate's doing:
+#
+# * A space character written into the middle of a word. It takes no room
+#   on the page (the letters either side of it touch), so the eye reads
+#   "responsible" and the text says "resp onsible".
+# * Letters spaced out for show. A name set as "J A N E   D O E" comes out
+#   as seven one-letter words.
+#
+# Both are put right only where a second reader of the same page (pdfium,
+# which works from the same file by other rules) has the joined word. Two
+# readers that agree are not guessing; where they differ the words are left
+# as they were read.
+#
+# Pieces whose letters are closer than this share of their height touch.
+NO_ROOM = 0.03
+# A run of at least this many one-letter words may be spaced-out letters.
+SPACED_RUN = 4
+# A gap this many times the usual one in such a run parts two words.
+_WIDER = 1.6
+_WORD_RE = re.compile(r"[^\W_]+")
+
+
+def _other_readers_words(path: Path) -> List[Set[str]]:
+    """The words pdfium reads on each page, in small letters. Empty when it
+    cannot read the file: nothing is then joined."""
+    try:
+        import pypdfium2
+
+        pdf = pypdfium2.PdfDocument(str(path))
+        try:
+            return [set(_WORD_RE.findall(pdf[index].get_textpage().get_text_bounded().lower())) for index in range(len(pdf))]
+        finally:
+            pdf.close()
+    except Exception as exc:  # noqa: BLE001 - a second opinion we can do without
+        logger.warning("pdfium could not read the page text (%s); words are left as read", type(exc).__name__)
+        return []
+
+
+def _same_line(a: Word, b: Word) -> bool:
+    return abs((a["top"] + a["bottom"]) / 2 - (b["top"] + b["bottom"]) / 2) <= 0.5 * max(a["bottom"] - a["top"], b["bottom"] - b["top"])
+
+
+def _joined(parts: Sequence[Word]) -> Word:
+    return {**parts[0], "text": "".join(w["text"] for w in parts), "x1": parts[-1]["x1"],
+            "top": min(w["top"] for w in parts), "bottom": max(w["bottom"] for w in parts)}
+
+
+def _touches(a: Word, b: Word) -> bool:
+    """Is ``b`` written straight after ``a``, with no room between them?"""
+    if not _same_line(a, b):
+        return False
+    height = max(a["bottom"] - a["top"], b["bottom"] - b["top"])
+    return -0.3 * height < b["x0"] - a["x1"] < NO_ROOM * height
+
+
+def _join_touching(words: Sequence[Word], known: Set[str]) -> List[Word]:
+    """Join pieces of a word that a space with no room cut apart, where the
+    other reader has the whole word."""
+    out: List[Word] = []
+    for word in words:
+        last = out[-1] if out else None
+        if last is not None and _touches(last, word):
+            head, tail = _WORD_RE.findall(last["text"]), _WORD_RE.findall(word["text"])
+            if (head and tail and last["text"].endswith(head[-1]) and word["text"].startswith(tail[0])
+                    and (head[-1] + tail[0]).lower() in known):
+                out[-1] = _joined((last, word))
+                continue
+        out.append(word)
+    return out
+
+
+def _join_spaced_letters(words: Sequence[Word], known: Set[str]) -> List[Word]:
+    """Put back together words whose letters are spaced out for show.
+
+    A run of SPACED_RUN or more one-letter words on one line, evenly spaced,
+    is parted where a gap is clearly wider than the usual one, which is where
+    the page puts the space between a first name and a surname. A part is
+    made a word only when the other reader has that word.
+    """
+    out: List[Word] = []
+    run: List[Word] = []
+
+    def close() -> None:
+        if len(run) >= SPACED_RUN:
+            gaps = [b["x0"] - a["x1"] for a, b in zip(run, run[1:])]
+            usual = sorted(gaps)[len(gaps) // 2]
+            height = max(w["bottom"] - w["top"] for w in run)
+            # Letters a line-height apart are a table or a list, not a word.
+            if 0 < usual <= 1.2 * height:
+                parts: List[List[Word]] = [[run[0]]]
+                for gap, word in zip(gaps, run[1:]):
+                    if gap > _WIDER * usual:
+                        parts.append([word])
+                    else:
+                        parts[-1].append(word)
+                for part in parts:
+                    whole = "".join(w["text"] for w in part)
+                    if len(part) > 1 and whole.lower() in known:
+                        out.append(_joined(part))
+                    else:
+                        out.extend(part)
+                run.clear()
+                return
+        out.extend(run)
+        run.clear()
+
+    for word in words:
+        letter = len(word.get("text", "")) == 1 and word["text"].isalpha()
+        if letter and (not run or (_same_line(run[-1], word) and word["x0"] >= run[-1]["x1"])):
+            run.append(word)
+            continue
+        close()
+        if letter:
+            run.append(word)
+        else:
+            out.append(word)
+    close()
+    return out
+
+
+def _mend_words(words: List[Word], known: Callable[[], Set[str]]) -> List[Word]:
+    """The words of a page with cut words joined and spaced-out letters put
+    together. The other reader is asked only when there is something to ask
+    about, which on most pages there is not."""
+    ordered = [word for line in _group_lines(words) for word in line["words"]]
+    cut = any(_touches(a, b) and a["text"][-1:].isalnum() and b["text"][:1].isalnum() for a, b in zip(ordered, ordered[1:]))
+    run = longest = 0
+    for a in ordered:
+        run = run + 1 if len(a["text"]) == 1 and a["text"].isalpha() else 0
+        longest = max(longest, run)
+    if not cut and longest < SPACED_RUN:
+        return words
+    have = known()
+    if not have:
+        return words
+    return _join_spaced_letters(_join_touching(ordered, have), have)
+
+
 def _pdf_pages(path: Path) -> List[str]:
     """Text-layer text per page, in reading order ('' for image-only pages)."""
     import pdfplumber
 
     pages: List[str] = []
+    others: List[List[Set[str]]] = []
+
+    def other_reader(index: int) -> Set[str]:
+        if not others:
+            others.append(_other_readers_words(path))
+        return others[0][index] if index < len(others[0]) else set()
+
     with pdfplumber.open(str(path)) as pdf:
-        for page in pdf.pages:
+        for number, page in enumerate(pdf.pages):
             try:
-                words = page.extract_words(x_tolerance=3, y_tolerance=3)
+                words = _mend_words(page.extract_words(x_tolerance=3, y_tolerance=3), lambda number=number: other_reader(number))
             except Exception as exc:  # a damaged page should not sink the file
                 logger.warning("pdf page text failed: %s", exc)
                 pages.append("")
