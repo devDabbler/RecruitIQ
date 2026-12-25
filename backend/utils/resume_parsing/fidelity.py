@@ -16,6 +16,24 @@ Three kinds of flag:
                heading the resume puts over a group of skills that the result
                did not keep
 
+Those four ask whether the words are there. Three more ask where they are,
+because a result can be wrong with every word of it on the page:
+
+``lost_from_headings``    a piece of a job's own heading ("(Contract)" beside
+                          its dates) that the job in the result does not
+                          keep, though the word is elsewhere in the result
+``under_wrong_heading``   a bullet printed under one job that stands under
+                          another, or under a heading before the jobs; a
+                          project that stands under an employer; a military
+                          entry that stands under Education
+``taken_from_elsewhere``  a location, title, employer, issuer or school that
+                          is on the page, but not beside the entry it is
+                          given to
+
+They need to know where each job stands on the page, and say nothing about a
+job they cannot place for certain. A finding made in several places (the same
+note lost from seven jobs) is one entry with a count.
+
 The comparison ignores case, punctuation, line wrapping and date format
 ("Jun 2021" and "2021-06" are the same date). It is made against the text the
 file reader produced, so it cannot see a reading error (OCR turning "Led a"
@@ -28,10 +46,14 @@ No model is involved. The check is deterministic and costs nothing to run.
 """
 from __future__ import annotations
 
+import logging
 import re
 import unicodedata
+from bisect import bisect_right
 from difflib import SequenceMatcher
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+
+logger = logging.getLogger(__name__)
 
 # How alike a result value and a stretch of the original must be to count as
 # "the same line, reworded" instead of "not in the original at all".
@@ -42,6 +64,39 @@ COVERED_THRESHOLD = 0.7
 # characters from every mention of the job's title and employer belongs to
 # something else on the page.
 DATE_WINDOW = 300
+
+# A value that is not on the page word for word is looked for in its closest
+# wording. The full search compares it, letter by letter, with every stretch
+# of the page that starts on one of its words. That is right and affordable
+# for a job title on a short page. For a paragraph of a thousand letters on a
+# long page it took an hour, so the search is given room, in milliseconds as
+# worked out from the sizes involved (not measured, so the same resume gets
+# the same report on any machine):
+#
+# * a full search is made while it fits in FULL_SEARCH_ONE_MS and the full
+#   searches of one check fit in FULL_SEARCH_MS together;
+# * otherwise a shorter search is made: the few places that share the most
+#   words with the value, lined up word by word;
+# * once all the searches of one check have used SEARCH_MS, no more are
+#   made. A value is then reported as not found, marked "searched": False,
+#   and the report counts them in "search_cut_short".
+FULL_SEARCH_ONE_MS = 120
+FULL_SEARCH_MS = 300
+SEARCH_MS = 1000
+# What one comparison costs: by letters, for each pair of letters; by words,
+# for each word of the value; and for each word of the page passed over.
+_LETTER_PAIR_MS = 30e-6
+_WORD_MS = 4e-3
+_PAGE_WORD_MS = 6e-4
+# The shorter search looks at this many places. A value up to SMALL_LETTERS
+# long is compared by letters at each of them and has its edges settled by
+# letters. A longer one, up to SCORED_LETTERS, gets its final score by
+# letters at the best two. Longer still, it is scored by the words that
+# line up, each counted at its length.
+SHORT_SEARCH_PLACES = 6
+SHORT_SEARCH_FINE = 2
+SMALL_LETTERS = 80
+SCORED_LETTERS = 600
 
 _MONTHS = {
     "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
@@ -136,19 +191,33 @@ class _Source:
             self.spans.append(match.span())
         self.norm = " " + " ".join(self.tokens) + " "
         self.vocab: Set[str] = set(self.tokens)
+        self.where: Dict[str, List[int]] = {}
+        for index, token in enumerate(self.tokens):
+            self.where.setdefault(token, []).append(index)
         self.digits = re.sub(r"\D", "", self.text)
         self.squashed = re.sub(r"\s+", "", self.text.lower())
         self.dates, self.years = _dates_in(self.text)
         self.has_present = bool(_PRESENT_RE.search(self.text))
+        # Room left for the searches for a closest wording, and how many
+        # were not made for want of it.
+        self.full_left = float(FULL_SEARCH_MS)
+        self.search_left = float(SEARCH_MS)
+        self.cut_short = 0
+        self._joined: Optional[str] = None
         self.date_mentions = _date_mentions(self.text)
 
-    def positions(self, value: str) -> List[int]:
-        """Character offsets of every place the words of ``value`` appear."""
+    def find(self, value: Any) -> List[int]:
+        """The index of the first word of every place the words of ``value``
+        appear, in the order they are written."""
         want = _norm(value).split()
         if not want:
             return []
         n = len(want)
-        return [self.spans[i][0] for i in range(len(self.tokens) - n + 1) if self.tokens[i:i + n] == want]
+        return [i for i in self.where.get(want[0], ()) if self.tokens[i:i + n] == want]
+
+    def positions(self, value: str) -> List[int]:
+        """Character offsets of every place the words of ``value`` appear."""
+        return [self.spans[i][0] for i in self.find(value)]
 
     def date_near(self, parsed: Any, anchors: List[int]) -> bool:
         """Is this date written within DATE_WINDOW characters of an anchor?"""
@@ -194,7 +263,8 @@ class _Source:
 
     def closest(self, value: str) -> Tuple[float, str]:
         """Best-matching stretch of the original for a value that is not in it
-        word for word: (similarity, the original wording)."""
+        word for word: (similarity, the original wording). When there is no
+        room left to search, (0.0, "") and ``cut_short`` goes up by one."""
         want = _norm(value).split()
         if not want or not self.tokens:
             return 0.0, ""
@@ -204,32 +274,55 @@ class _Source:
         want_set = set(want)
         # Enough shared words to be worth a search, or the same letters with
         # the spaces in different places ("Bright Path" for "BrightPath").
-        respaced = "".join(want) in self.norm.replace(" ", "")
+        if self._joined is None:
+            self._joined = self.norm.replace(" ", "")
+        respaced = "".join(want) in self._joined
         if len(want_set & self.vocab) / len(want_set) < 0.4 and not respaced:
             return 0.0, ""
         want_text = " ".join(want)
-        best = (0.0, 0, 0)
         n = len(want)
         sizes = sorted({max(1, n - max(1, n // 4)), n, n + max(1, n // 4)})
-        # Only start a window where at least one of its words is wanted.
-        starts = [i for i, tok in enumerate(self.tokens) if tok in want_set]
-        if respaced:
-            joined = "".join(want)
-            starts += [i for i, tok in enumerate(self.tokens) if len(tok) >= 3 and tok in joined]
-        seen_starts = set()
-        for anchor in starts:
-            for back in (0, 1, 2):
-                start = anchor - back
-                if start < 0 or start in seen_starts:
+        pair = len(want_text) ** 2 * _LETTER_PAIR_MS
+        room = min(FULL_SEARCH_ONE_MS, self.full_left, self.search_left)
+        # At least one window in three of those a full search would make,
+        # counted without listing them: enough to rule most of them out.
+        if (sum(len(self.where.get(word, ())) for word in want_set) * len(sizes) + 77) * pair <= room or respaced:
+            # Only start a window where at least one of its words is wanted.
+            anchors = [i for i, tok in enumerate(self.tokens) if tok in want_set]
+            if respaced:
+                joined = "".join(want)
+                anchors += [i for i, tok in enumerate(self.tokens) if len(tok) >= 3 and tok in joined]
+            starts: List[int] = []
+            seen_starts: Set[int] = set()
+            for anchor in anchors:
+                for back in (0, 1, 2):
+                    start = anchor - back
+                    if start >= 0 and start not in seen_starts:
+                        seen_starts.add(start)
+                        starts.append(start)
+            full = (len(starts) * len(sizes) + 77) * pair
+            if full <= room:
+                self.full_left -= full
+                self.search_left -= full
+                return self._full_search(want_text, starts, sizes)
+        short = len(self.tokens) * _PAGE_WORD_MS + SHORT_SEARCH_PLACES * n * _WORD_MS
+        if short > self.search_left:
+            self.cut_short += 1
+            return 0.0, ""
+        self.search_left -= short
+        return self._short_search(want, want_text, respaced)
+
+    def _full_search(self, want_text: str, starts: Sequence[int], sizes: Sequence[int]) -> Tuple[float, str]:
+        """Every stretch that starts on a word of the value, by letters."""
+        best = (0.0, 0, 0)
+        for start in starts:
+            for size in sizes:
+                window = self.tokens[start:start + size]
+                if not window:
                     continue
-                seen_starts.add(start)
-                for size in sizes:
-                    window = self.tokens[start:start + size]
-                    if not window:
-                        continue
-                    score = SequenceMatcher(None, want_text, " ".join(window), autojunk=False).ratio()
-                    if score > best[0]:
-                        best = (score, start, min(start + size, len(self.tokens)))
+                score = SequenceMatcher(None, want_text, " ".join(window), autojunk=False).ratio()
+                if score > best[0]:
+                    best = (score, start, min(start + size, len(self.tokens)))
         score, start, stop = best
         if not score:
             return 0.0, ""
@@ -240,8 +333,132 @@ class _Source:
                 trial = SequenceMatcher(None, want_text, " ".join(self.tokens[lo:hi]), autojunk=False).ratio()
                 if trial > score:
                     score, start, stop = trial, lo, hi
-        snippet = self.text[self.spans[start][0]:self.spans[stop - 1][1]]
-        return score, re.sub(r"\s+", " ", snippet).strip()
+        return score, self._wording(start, stop)
+
+    def _wording(self, start: int, stop: int) -> str:
+        return re.sub(r"\s+", " ", self.text[self.spans[start][0]:self.spans[stop - 1][1]]).strip()
+
+    def _short_search(self, want: List[str], want_text: str, respaced: bool) -> Tuple[float, str]:
+        """The places that share the most words with the value, each lined up
+        with it word by word. Far cheaper than the full search, and it finds
+        the same stretch whenever the value is the page's wording with words
+        changed, dropped or added. What it can miss is a value whose words
+        are mostly different ones from the page's."""
+        n, total = len(want), len(self.tokens)
+        pad = max(2, n // 4)
+        # How many of the value's words each stretch holds. A stretch is a
+        # little longer than the value, so a value that left a word out
+        # still has all its words in one.
+        reach = n + max(1, n // 4)
+        need: Dict[str, int] = {}
+        for word in want:
+            need[word] = need.get(word, 0) + 1
+        have: Dict[str, int] = {}
+        shared = 0
+        scored: List[Tuple[int, int]] = []
+        for i, token in enumerate(self.tokens):
+            if token in need:
+                have[token] = have.get(token, 0) + 1
+                shared += have[token] <= need[token]
+            if i >= reach and self.tokens[i - reach] in need:
+                gone = self.tokens[i - reach]
+                shared -= have[gone] <= need[gone]
+                have[gone] -= 1
+            if shared and (i >= reach - 1 or i == total - 1):
+                scored.append((-shared, max(0, i - reach + 1)))
+        scored.sort()
+        places: List[int] = []
+        # One place for each part of the page, not the same few words
+        # counted from a word earlier and a word later.
+        apart = reach if n <= 6 else n // 2
+        for _shared, start in scored:
+            if all(abs(start - other) >= apart for other in places):
+                places.append(start)
+                if len(places) == SHORT_SEARCH_PLACES:
+                    break
+        if respaced:
+            joined = "".join(want)
+            places += [i for i, tok in enumerate(self.tokens) if len(tok) >= 3 and tok in joined][:SHORT_SEARCH_PLACES]
+
+        # Line each place up with the value, word by word, and keep the
+        # stretch from the first word that lines up to the last.
+        by_words = SequenceMatcher(None, autojunk=False)
+        by_words.set_seq2(want)
+        # (how alike, first word, one past the last, and how many words of
+        # the value come before and after the ones that lined up)
+        found: List[Tuple[float, int, int, int, int]] = []
+        for place in places:
+            lo, hi = max(0, place - pad), min(total, place + reach + pad)
+            window = self.tokens[lo:hi]
+            by_words.set_seq1(window)
+            blocks = [block for block in by_words.get_matching_blocks() if block.size]
+            # A stray "the" or "of" some words off at either end is not
+            # where the value starts or stops.
+            while (len(blocks) > 1 and blocks[1].a - blocks[0].a - blocks[0].size > 2
+                   and all(t in _STOPWORDS for t in window[blocks[0].a:blocks[0].a + blocks[0].size])):
+                blocks.pop(0)
+            while (len(blocks) > 1 and blocks[-1].a - blocks[-2].a - blocks[-2].size > 2
+                   and all(t in _STOPWORDS for t in window[blocks[-1].a:blocks[-1].a + blocks[-1].size])):
+                blocks.pop()
+            if not blocks:
+                found.append((0.0, place, min(total, place + max(1, n - 1)), 0, 0))
+                continue
+            start, stop = lo + blocks[0].a, lo + blocks[-1].a + blocks[-1].size
+            lined_up = sum(len(window[at]) + 1 for block in blocks for at in range(block.a, block.a + block.size))
+            there = sum(len(token) + 1 for token in self.tokens[start:stop])
+            found.append((2 * lined_up / (len(want_text) + 1 + there), start, stop,
+                          blocks[0].b, n - blocks[-1].b - blocks[-1].size))
+        if not found:
+            return 0.0, ""
+        found.sort(key=lambda entry: (-entry[0], entry[1]))
+
+        # By letters, as the full search scores, where the value is short
+        # enough for that: the final score, and the edges of the stretch.
+        if len(want_text) > SCORED_LETTERS:
+            score, start, stop = found[0][:3]
+            return score, self._wording(start, stop)
+        pair = len(want_text) ** 2 * _LETTER_PAIR_MS
+
+        def by_letters(start: int, stop: int) -> float:
+            self.search_left -= pair
+            return SequenceMatcher(None, want_text, " ".join(self.tokens[start:stop]), autojunk=False).ratio()
+
+        best = (0.0, 0, 0)
+        # A short value shares few words with any place, so the words that
+        # line up say little about which place is best or where it starts
+        # and stops: try every place, and settle the edges by letters.
+        fine = found if respaced or len(want_text) <= SMALL_LETTERS else found[:SHORT_SEARCH_FINE]
+        for _score, start, stop, before, after in fine:
+            score = by_letters(start, stop)
+            if len(want_text) <= SMALL_LETTERS and (want[0] != self.tokens[start] or want[-1] != self.tokens[stop - 1]):
+                # An edge of the value did not line up with a word: move
+                # each edge a word at a time for as long as that helps.
+                for _step in range(8):
+                    trials = [(start - 1, stop), (start + 1, stop), (start, stop + 1), (start, stop - 1)]
+                    better = [(by_letters(lo, hi), lo, hi) for lo, hi in trials if 0 <= lo < hi <= total]
+                    top = max(better, default=(0.0, 0, 0))
+                    if top[0] <= score:
+                        break
+                    score, start, stop = top
+            else:
+                # The value's first or last words lined up with nothing: a
+                # word changed, or two run together, at the edge. The page's
+                # wording has about as many words there as the value does.
+                first, last = start, stop
+                if before:
+                    for lo in (first - before, first - before - 1, first - before + 1):
+                        trial = by_letters(lo, stop) if 0 <= lo < first else 0.0
+                        if trial > score:
+                            score, start = trial, lo
+                if after:
+                    for hi in (last + after, last + after + 1, last + after - 1):
+                        trial = by_letters(start, hi) if last < hi <= total else 0.0
+                        if trial > score:
+                            score, stop = trial, hi
+            if score > best[0]:
+                best = (score, start, stop)
+        score, start, stop = best
+        return (score, self._wording(start, stop)) if score else (0.0, "")
 
 
 def _dates_in(text: str) -> Tuple[Set[Tuple[int, int]], Set[int]]:
@@ -480,8 +697,14 @@ def _check_item(item: Dict[str, Any], source: _Source) -> Dict[str, Any]:
                 result["status"] = "changed"
                 result["closest"] = limited
         return result
+    unsearched = source.cut_short
     score, snippet = source.closest(value)
-    if score >= CHANGED_THRESHOLD:
+    if source.cut_short > unsearched:
+        # Not on the page as written, and whether it is close to something
+        # on the page was not looked into.
+        result["status"] = "not_found"
+        result["searched"] = False
+    elif score >= CHANGED_THRESHOLD:
         result["status"] = "changed"
         result["closest"] = snippet
     else:
@@ -700,6 +923,734 @@ def _dropped_skill_headings(source: _Source, resume: Dict[str, Any]) -> List[Dic
     return dropped
 
 
+# ---------------------------------------------------------------------------
+# Where things stand
+# ---------------------------------------------------------------------------
+# Everything above asks whether the words of a value are in the original. The
+# checks below ask where. Each speaks only about values the original holds
+# word for word, which is exactly what the comparison above passes:
+#
+# * a piece of a job's own heading lines that the job in the result does not
+#   keep, though the same words are somewhere else in the result;
+# * a bullet printed under one job that stands under another on the page, a
+#   project that stands under an employer, a military entry that stands
+#   under Education;
+# * a location, title, employer, issuer or school that is on the page, but
+#   not beside the entry it is given to.
+#
+# A job is first found on the page: its title and employer together, its
+# dates nearby. A job that cannot be found for certain is left alone, and so
+# is everything under it. No place, no opinion.
+
+# A job's title and employer stand within this many characters, and this many
+# lines, of each other.
+HEAD_WINDOW = 250
+HEAD_LINES = 2
+# Two places for one job whose fit differs by fewer characters than this are
+# as good as each other, and the job is then placed at neither.
+AS_GOOD = 40
+# A title or an employer written in more places than this is looked for in
+# the first of them only, so a one-word title cannot make the search slow.
+MOST_PLACES = 40
+# How far a heading can run on when nothing printed under it is found.
+ZONE_AFTER = 400
+# An employer written once, this far at most above the first position held there.
+GROUP_REACH = 600
+# A value this long, found on the page, marks the place as a bullet's.
+MARK_WORDS = 3
+# A school stands within this many lines of its degree, further when it is
+# written once over several degrees.
+SCHOOL_LINES = 4
+SHARED_SCHOOL_LINES = 8
+# An issuer stands within this many lines of its certification.
+ISSUER_LINES = 2
+# A line of a heading that holds only its dates is no longer than this.
+DATE_LINE_WORDS = 10
+
+# Words on a heading line that are not a piece of the heading: ways of
+# writing a date or a length of time, what follows a company's name, and the
+# parts of a web address.
+_NOT_A_PIECE = frozenset(_MONTHS) | frozenset((
+    "present current currently now ongoing date today till until since year years yr yrs month months mo mos "
+    "inc incorporated llc ltd limited corp corporation co company plc gmbh llp pllc lp pvt pty "
+    "www http https com org net page"
+).split())
+# Headings that end the list of jobs: sections of their own that stand in the
+# main text. Skills, education, certifications and languages are left out on
+# purpose. A page with a sidebar is read a page at a time, so when the last
+# job runs over a page break the sidebar's headings stand between its
+# bullets, and taking one of them for the end of the jobs would report
+# bullets that are exactly where they belong.
+_AFTER_THE_JOBS = frozenset((
+    "projects", "selected projects", "personal projects", "military service", "volunteer experience",
+    "publications", "references", "references available upon request", "additional information",
+))
+# Words that make a heading a military one.
+_OF_THE_FORCES = frozenset("military service army navy naval marine marines air force guard reserve veteran".split())
+_OPENERS, _CLOSERS = "([{", ")]}"
+_CELL_LABEL = re.compile(r"^[\s\u2022*+\-]*([^:\n]{2,40}):(?:\s|$)")
+
+
+def _text(value: Any) -> str:
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _lines_of(value: Any) -> List[Tuple[int, str]]:
+    """The lines of a list field, each with its index in the list."""
+    if not isinstance(value, (list, tuple)):
+        return []
+    return [(index, str(line).strip()) for index, line in enumerate(value)
+            if line is not None and str(line).strip()]
+
+
+def _job_label(job: Dict[str, Any], index: int) -> str:
+    return " at ".join(str(p) for p in (job.get("title"), job.get("company")) if p) or f"job {index + 1}"
+
+
+class _Page:
+    """The original as lines of words. A place is the index of a word; a
+    stretch is (first word, one past the last)."""
+
+    def __init__(self, source: _Source) -> None:
+        self.source = source
+        text = source.text
+        breaks = [match.start() for match in re.finditer("\n", text)]
+        self.row_of: List[int] = []                 # the line each word is on, blank lines not counted
+        self.rows: List[List[int]] = []             # each line's first word and one past its last
+        self._row_line: List[int] = []
+        self._line_starts = [0] + [b + 1 for b in breaks]
+        self._line_ends = breaks + [len(text)]
+        line, last = 0, -1
+        for index, (start, _stop) in enumerate(source.spans):
+            while line < len(breaks) and breaks[line] < start:
+                line += 1
+            if line != last:
+                self.rows.append([index, index + 1])
+                self._row_line.append(line)
+                last = line
+            else:
+                self.rows[-1][1] = index + 1
+            self.row_of.append(len(self.rows) - 1)
+        self._word_ends = [span[1] for span in source.spans]
+        self._hits: Dict[str, List[Tuple[int, int]]] = {}
+
+    def hits(self, value: Any) -> List[Tuple[int, int]]:
+        """Every stretch of the original that is ``value``, word for word."""
+        key = _norm(value) if isinstance(value, str) else ""
+        if not key:
+            return []
+        if key not in self._hits:
+            size = len(key.split())
+            self._hits[key] = [(i, i + size) for i in self.source.find(key)]
+        return self._hits[key]
+
+    def chars(self, stretch: Tuple[int, int]) -> Tuple[int, int]:
+        return self.source.spans[stretch[0]][0], self.source.spans[stretch[1] - 1][1]
+
+    def span_rows(self, stretch: Tuple[int, int]) -> Tuple[int, int]:
+        return self.row_of[stretch[0]], self.row_of[stretch[1] - 1]
+
+    def line_chars(self, row: int) -> Tuple[int, int]:
+        line = self._row_line[row]
+        return self._line_starts[line], self._line_ends[line]
+
+    def row_text(self, row: int) -> str:
+        start, stop = self.line_chars(row)
+        return self.source.text[start:stop].strip()
+
+    def shown(self, row: int) -> str:
+        return _LEAD_MARK.sub("", self.row_text(row))
+
+    def word_at(self, char: int) -> int:
+        """The word at or after a character offset."""
+        return bisect_right(self._word_ends, char)
+
+    def is_heading(self, row: int) -> bool:
+        """A section heading the check knows, or a short line in capitals."""
+        text = self.row_text(row)
+        if _LEAD_MARK.match(text):
+            return False
+        n = _norm(text)
+        if n in _HEADINGS:
+            return True
+        letters = [c for c in text if c.isalpha()]
+        return bool(letters) and len(n.split()) <= 4 and all(c.isupper() for c in letters) and not any(c.isdigit() for c in text)
+
+    def may_be_heading(self, row: int) -> bool:
+        """Looser: any short line that reads like a heading. Used only to
+        hold back a flag, never to raise one."""
+        if self.is_heading(row):
+            return True
+        text = self.row_text(row)
+        if _LEAD_MARK.match(text) or "|" in text or any(c.isdigit() for c in text):
+            return False
+        head = text.rstrip().rstrip(":").strip()
+        if ":" in head or head.endswith((".", ",", ";")):
+            return False
+        # "Technical projects", "What I built": headings are as often
+        # written like a sentence as in capitals.
+        return 1 <= len(head.split()) <= 5 and head[0].isupper()
+
+
+def _matching_dates(source: _Source, parsed: Any) -> List[int]:
+    """Where a date is written on the page, in any form."""
+    places = []
+    for pos, year, month in source.date_mentions:
+        if parsed == "present":
+            if year is None:
+                places.append(pos)
+        elif year == parsed[0] and (parsed[1] is None or month in (None, parsed[1])):
+            places.append(pos)
+    return places
+
+
+def _dates_beside(page: _Page, written: List[List[int]], parts: Sequence[Tuple[int, int]]) -> Tuple[int, int]:
+    """How many of a job's dates are written near its title or employer at
+    this place, and how far off in all. Measured from the two names, not
+    from the stretch between them, or a stretch that takes in the job above
+    would always look best."""
+    ends = [page.chars(part) for part in parts]
+    near = total = 0
+    for places in written:
+        gap = min((max(0, lo - p, p - hi) for p in places for lo, hi in ends), default=None)
+        if gap is not None and gap <= DATE_WINDOW:
+            near, total = near + 1, total + gap
+    return near, total
+
+
+def _find_jobs(page: _Page, jobs: List[Dict[str, Any]]) -> Dict[int, Tuple[int, int]]:
+    """Where each job's heading stands: the stretch that holds its title and
+    employer. A job is placed by its title and employer standing together,
+    or by one of them with its dates beside it. Two places that fit equally
+    well, or two jobs that fit one place, are left unplaced."""
+    source = page.source
+    found: Dict[int, Tuple[int, int]] = {}
+    for index, job in enumerate(jobs):
+        titles, companies = page.hits(_text(job.get("title")))[:MOST_PLACES], page.hits(_text(job.get("company")))[:MOST_PLACES]
+        dates = [d for d in (_parse_date(job.get("start_date")), _parse_date(job.get("end_date"))) if d]
+        written = [_matching_dates(source, d) for d in dates]
+
+        # (dates not found near, how spread out, first word, one past the last)
+        candidates: List[Tuple[int, int, int, int]] = []
+        for title in titles:
+            for company in companies:
+                first, second = sorted((title, company))
+                apart = page.row_of[second[0]] - page.row_of[first[1] - 1]
+                gap = max(0, page.chars(second)[0] - page.chars(first)[1])
+                if apart <= HEAD_LINES and gap <= HEAD_WINDOW:
+                    near, total = _dates_beside(page, written, (title, company))
+                    candidates.append((-near, gap + total, first[0], max(first[1], second[1])))
+        if not candidates:
+            singles = titles + companies
+            for stretch in singles:
+                near, total = _dates_beside(page, written, (stretch,))
+                if near or (not dates and len(singles) == 1):
+                    candidates.append((-near, total, stretch[0], stretch[1]))
+        if not candidates:
+            continue
+        candidates.sort()
+        best = candidates[0]
+        rival = next((c for c in candidates[1:] if c[2] >= best[3] or c[3] <= best[2]), None)
+        if rival and rival[0] == best[0] and rival[1] - best[1] < AS_GOOD:
+            continue
+        found[index] = (best[2], best[3])
+    taken: Dict[Tuple[int, int], List[int]] = {}
+    for index, stretch in found.items():
+        taken.setdefault(stretch, []).append(index)
+    return {index: stretch for index, stretch in found.items() if len(taken[stretch]) == 1}
+
+
+class _Places:
+    """Where the jobs of the result stand in the original, and which job each
+    stretch of the page belongs to."""
+
+    def __init__(self, page: _Page, resume: Dict[str, Any]) -> None:
+        self.page = page
+        experience = resume.get("experience")
+        self.jobs: List[Dict[str, Any]] = [job if isinstance(job, dict) else {} for job in
+                                           (experience if isinstance(experience, (list, tuple)) else [])]
+        self.labels = [_job_label(job, i) for i, job in enumerate(self.jobs)]
+        self.spots = _find_jobs(page, self.jobs)
+        size = len(page.source.tokens)
+        # Which job's bullet each word is part of (-1: none), and which job's
+        # heading (-1: none).
+        self.in_bullet = [-1] * size
+        self.in_heading = [-1] * size
+        marks: Set[int] = set()
+        for index, job in enumerate(self.jobs):
+            texts = [line for _n, line in _lines_of(job.get("highlights"))] + [_text(job.get("description"))]
+            for text in texts:
+                if len(_norm(text).split()) < MARK_WORDS:
+                    continue
+                for lo, hi in page.hits(text):
+                    marks.add(lo)
+                    self.in_bullet[lo:hi] = [index] * (hi - lo)
+        for index, (lo, hi) in self.spots.items():
+            for name in ("title", "company"):
+                for a, b in page.hits(_text(self.jobs[index].get(name))):
+                    if lo <= a and b <= hi:
+                        self.in_heading[a:b] = [index] * (b - a)
+        self.marks = sorted(marks)
+        # Headings with nothing found between them share what follows: a page
+        # that lists two positions and then the duties of both.
+        self.order = sorted(self.spots, key=lambda i: self.spots[i])
+        self.group_of: Dict[int, int] = {}
+        self.group_starts: List[int] = []
+        self.groups: List[List[int]] = []
+        previous: Optional[int] = None
+        for index in self.order:
+            lo = self.spots[index][0]
+            if previous is None or self._mark_between(previous, lo):
+                self.group_starts.append(lo)
+                self.groups.append([])
+            self.groups[-1].append(index)
+            self.group_of[index] = len(self.groups) - 1
+            previous = lo
+        self.spot_starts = [self.spots[i][0] for i in self.order]
+        self.end = self._where_the_jobs_end()
+
+    def _mark_between(self, lo: int, hi: int) -> bool:
+        at = bisect_right(self.marks, lo)
+        return at < len(self.marks) and self.marks[at] < hi
+
+    def _where_the_jobs_end(self) -> int:
+        """The first heading after the last job that ends the jobs: Projects,
+        Volunteer experience and the like (_AFTER_THE_JOBS). Any other
+        heading ends nothing, so "KEY ACHIEVEMENTS" under the last job stays
+        part of it."""
+        page = self.page
+        if not self.order:
+            return len(page.row_of)
+        for row in range(page.row_of[self.spots[self.order[-1]][1] - 1] + 1, len(page.rows)):
+            text = page.row_text(row)
+            if not _LEAD_MARK.match(text) and _norm(text) in _AFTER_THE_JOBS:
+                return page.rows[row][0]
+        return len(page.row_of)
+
+    def owner(self, place: int) -> Optional[int]:
+        """The group of jobs a place on the page stands under: None before
+        the first of them, and one more than the last group after the
+        heading that ends them."""
+        if place >= self.end:
+            return len(self.groups)
+        at = bisect_right(self.group_starts, place) - 1
+        return at if at >= 0 else None
+
+    def job_before(self, place: int) -> Optional[int]:
+        at = bisect_right(self.spot_starts, place) - 1
+        return self.order[at] if at >= 0 else None
+
+    def zone(self, index: int) -> Tuple[int, int]:
+        """A job's heading and what stands with it: back to the end of
+        whatever is found before it, on to the first thing found after."""
+        spans = self.page.source.spans
+        lo, hi = self.spots[index]
+        start, stop = lo, hi
+        while (start > 0 and self.in_bullet[start - 1] < 0 and self.in_heading[start - 1] in (-1, index)
+               and spans[lo][0] - spans[start - 1][0] <= HEAD_WINDOW):
+            start -= 1
+        while (stop < len(spans) and self.in_bullet[stop] < 0 and self.in_heading[stop] in (-1, index)
+               and spans[stop][1] - spans[hi - 1][1] <= ZONE_AFTER):
+            stop += 1
+        return start, stop
+
+    def stands_under(self, place: int) -> str:
+        """Words for where a place on the page stands: the heading over it,
+        or the job it is under."""
+        page = self.page
+        group = self.owner(place)
+        row = page.row_of[place]
+        jobs = self.groups[group] if group is not None and group < len(self.groups) else []
+        floor = max((page.row_of[self.spots[i][1] - 1] for i in jobs if self.spots[i][0] <= place), default=-1)
+        for above in range(row - 1, max(floor, row - 80), -1):
+            if page.is_heading(above):
+                return page.row_text(above).rstrip(":").strip()
+        if jobs:
+            return " / ".join(self.labels[i] for i in jobs)
+        return "before the first job" if group is None else "after the last job"
+
+
+def _grouped(found: List[Dict[str, Any]], key: Sequence[str], gather: Sequence[str]) -> List[Dict[str, Any]]:
+    """One entry per finding, however many places it was made: the first
+    stands for the rest, with a count and the places gathered into lists."""
+    out: Dict[Tuple[Any, ...], Dict[str, Any]] = {}
+    for entry in found:
+        mark = tuple(_norm(entry[k]) for k in key)
+        if mark not in out:
+            out[mark] = {**{k: v for k, v in entry.items() if k not in gather}, "count": 0, **{k: [] for k in gather}}
+        kept = out[mark]
+        kept["count"] += 1
+        for k in gather:
+            kept[k].append(entry[k])
+    return list(out.values())
+
+
+def _bullets_under_the_wrong_job(places: _Places) -> List[Dict[str, Any]]:
+    """A bullet printed under one job whose words stand, on the page, under
+    another job or before the first of them."""
+    page, found = places.page, []
+    judged: Set[int] = set()
+    astray: Set[int] = set()
+    for index in places.order:
+        for n, bullet in _lines_of(places.jobs[index].get("highlights")):
+            hits = page.hits(bullet)
+            if len(_norm(bullet).split()) < 2 or not hits:
+                continue
+            judged.add(index)
+            if places.group_of[index] in {places.owner(lo) for lo, _hi in hits}:
+                continue
+            astray.add(index)
+            found.append({"label": f"Bullets under {places.labels[index]}",
+                          "found_under": places.stands_under(hits[0][0]),
+                          "fields": f"experience[{index}].highlights[{n}]", "values": bullet})
+    # One job with bullets from elsewhere is a finding. Most jobs with their
+    # bullets somewhere else means the page is not laid out the way this
+    # reads it (duties ahead of their headings, columns read out of order),
+    # and then nothing it could say is to be trusted.
+    if len(astray) >= 2 and len(astray) * 3 > len(judged) * 2:
+        return []
+    return _grouped(found, ("label", "found_under"), ("fields", "values"))
+
+
+def _projects_under_a_job(places: _Places, resume: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """A project the result lists on its own whose every mention on the page
+    stands under a job, with no heading of its own over it."""
+    page, found = places.page, []
+    projects = [p if isinstance(p, dict) else {} for p in resume.get("projects") or []]
+    names: Set[int] = set()
+    for project in projects:
+        for lo, hi in page.hits(_text(project.get("name"))):
+            names.update(range(page.row_of[lo], page.row_of[hi - 1] + 1))
+
+    written: Dict[str, int] = {}
+    for row in range(len(page.rows)):
+        key = _norm(page.row_text(row))
+        written[key] = written.get(key, 0) + 1
+
+    def job_over(place: int) -> Optional[int]:
+        """The job a place stands under, when no heading of its own stands
+        between. A heading written once ("PROJECTS") may open a section,
+        even between two jobs: a sidebar is read between the pages of the
+        work history. A heading the page repeats ("Key Projects:" under
+        each employer) is part of the jobs."""
+        job = places.job_before(place)
+        if job is None:
+            return None
+        between = range(page.row_of[places.spots[job][1] - 1] + 1, page.row_of[place])
+        headings = [row for row in between if row not in names and page.may_be_heading(row)]
+        return job if all(written[_norm(page.row_text(row))] > 1 for row in headings) else None
+
+    for index, project in enumerate(projects):
+        name = _text(project.get("name"))
+        texts = [name] if len(_norm(name)) >= 5 else []
+        texts += [t for t in [_text(project.get("description"))] + [line for _n, line in _lines_of(project.get("highlights"))]
+                  if len(_norm(t).split()) >= MARK_WORDS]
+        hits = [hit for text in texts for hit in page.hits(text)]
+        over = [job_over(lo) for lo, _hi in hits]
+        if not hits or any(job is None for job in over):
+            continue
+        found.append({"label": "Projects", "found_under": places.labels[over[0]],
+                      "fields": f"projects[{index}]", "values": name or texts[0]})
+    return _grouped(found, ("label", "found_under"), ("fields", "values"))
+
+
+def _military_under_education(page: _Page, resume: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """A military entry whose every line stands, on the page, under the
+    Education heading: a course, or a school given by name only, printed
+    as service. Its branch, rank and title are looked at as well as its
+    lists, since a school's name can be put in any of them."""
+    found = []
+    # A school's name in capitals on a line of its own looks like a heading.
+    # A line that holds a school or degree the result lists under education
+    # is not one.
+    schooling: Set[int] = set()
+    for entry in resume.get("education") or []:
+        for name in ("institution", "degree"):
+            for hit in page.hits(_text(entry.get(name)) if isinstance(entry, dict) else ""):
+                schooling.update(range(page.row_of[hit[0]], page.row_of[hit[1] - 1] + 1))
+
+    def section(place: int, own: Set[int]) -> str:
+        """The heading a place stands under, looking up from the line above
+        it and past the entry's own lines. Any line on the way that reads
+        like a heading and names the forces ("Military training", "Army
+        schools:") is taken for the heading, whatever its letters."""
+        for row in range(page.row_of[place] - 1, -1, -1):
+            if row in schooling or row in own:
+                continue
+            if page.is_heading(row) or (page.may_be_heading(row) and _OF_THE_FORCES & set(_norm(page.row_text(row)).split())):
+                return page.row_text(row).rstrip(":").strip()
+        return ""
+
+    for index, entry in enumerate(resume.get("military") or []):
+        if not isinstance(entry, dict):
+            continue
+        # One word ("Army") is on too many lines to say where it came from.
+        texts = [_text(entry.get(name)) for name in ("title", "branch", "rank")]
+        for name in ("responsibilities", "awards", "training", "deployments"):
+            texts += [line for _n, line in _lines_of(entry.get(name))]
+        texts = [text for text in texts if len(_norm(text).split()) >= 2 and page.hits(text)]
+        hits = [hit for text in texts for hit in page.hits(text)]
+        own = {row for hit in hits for row in range(page.row_of[hit[0]], page.row_of[hit[1] - 1] + 1)}
+        over = [section(lo, own) for lo, _hi in hits]
+        words = [set(_norm(heading).split()) for heading in over]
+        if not over or not all({"education", "academic"} & w and not (_OF_THE_FORCES | {"training"}) & w for w in words):
+            continue
+        found.append({"label": "Military service", "found_under": over[0], "fields": f"military[{index}]", "values": texts[0]})
+    return _grouped(found, ("label", "found_under"), ("fields", "values"))
+
+
+def _written_once_above(places: _Places, index: int, name: str, hit: Tuple[int, int]) -> bool:
+    """Is this the title or employer of job ``index``, written once above the
+    positions it covers? Nothing but jobs with the same title or employer may
+    stand between. An employer may also stand alone a little above its
+    first position, with a paragraph about it between."""
+    page, lo = places.page, places.spots[index][0]
+    if hit[0] >= lo:
+        return False
+    between = [i for i in places.order if i != index and places.spots[i][1] > hit[0] and places.spots[i][0] < lo]
+    if not between:
+        return name == "company" and page.chars((lo, lo + 1))[0] - page.chars(hit)[1] <= GROUP_REACH
+    return all(_norm(places.jobs[i].get(name)) == _norm(places.jobs[index].get(name)) for i in between)
+
+
+def _issuer_beside(page: _Page, named: Tuple[int, int], issued: Tuple[int, int], others: Set[int]) -> bool:
+    """Is an issuer written beside this certification? ``others`` are the
+    lines that hold the names of other certifications."""
+    first, last = page.span_rows(named)
+    top, bottom = page.span_rows(issued)
+    if top <= last and bottom >= first:
+        return True         # on the certification's own line
+    if any(row in others for row in range(top, bottom + 1)):
+        return False        # on the line of another certification
+    between = range(last + 1, top) if top > last else range(bottom + 1, first)
+    if len(between) < ISSUER_LINES and not any(row in others for row in between):
+        return True         # a line or two off, with no other certification between
+    # Written once over a list: nothing but other certifications between.
+    return bottom < first and all(row in others for row in between)
+
+
+def _school_with_degree(page: _Page, rows: Tuple[int, int], anchor: Tuple[int, int], reach: int, barriers: Set[int]) -> bool:
+    """Is a school, on lines ``rows``, written with the degree on lines
+    ``anchor``? ``barriers`` are the lines of other entries' degrees."""
+    if rows[0] <= anchor[1] and rows[1] >= anchor[0]:
+        return True         # on the degree's own line
+    if rows[0] > anchor[1] + reach or rows[1] < anchor[0] - reach:
+        return False
+    # From the degree to the school, the school's own lines included: a
+    # school on the line of another entry's degree is that entry's.
+    passed = range(anchor[1] + 1, rows[1] + 1) if rows[0] > anchor[1] else range(rows[0], anchor[0])
+    return not any(row in barriers or page.is_heading(row) for row in passed)
+
+
+def _values_from_elsewhere(places: _Places, resume: Dict[str, Any], status: Dict[str, str]) -> List[Dict[str, Any]]:
+    """A value the page holds, but not beside the entry the result gives it
+    to: a job's location, title or employer away from the job's heading, an
+    issuer away from its certification, a school away from its degree."""
+    page, found = places.page, []
+
+    def loose(value: str) -> List[Tuple[int, int]]:
+        """The places a value is written outside the bullets of any job."""
+        return [hit for hit in page.hits(value) if places.in_bullet[hit[0]] < 0]
+
+    def report(label: str, value: str, field: str, where: str) -> None:
+        hits = page.hits(value)
+        found.append({"label": label, "value": value, "found": page.shown(page.row_of[hits[0][0]]),
+                      "fields": field, "where": where})
+
+    for index in places.order:
+        job = places.jobs[index]
+        start, stop = places.zone(index)
+        company = _text(job.get("company"))
+        for name, label in (("location", "Job location"), ("title", "Job title"), ("company", "Employer")):
+            value = _text(job.get(name))
+            field = f"experience[{index}].{name}"
+            if not value or status.get(field) != "ok" or not page.hits(value):
+                continue
+            if any(start <= hit[0] < stop for hit in page.hits(value)):
+                continue
+            if name == "location":
+                # Written once beside the employer's name, for every position held there.
+                beside = {row + step for hit in loose(company) for row in page.span_rows(hit) for step in (-1, 0, 1)}
+                if any(page.row_of[hit[0]] in beside for hit in loose(value)):
+                    continue
+            elif any(_written_once_above(places, index, name, hit) for hit in loose(value)):
+                continue
+            report(label, value, field, places.labels[index])
+
+    certifications = [c if isinstance(c, dict) else {} for c in resume.get("certifications") or []]
+    name_rows = []
+    for cert in certifications:
+        rows: Set[int] = set()
+        for hit in page.hits(_text(cert.get("name"))):
+            first, last = page.span_rows(hit)
+            rows.update(range(first, last + 1))
+        name_rows.append(rows)
+    for index, cert in enumerate(certifications):
+        name, issuer = _text(cert.get("name")), _text(cert.get("issuer"))
+        if not page.hits(name) or not page.hits(issuer) or status.get(f"certifications[{index}].issuer") != "ok":
+            continue
+        others: Set[int] = set().union(*(rows for i, rows in enumerate(name_rows) if _norm(certifications[i].get("name")) != _norm(name)))
+        if not any(_issuer_beside(page, named, issued, others) for named in page.hits(name) for issued in page.hits(issuer)):
+            report("Certification issuer", issuer, f"certifications[{index}].issuer", name)
+
+    education = [e if isinstance(e, dict) else {} for e in resume.get("education") or []]
+    for index, entry in enumerate(education):
+        school, degree, subject = _text(entry.get("institution")), _text(entry.get("degree")), _text(entry.get("field_of_study"))
+        if not page.hits(school) or not page.hits(degree) or status.get(f"education[{index}].institution") != "ok":
+            continue
+        anchors = [page.span_rows(hit) for hit in page.hits(degree)]
+        anchors += [rows for rows in (page.span_rows(hit) for hit in page.hits(subject))
+                    if any(rows[0] <= last + 1 and rows[1] >= first - 1 for first, last in anchors)]
+        # A school written once over several degrees reaches further, and
+        # past the other degrees. Otherwise another entry's degree, or a
+        # section heading, between the two means the school is not this
+        # entry's. An employer's name is not a school's.
+        shared = sum(1 for other in education if _norm(other.get("institution")) == _norm(school)) > 1
+        reach = SHARED_SCHOOL_LINES if shared else SCHOOL_LINES
+        barriers = set() if shared else {row for i, other in enumerate(education) if i != index
+                                         for hit in page.hits(_text(other.get("degree"))) for row in page.span_rows(hit)}
+        rows = [page.span_rows(hit) for hit in loose(school) if places.in_heading[hit[0]] < 0]
+        if any(_school_with_degree(page, found_at, anchor, reach, barriers) for found_at in rows for anchor in anchors):
+            continue
+        report("School", school, f"education[{index}].institution", degree)
+    return _grouped(found, ("label", "value"), ("fields", "where"))
+
+
+_BESIDE_WORDS = 4
+
+
+def _made_of(words: Tuple[str, ...], values: Set[Tuple[str, ...]]) -> bool:
+    """Is a run of words nothing but whole values, one after another?"""
+    at = 0
+    while at < len(words):
+        if words[at] in _STOPWORDS or words[at].isdigit():
+            at += 1
+            continue
+        size = next((n for n in range(min(_BESIDE_WORDS, len(words) - at), 0, -1) if words[at:at + n] in values), 0)
+        if not size:
+            return False
+        at += size
+    return True
+
+
+def _lost_from_headings(places: _Places, resume: Dict[str, Any], status: Dict[str, str],
+                        missing: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Pieces of a job's own heading lines that the job in the result does not
+    hold. The line check passes a heading whose missing word is somewhere in
+    the result, so "(Contract)" kept beside one job covered every job that
+    lost it. Here a heading is accounted for by its own job only."""
+    page, source = places.page, places.page.source
+    tokens, spans, text = source.tokens, source.spans, source.text
+    reported = {entry.get("text") for entry in missing}
+    # A page header that falls between the lines of a heading, and a sidebar
+    # read straight across, put words on a heading's line that are no piece
+    # of it: the person's name and contact details, and skills the result
+    # holds as skills.
+    info = resume.get("personal_info") if isinstance(resume.get("personal_info"), dict) else {}
+    own: Set[str] = set()
+    for name in ("name", "email", "phone", "linkedin", "github", "website"):
+        own.update(_norm(info.get(name)).split())
+    beside: Set[Tuple[str, ...]] = set()
+    for name in ("skills", "languages"):
+        for entry in resume.get(name) or []:
+            words = tuple(_norm(entry.get("name") if isinstance(entry, dict) else entry).split())
+            if 1 <= len(words) <= _BESIDE_WORDS:
+                beside.add(words)
+    found = []
+    for index in places.order:
+        job = places.jobs[index]
+        fields = [f"experience[{index}].{name}" for name in ("title", "company", "location", "start_date", "end_date")]
+        if any(status.get(field, "ok") != "ok" for field in fields):
+            continue        # already flagged, and what the heading lost is part of that flag
+        lo, hi = places.spots[index]
+        start, stop = places.zone(index)
+        first, last = page.span_rows((lo, hi))
+
+        heading = set(range(first, last + 1))
+        # Its dates, where they are on a line of their own beside the
+        # heading: a short line, not the start of a bullet that happens to
+        # name a year of the job.
+        beside_it = [row for row in range(first - HEAD_LINES, last + HEAD_LINES + 1)
+                     if 0 <= row < len(page.rows) and page.rows[row][0] >= start and page.rows[row][1] <= stop
+                     and page.rows[row][1] - page.rows[row][0] <= DATE_LINE_WORDS and not _LEAD_MARK.match(page.row_text(row))]
+        for parsed in (_parse_date(job.get("start_date")), _parse_date(job.get("end_date"))):
+            rows = {page.row_of[min(page.word_at(p), len(tokens) - 1)] for p in _matching_dates(source, parsed)} if parsed else set()
+            if not heading & rows:
+                heading.update(sorted(rows.intersection(beside_it), key=lambda row, top=first: abs(row - top))[:1])
+
+        # What the job holds of its heading. Its title, employer and location
+        # count where they are written, so "(Medical Records)" after an
+        # employer is not covered by the title "Records Clerk". Its other
+        # short values count word by word, wherever the note was put.
+        held: Set[int] = set()
+        claimed: Set[str] = set()
+        for key, value in job.items():
+            if key in ("title", "company", "location"):
+                for a, b in page.hits(_text(value)):
+                    held.update(range(a, b))
+            elif isinstance(value, str) and key != "description":
+                claimed.update(_norm(value).split())
+            for _n, line in _lines_of(value):
+                words = _norm(line).split()
+                if len(_content(words)) <= _SHORT_VALUE:
+                    claimed.update(words)
+
+        for row in sorted(heading):
+            if page.shown(row) in reported:
+                continue
+            a, b = page.rows[row]
+            # A label ("Client:", "Duration:") and a column heading are not a
+            # piece of the heading, however often they are left out.
+            labels: Set[int] = set()
+            offset, line_end = page.line_chars(row)
+            for cell in text[offset:line_end].split("|"):
+                label = _CELL_LABEL.match(cell)
+                whole = _norm(cell)
+                for at in range(a, b):
+                    if not offset <= spans[at][0] < offset + len(cell):
+                        continue
+                    if whole in _HEADER_CELLS or whole in _HEADINGS or (label and spans[at][1] <= offset + label.end(1)):
+                        labels.add(at)
+                offset += len(cell) + 1
+            run: List[int] = []
+            runs: List[List[int]] = []
+            for at in range(a, b + 1):
+                token = tokens[at] if at < b else ""
+                neutral = at < b and (token in _STOPWORDS or token.isdigit())
+                kept = at < b and not neutral and (
+                    at in held or token in claimed or token in _NOT_A_PIECE or token in own or at in labels
+                    or len(token) < 2 or places.in_bullet[at] >= 0 or places.in_heading[at] not in (-1, index))
+                if at == b or kept:
+                    while run and (tokens[run[-1]] in _STOPWORDS or tokens[run[-1]].isdigit()):
+                        run.pop()
+                    if (run and any(len(tokens[i]) >= 3 and tokens[i].isalpha() for i in run)
+                            and not _made_of(tuple(tokens[i] for i in run), beside)):
+                        runs.append(run)
+                    run = []
+                elif run or not neutral:
+                    run.append(at)
+            for run in runs:
+                left, right = spans[run[0]][0], spans[run[-1]][1]
+                if left > 0 and right < len(text) and text[left - 1] in _OPENERS and text[right] in _CLOSERS:
+                    left, right = left - 1, right + 1
+                found.append({"text": text[left:right], "fields": f"experience[{index}]",
+                              "where": places.labels[index], "lines": page.shown(row)})
+    return _grouped(found, ("text",), ("fields", "where", "lines"))
+
+
+def _check_places(source: _Source, resume: Dict[str, Any], checked: List[Dict[str, Any]],
+                  missing: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
+    page = _Page(source)
+    places = _Places(page, resume)
+    status = {item["field"]: item["status"] for item in checked}
+    return {
+        "lost_from_headings": _lost_from_headings(places, resume, status, missing),
+        "under_wrong_heading": (_bullets_under_the_wrong_job(places) + _projects_under_a_job(places, resume)
+                                + _military_under_education(page, resume)),
+        "taken_from_elsewhere": _values_from_elsewhere(places, resume, status),
+    }
+
+
 def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = False) -> Dict[str, Any]:
     """Compare a parsed resume (``ResumeData.to_dict()``) with its source text.
 
@@ -713,8 +1664,45 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
           "not_found": [{field, label, value}],
           "misplaced": [{field, label, value}],   # dates beside the wrong job
           "missing":   [{text}],      # lines of the original not in the result
+
+          # Where things stand. None of these repeats an entry of the lists
+          # above. One entry per finding, with a count and the places it
+          # was made.
+          "lost_from_headings": [{
+              "text":  "(Contract)",          # the piece, as the original writes it
+              "count": 2,                     # how many jobs lost it
+              "fields": [field, field],       # "experience[3]", ...
+              "where":  [job, job],           # "Analyst at Redfern Mutual", ...
+              "lines":  [line, line],         # each job's heading line in the original
+          }],
+          "under_wrong_heading": [{
+              "label":       "Bullets under Analyst at Redfern Mutual",   # or "Projects", "Military service"
+              "found_under": "AREAS OF EXPERTISE",   # the heading or job it stands under in the original
+              "count":  3,
+              "fields": [field, ...],         # "experience[0].highlights[2]", "projects[1]", "military[0]"
+              "values": [text, ...],          # the bullets, or the names of the projects
+          }],
+          "taken_from_elsewhere": [{
+              "label": "Job location",        # or "Job title", "Employer", "Certification issuer", "School"
+              "value": "Wichita, KS",
+              "found": line,                  # a line of the original that does say it
+              "count": 6,
+              "fields": [field, ...],         # "experience[0].location", "certifications[1].issuer", ...
+              "where":  [entry, ...],         # the job, certification or degree it was given to
+          }],
+          "place_checked": bool,      # False: those three could not be worked out and are empty
+          "search_cut_short": int,    # values in not_found marked "searched": False (see below)
         }
 
+    A value that is not in the original word for word is looked for in its
+    closest wording, which decides between ``changed`` and ``not_found``.
+    That search has a fixed amount of room (SEARCH_MS). On a resume with a
+    great many such values it can run out; the values left are then listed
+    in ``not_found`` with ``"searched": False`` and no ``closest``, and
+    ``search_cut_short`` counts them. Such a value is not on the page as
+    written; it may still be a rewording of something that is.
+
+    ``ok`` is false when any of the seven lists has an entry.
     ``detail=True`` adds ``items``: every value with its status.
     """
     source = _Source(original_text or "")
@@ -724,6 +1712,8 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
         keep = {k: entry[k] for k in ("field", "label", "value") if k in entry}
         if entry.get("closest"):
             keep["closest"] = entry["closest"]
+        if entry.get("searched") is False:
+            keep["searched"] = False
         return keep
 
     # Skills are routinely reworded or inferred by a model; they are checked,
@@ -735,9 +1725,16 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
     misplaced = [slim(c) for c in facts if c["status"] == "misplaced"]
     skills_not_found = [c["value"] for c in skills if c["status"] != "ok"]
     missing = _missing_lines(source, checked, resume) + _dropped_skill_headings(source, resume)
+    place: Dict[str, List[Dict[str, Any]]] = {"lost_from_headings": [], "under_wrong_heading": [], "taken_from_elsewhere": []}
+    place_checked = True
+    try:
+        place = _check_places(source, resume, checked, missing)
+    except Exception:  # noqa: BLE001 - a fault in the newer checks must not cost the report
+        place_checked = False
+        logger.warning("The check of where things stand failed; the rest of the report stands", exc_info=True)
 
     report: Dict[str, Any] = {
-        "ok": not (changed or not_found or misplaced or missing),
+        "ok": not (changed or not_found or misplaced or missing or any(place.values())),
         "checked": len(facts),
         "verbatim": sum(1 for c in facts if c["status"] == "ok"),
         "changed": changed,
@@ -745,6 +1742,9 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
         "misplaced": misplaced,
         "missing": missing,
         "skills_not_found": skills_not_found,
+        **place,
+        "place_checked": place_checked,
+        "search_cut_short": sum(1 for c in facts if c.get("searched") is False),
     }
     if detail:
         report["items"] = checked
