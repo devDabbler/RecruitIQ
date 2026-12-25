@@ -573,16 +573,31 @@ def _touches(a: Word, b: Word) -> bool:
 def _join_touching(words: Sequence[Word], known: Set[str]) -> List[Word]:
     """Join pieces of a word that a space with no room cut apart, where the
     other reader has the whole word."""
+    def one_word(parts: Sequence[Word]) -> bool:
+        """Do these touching pieces make one word that the other reader
+        has? The word runs from the last letters of the first piece to the
+        first letters of the last, through every piece between."""
+        head, tail = _WORD_RE.findall(parts[0]["text"]), _WORD_RE.findall(parts[-1]["text"])
+        if not head or not tail or not parts[0]["text"].endswith(head[-1]) or not parts[-1]["text"].startswith(tail[0]):
+            return False
+        middle = [w["text"] for w in parts[1:-1]]
+        if any(_WORD_RE.fullmatch(text) is None for text in middle):
+            return False
+        return (head[-1] + "".join(middle) + tail[0]).lower() in known
+
     out: List[Word] = []
-    for word in words:
-        last = out[-1] if out else None
-        if last is not None and _touches(last, word):
-            head, tail = _WORD_RE.findall(last["text"]), _WORD_RE.findall(word["text"])
-            if (head and tail and last["text"].endswith(head[-1]) and word["text"].startswith(tail[0])
-                    and (head[-1] + tail[0]).lower() in known):
-                out[-1] = _joined((last, word))
-                continue
-        out.append(word)
+    at = 0
+    while at < len(words):
+        # Every piece that touches the one before it. A word may be cut in
+        # three, and its first two pieces need not be a word themselves, so
+        # the longest stretch that makes a word is taken first.
+        stop = at + 1
+        while stop < len(words) and _touches(words[stop - 1], words[stop]):
+            stop += 1
+        while at < stop:
+            end = next((end for end in range(stop, at + 1, -1) if one_word(words[at:end])), at + 1)
+            out.append(_joined(words[at:end]) if end > at + 1 else words[at])
+            at = end
     return out
 
 

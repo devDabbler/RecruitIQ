@@ -45,11 +45,18 @@ def test_pieces_on_different_lines_are_never_joined():
     assert texts(te._join_touching(words, {"responsible"})) == ["resp", "onsible"]
 
 
-def test_a_word_cut_in_three_is_joined_when_each_step_is_a_word_the_other_reader_has():
-    words = [word("sched", 72, 95), word("ul", 95.1, 103), word("ing", 103.1, 115)]
-    assert texts(te._join_touching(words, {"scheduling", "schedul"})) == ["scheduling"]
-    # With no word for the first two pieces together, nothing is joined to them.
-    assert texts(te._join_touching(words, {"scheduling"})) == ["sched", "ul", "ing"]
+def test_a_word_cut_in_three_is_joined_though_its_first_two_pieces_are_no_word():
+    """Two words on a real resume were each cut in three. Joined a pair at
+    a time, they stayed cut: the first two pieces together are not a word."""
+    words = [word("Did", 50, 68), word("sched", 72, 95), word("ul", 95.1, 103), word("ing,", 103.1, 117), word("daily", 120, 140)]
+    assert texts(te._join_touching(words, {"did", "scheduling", "daily"})) == ["Did", "scheduling,", "daily"]
+
+
+def test_of_three_touching_pieces_only_those_that_make_a_word_are_joined():
+    words = [word("sched", 72, 95), word("ule", 95.1, 108), word("d", 108.1, 113)]
+    assert texts(te._join_touching(words, {"schedule"})) == ["schedule", "d"]
+    assert texts(te._join_touching(words, {"uled"})) == ["sched", "uled"]
+    assert texts(te._join_touching(words, {"other"})) == ["sched", "ule", "d"]
 
 
 def test_punctuation_between_the_pieces_is_not_joined_over():
