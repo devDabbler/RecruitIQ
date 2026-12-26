@@ -235,7 +235,10 @@ _DURATION = re.compile(
 
 
 def reads_as_heading(line: str) -> bool:
-    """Whether a line is a heading or a label by its words alone."""
+    """Whether a line is a heading or a label by its words alone. A few
+    words that end in a colon are not taken for a label on that alone: on
+    nineteen real resumes four such lines were flagged as missing, and two
+    of the four were real losses (a sub-heading that parted a job's work)."""
     text = str(line or "").strip().rstrip(":").strip()
     if not text or any(ch.isdigit() for ch in text) or text.endswith((".", ",", ";")) or "|" in text:
         return False
@@ -2098,6 +2101,9 @@ _LIMITS = (
     # Analytics Certificate" under a degree, with its last word left out,
     # was printed as that degree's second subject.
     "certificate", "diploma", "minor",
+    # Study that was begun and not finished at a school. "(transferred)"
+    # beside two years at one, left out, reads as a qualification gained there.
+    "transferred", "withdrew", "did not complete", "no degree",
 )
 # Fields the application fills in for itself, which are not the resume's words.
 _NOT_ITS_WORDS = frozenset(("category", "keywords", "bullet_points", "bullet_count"))
@@ -3114,12 +3120,13 @@ def _check_places(source: _Source, resume: Dict[str, Any], checked: List[Dict[st
                 top = entry["under"] == "before the first job"
                 if top and name_row is not None and name_row < NAME_ROWS and 0 < entry["row"] - name_row <= HEADLINE_ROWS:
                     entry["under"] = "the name, at the top"
-                # A line at the top of the page, with no heading over it,
-                # that reads like a heading may be what the person calls
-                # themselves ("Research and Training Professional"). On a
-                # real resume it was, and a column layout had put it lines
-                # away from the name. It stays something to look at.
-                if top and entry.get("kind") == "heading":
+                # A line straight under the name that reads like a heading
+                # may be what the person calls themselves ("Research and
+                # Training Professional"). It stays something to look at.
+                # Further down the top of the page a line made only of
+                # heading words is a heading: on nineteen real resumes three
+                # such lines were, and none was a headline.
+                if entry["under"] == "the name, at the top" and entry.get("kind") == "heading":
                     del entry["kind"]
                 last = entry.get("last", entry["at"])
                 end = page.word_at(page._line_starts[last]) if 0 <= last < len(page._line_starts) else place

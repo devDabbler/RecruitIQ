@@ -204,6 +204,20 @@ def test_a_line_with_any_other_word_in_it_is_not(line):
     assert not reads_as_heading(line)
 
 
+@pytest.mark.parametrize("line", ["Client engagements:", "Depots run:", "Depots: Harrow Lane and Quarry Road", "Since 2019:"])
+def test_a_colon_alone_does_not_make_a_line_a_label(line):
+    # Two of four such lines on real resumes were real losses.
+    assert not reads_as_heading(line)
+
+
+def test_study_begun_and_not_finished_is_a_limit_on_the_claim():
+    page = "Avery Lindqvist\n\nEDUCATION\nDiploma in Transport Management, Harrowgate College, 2010 - 2012 (transferred)\n"
+    made = {"personal_info": {"name": "Avery Lindqvist"},
+            "education": [{"degree": "Diploma in Transport Management", "institution": "Harrowgate College",
+                           "start_date": "2010", "end_date": "2012"}]}
+    assert [entry["word"] for entry in check_fidelity(made, page)["limits_dropped"]] == ["transferred"]
+
+
 PAGE = """Avery Lindqvist
 avery.lindqvist@example.com | 555-0142
 
@@ -253,13 +267,23 @@ def test_a_real_loss_among_them_is_still_something_to_look_at():
     assert report["ok"] is False
 
 
-def test_a_line_at_the_top_that_reads_like_a_heading_stays_something_to_look_at():
+def test_a_line_straight_under_the_name_that_reads_like_a_heading_stays_something_to_look_at():
     # What a person calls themselves can be made of the words headings are.
     page = PAGE.replace("Avery Lindqvist\n", "Avery Lindqvist\nTraining and Education Leadership\n", 1)
     report = check_fidelity(resume(), page)
     [top] = [entry for entry in report["missing"] if entry["text"] == "Training and Education Leadership"]
     assert "kind" not in top and top["under"] == "the name, at the top"
     assert report["ok"] is False
+
+
+def test_further_down_the_top_of_the_page_a_line_of_heading_words_is_a_heading():
+    page = PAGE.replace("\nEXPERIENCE\n", "\nBorn and raised in Harrow, and settled there.\nHappy to travel for the right depot.\n"
+                        "Summary of Qualifications\n\nEXPERIENCE\n", 1)
+    made = resume()
+    made["personal_info"]["summary"] = "Born and raised in Harrow, and settled there.\nHappy to travel for the right depot."
+    report = check_fidelity(made, page)
+    [line] = [entry for entry in report["missing"] if entry["text"] == "Summary of Qualifications"]
+    assert line["kind"] == "heading" and line["under"] == "before the first job"
 
 
 # ------------------------------------------------- marked from what the file says --
