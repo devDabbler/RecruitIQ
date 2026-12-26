@@ -2599,7 +2599,7 @@ HEADLINE_WORDS = 14
 NAME_ROWS = 6
 _CONTACT_IN_LINE = re.compile(r"@|https?://|www\.|linkedin|github|\d{3}[\s.\-)]*\d{3,4}", re.IGNORECASE)
 _NOT_A_HEADLINE = frozenset(("resume", "curriculum vitae", "cv", "confidential", "page"))
-_PIECES = re.compile(r"\s*[|,;/•·–—]\s*|\s+-\s+|\s+at\s+|\s+and\s+|\s*&\s*")
+_PIECES = re.compile("\\s*[|,;/\\u2022\\u00b7\\u2013\\u2014]\\s*|\\s+-\\s+|\\s+at\\s+|\\s+and\\s+|\\s*&\\s*")
 
 
 def _parts(resume: Dict[str, Any]) -> List[Tuple[str, str, List[str]]]:
