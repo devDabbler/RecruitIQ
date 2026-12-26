@@ -142,6 +142,11 @@ _DATE_PATTERNS = [
     (re.compile(r"(?<![\d/.-])((?:19|20)\d\d)[/-](0[1-9]|1[0-2])(?![\d/])"), "yyyy_mm"),
 ]
 _YEAR_RE = re.compile(r"(?<!\d)((?:19|20)\d\d)(?!\d)")
+# "Jan - Jun 2004", "March to June 2019": the first month has the year the
+# second is written with. Read without this, a result that says "Jan 2004"
+# was reported as worded differently from an original that says just that.
+_MONTH_RANGE = re.compile(
+    rf"\b({_MONTH_NAME})\.?\s*(?:-|\u2013|\u2014|to|through|until)\s*(?:{_MONTH_NAME})\.?,?\s+((?:19|20)\d\d)\b", re.IGNORECASE)
 
 _STOPWORDS = frozenset((
     "a an the and or of in on for to with at by from as is was were be been are that this "
@@ -502,6 +507,8 @@ def _dates_in(text: str) -> Tuple[Set[Tuple[int, int]], Set[int]]:
                 dates.add((int(match.group(2)), int(match.group(1))))
             else:
                 dates.add((int(match.group(1)), int(match.group(2))))
+    for match in _MONTH_RANGE.finditer(text):
+        dates.add((int(match.group(2)), _MONTHS[match.group(1).lower()]))
     years = {int(m.group(1)) for m in _YEAR_RE.finditer(text)}
     return dates, years
 
@@ -518,6 +525,7 @@ def _date_mentions(text: str) -> List[Tuple[int, Any, Any]]:
                 found.append((match.start(), int(match.group(2)), int(match.group(1))))
             else:
                 found.append((match.start(), int(match.group(1)), int(match.group(2))))
+    found += [(m.start(), int(m.group(2)), _MONTHS[m.group(1).lower()]) for m in _MONTH_RANGE.finditer(text)]
     found += [(m.start(), int(m.group(1)), None) for m in _YEAR_RE.finditer(text)]
     found += [(m.start(), None, None) for m in _PRESENT_RE.finditer(text)]
     return found
@@ -782,6 +790,9 @@ def _check_item(item: Dict[str, Any], source: _Source) -> Dict[str, Any]:
 # of its words on its own. A longer value vouches only for words that stand
 # together in it.
 _SHORT_VALUE = 3
+# The fewest words a line must have to be looked for running on through
+# values that stand one after the other in the result.
+RUN_ON_WORDS = 4
 
 
 def _content(tokens: Sequence[str]) -> List[str]:
@@ -816,12 +827,19 @@ class _Result:
         self.alone: Set[str] = set()
         self.words: Set[str] = set()
         self.by_pair: Dict[Tuple[str, str], Set[int]] = {}
+        # Every value's words, one value after the other as the result
+        # holds them, and where each word stands in that.
+        self.stream: List[str] = []
+        self.stream_at: Dict[str, List[int]] = {}
         seen: Set[Tuple[str, ...]] = set()
         for item in items:
             n = _norm(item["value"])
             parts.append(n)
             self.words.update(n.split())
             words = _content(n.split())
+            for word in words:
+                self.stream_at.setdefault(word, []).append(len(self.stream))
+                self.stream.append(word)
             if len(words) <= _SHORT_VALUE:
                 self.alone.update(words)
             if item["kind"] == "date":
@@ -844,7 +862,22 @@ class _Result:
 
     def present(self, content: Sequence[str]) -> List[bool]:
         """Which words of a line the result accounts for."""
-        found = [word in self.alone for word in content]
+        return [word in self.alone or held for word, held in zip(content, self.solid(content))]
+
+    def solid(self, content: Sequence[str]) -> List[bool]:
+        """Which words of a line stand in the result as part of a run of
+        words, not merely as a word some short value happens to hold.
+
+        A line of the page ends where the page does. When a paragraph is
+        printed a sentence to a bullet, a line holds the end of one bullet
+        and the start of the next, and the one longest stretch covers only
+        one of them: such a line was reported missing with both halves
+        printed. So a line also counts, whole, when its words run on
+        unbroken through values that stand one after the other in the
+        result, in the result's order. That is the same text in the same
+        order, which words borrowed from two bullets somewhere are not.
+        """
+        found = [False] * len(content)
         candidates: Set[int] = set()
         for pair in zip(content, content[1:]):
             candidates |= self.by_pair.get(pair, set())
@@ -862,6 +895,10 @@ class _Result:
                 best = (match.size, match.a)
         if best[0] >= 2:
             found[best[1]:best[1] + best[0]] = [True] * best[0]
+        if size >= RUN_ON_WORDS and not all(found):
+            words = list(content)
+            if any(self.stream[at:at + size] == words for at in self.stream_at.get(words[0], ())):
+                found = [True] * size
         return found
 
     def lost(self, content: Sequence[str], found: Sequence[bool]) -> List[str]:
@@ -911,8 +948,9 @@ def _missing_lines(source: _Source, items: List[Dict[str, Any]], resume: Optiona
     # so "nowhere in the result" is asked of the result itself.
     _every_word(resume or {}, result.words)
     blob = result.blob
-    missing: List[Dict[str, Any]] = []
-    for raw in source.text.split("\n"):
+    lines = source.text.split("\n")
+    found_missing: List[Dict[str, Any]] = []
+    for at, raw in enumerate(lines):
         line = raw.strip()
         n = _norm(line)
         if not n or n in _HEADINGS or _is_table_header(line):
@@ -923,7 +961,8 @@ def _missing_lines(source: _Source, items: List[Dict[str, Any]], resume: Optiona
         if f" {n} " in blob:
             continue
         content = _content(tokens) or tokens
-        found = result.present(content)
+        solid = result.solid(content)
+        found = [word in result.alone or held for word, held in zip(content, solid)]
         # A label that opens the line ("Military Leadership: ...") is a
         # heading in all but place. Whether one was dropped is looked at on
         # its own (_dropped_skill_headings), not counted as a cut piece here.
@@ -946,8 +985,110 @@ def _missing_lines(source: _Source, items: List[Dict[str, Any]], resume: Optiona
         letters = [c for c in line if c.isalpha()]
         if len(tokens) <= 4 and letters and all(c.isupper() for c in letters):
             continue
-        missing.append({"text": _LEAD_MARK.sub("", line), "covered": round(covered, 2)})
-    return missing
+        # Which of the line's words the result accounts for: True, False,
+        # or None for a word that says nothing either way ("of", "the").
+        # "solid" for a word that stands in the result in a run of words,
+        # True for one a short value vouches for on its own.
+        graded: List[Any] = ["solid" if firm else held for held, firm in zip(found, solid)]
+        if content is tokens:
+            marks: List[Any] = graded
+        else:
+            each = iter(graded)
+            marks = [None if word in _STOPWORDS else next(each) for word in tokens]
+        found_missing.append({"at": at, "last": at, "lines": [_LEAD_MARK.sub("", line)], "covered": covered, "marks": [marks]})
+    return [_as_reported(entry, blob) for entry in _sentences(found_missing, lines)]
+
+
+# A line of the original is a line of the page, and a sentence does not end
+# where the page does. A sentence the result lacks was reported once for
+# each line it ran over, the second time as a fragment of three words
+# that nobody could place. Lines that are one sentence are one
+# finding. The next line carries on the one before it when that one stops
+# without ending a sentence, the next is no new bullet, no row of cells and
+# no labelled line ("Tools: ..."), and the next begins with a small letter.
+# A line that only runs to the edge of the page is not enough: ten lines of
+# tools by category each do that, and they are ten things.
+_ENDS_A_SENTENCE = (".", "!", "?", ":", ";")
+# The most words on the line after a missing one that are taken to be the
+# end of its sentence without having been reported themselves.
+TAIL_WORDS = 4
+# How much of a stretch of a line must be unaccounted for, for the stretch
+# to be shown as the part that is not in the result, and how many words of
+# the line must stand in the result, in a run, outside it. The word either
+# side of the part must be one of those too. A word that only some short
+# value vouches for (a town, a year, a word of a name) says nothing firm
+# about its line: beside such a word the part named was found to be too
+# small, or to cut a name in two, and then the whole line is shown, as it
+# always was.
+PART_ABSENT = 0.75
+PART_KEPT_WORDS = 3
+_LINE_WORD = re.compile(r"[^\W_]+")
+
+
+def _sentences(found: List[Dict[str, Any]], lines: List[str]) -> List[Dict[str, Any]]:
+    """Missing lines that are one sentence, as one entry."""
+    def carries_on(before: str, after: str) -> bool:
+        before, after = before.strip(), after.strip()
+        if not before or not after or "|" in before or "|" in after or _LEAD_MARK.match(after) or _LABELLED_LINE.match(after):
+            return False
+        return not before.endswith(_ENDS_A_SENTENCE) and after[:1].islower()
+
+    out: List[Dict[str, Any]] = []
+    for entry in found:
+        last = out[-1] if out else None
+        if last is not None and entry["at"] == last["last"] + 1 and carries_on(lines[last["last"]], lines[entry["at"]]):
+            last["last"] = entry["last"]
+            last["lines"] += entry["lines"]
+            last["marks"] += entry["marks"]
+            last["covered"] = min(last["covered"], entry["covered"])
+        else:
+            out.append(entry)
+    for entry in out:
+        # The few words a sentence ends on, alone on the next line, may not
+        # have been reported: one word is never looked at as a line, and
+        # three may each be a word some short value holds. They are still
+        # the end of the sentence shown, and a sentence shown without its
+        # end reads as a different sentence.
+        after = lines[entry["last"] + 1].strip() if entry["last"] + 1 < len(lines) else ""
+        words = _norm(after).split()
+        if 1 <= len(words) <= TAIL_WORDS and carries_on(lines[entry["last"]], after):
+            entry["lines"].append(_LEAD_MARK.sub("", after))
+            entry["marks"].append([None] * len(words))
+    return out
+
+
+def _as_reported(entry: Dict[str, Any], blob: str = "") -> Dict[str, Any]:
+    """One missing line, or sentence, as the report gives it: its text, the
+    lines of the page it is, and, when most of it IS in the result, the part
+    that is not. ``blob`` is every value of the result: a part whose very
+    words are printed somewhere, in that order, is not named as missing (a
+    note in the margin, read on to the ends of two lines and printed whole
+    under one of them)."""
+    text = " ".join(entry["lines"])
+    reported: Dict[str, Any] = {"text": text, "covered": round(entry["covered"], 2)}
+    if len(entry["lines"]) > 1:
+        reported["lines"] = list(entry["lines"])
+    spans = [match.span() for match in _LINE_WORD.finditer(text)]
+    marks = [mark for line in entry["marks"] for mark in line]
+    if len(spans) != len(marks):
+        return reported
+    said = [at for at, mark in enumerate(marks) if mark is not None]
+    absent = [at for at in said if marks[at] is False]
+    if not absent:
+        return reported
+    first, last = absent[0], absent[-1]
+    inside = [at for at in said if first <= at <= last]
+    outside = [at for at in said if not first <= at <= last]
+    beside = [at for at in (max((at for at in outside if at < first), default=None),
+                            min((at for at in outside if at > last), default=None)) if at is not None]
+    if (sum(1 for at in outside if marks[at] == "solid") < PART_KEPT_WORDS or any(marks[at] != "solid" for at in beside)
+            or sum(1 for at in inside if marks[at] is False) / len(inside) < PART_ABSENT):
+        return reported
+    piece = text[spans[first][0]:len(text) if last == said[-1] else spans[last][1]]
+    piece = piece.strip().strip(",;:|-\u2013\u2014").strip()
+    if piece and piece != text and f" {_norm(piece)} " not in blob:
+        reported["lost"] = piece
+    return reported
 
 
 # "Languages: Python, Go" or "Operations: Shift Planning | Dock Scheduling": a short
@@ -1711,7 +1852,7 @@ def _lost_from_headings(places: _Places, resume: Dict[str, Any], status: Dict[st
     lost it. Here a heading is accounted for by its own job only."""
     page, source = places.page, places.page.source
     tokens, spans, text = source.tokens, source.spans, source.text
-    reported = {entry.get("text") for entry in missing}
+    reported = {line for entry in missing for line in [entry.get("text")] + list(entry.get("lines") or [])}
     # A page header that falls between the lines of a heading, and a sidebar
     # read straight across, put words on a heading's line that are no piece
     # of it: the person's name and contact details, and skills the result
@@ -2454,7 +2595,10 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
           "changed":   [{field, label, value, closest}],
           "not_found": [{field, label, value}],
           "misplaced": [{field, label, value}],   # dates beside the wrong job
-          "missing":   [{text}],      # lines of the original not in the result
+          "missing":   [{text, lines, lost}],
+                                      # lines of the original not in the result. A sentence that runs over
+                                      # several lines of the page is one entry, with them in "lines". When
+                                      # most of the entry IS in the result, "lost" is the part that is not.
 
           # Where things stand. None of these repeats an entry of the lists
           # above. One entry per finding, with a count and the places it
@@ -2563,7 +2707,7 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
     try:
         tables = _lost_from_tables(source, resume, checked)
         in_a_table = {line for entry in tables for line in entry["lines"]}
-        missing = [entry for entry in missing if entry.get("text") not in in_a_table]
+        missing = [entry for entry in missing if not any(line in in_a_table for line in entry.get("lines") or [entry.get("text")])]
     except Exception:  # noqa: BLE001 - a fault in the newer checks must not cost the report
         place_checked = False
         logger.warning("The check of tables failed; the rest of the report stands", exc_info=True)
