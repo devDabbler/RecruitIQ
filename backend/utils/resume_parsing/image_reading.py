@@ -258,6 +258,8 @@ async def read_pictures(file_path: str, extracted: ExtractedText, reader: ImageR
         readers=["model", "ocr"] if extracted.ocr_ran else ["model"],
         reading_model=label, reader_disagreements=disagreements,
         tables=list(extracted.tables),
+        unsure_lines=list(extracted.unsure_lines), line_facts=list(extracted.line_facts),
+        pages_differ=list(extracted.pages_differ),
     )
 
 

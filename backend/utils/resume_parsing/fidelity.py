@@ -198,6 +198,52 @@ _HEADER_WORDS = frozenset(word for cell in _HEADER_CELLS for word in cell.split(
 ))
 
 
+# Lines of a resume that are not its content, and were reported as missing
+# all the same: on nine real resumes, headings, labels and page numbers were
+# 16 of 44 false alarms, and a length of time a job site works out after a
+# date range was most of the false alarms of one whole run.
+#
+# Nothing here is dropped. A missing line of one of these kinds is still
+# reported, with ``kind`` saying which, so that whoever shows the report can
+# count such lines in one place and keep them out of the things to look at.
+#
+# A heading is told by its words. Parsers that publish their rules do the
+# same: a list of the nouns headings are made of, and the few words that go
+# in front of them ("Selected Highlights", "Summary of Qualifications",
+# "Key Responsibilities:"). Every word of the line must be one or the
+# other, and one at least a noun of the list.
+_HEADING_NOUNS = frozenset((
+    "highlights summary profile overview objective qualifications achievements accomplishments competencies "
+    "expertise strengths skills experience background snapshot history employment education training "
+    "certifications certificates licenses licences projects interests activities awards honors honours "
+    "publications languages references volunteering leadership contact declaration synopsis introduction "
+    "biography credentials specialties specialities tools technologies capabilities proficiencies affiliations "
+    "memberships courses coursework responsibilities duties details information statement hobbies research "
+    "teaching presentations patents deliverables environment"
+).split())
+_HEADING_MODIFIERS = frozenset((
+    "career professional key core selected technical personal executive relevant additional other major notable "
+    "recent work job academic educational area areas of and in my the a main primary related extracurricular "
+    "volunteer community special"
+).split())
+# "Page 2", "Page 2 of 3", "2 / 3", alone on a line.
+_PAGE_LINE = re.compile(r"^(?:page\s*)?\d{1,3}(?:\s*(?:of|/)\s*\d{1,3})?$", re.IGNORECASE)
+# "(2 yrs 3 mos)", "1 year 2 months", "less than a year": a length of time.
+_DURATION = re.compile(
+    r"\(?\b(?:\d{1,2}\+?\s*(?:years?|yrs?|months?|mos?)\b\.?(?:\s*,?\s*(?:and\s+)?\d{1,2}\s*(?:months?|mos?)\b\.?)?"
+    r"|less than a year)\)?", re.IGNORECASE)
+
+
+def reads_as_heading(line: str) -> bool:
+    """Whether a line is a heading or a label by its words alone."""
+    text = str(line or "").strip().rstrip(":").strip()
+    if not text or any(ch.isdigit() for ch in text) or text.endswith((".", ",", ";")) or "|" in text:
+        return False
+    words = _norm(text).split()
+    return (1 <= len(words) <= 5 and any(word in _HEADING_NOUNS for word in words)
+            and all(word in _HEADING_NOUNS or word in _HEADING_MODIFIERS for word in words))
+
+
 def _is_table_header(line: str) -> bool:
     if "|" not in line:
         return False
@@ -952,6 +998,17 @@ def _missing_lines(source: _Source, items: List[Dict[str, Any]], resume: Optiona
     found_missing: List[Dict[str, Any]] = []
     for at, raw in enumerate(lines):
         line = raw.strip()
+        kind = ""
+        if _DURATION.search(line):
+            rest = " ".join(_DURATION.sub(" ", line).split())
+            if not _norm(rest):
+                # Nothing but a length of time: what a site works out for a
+                # job, or for all the jobs under one employer.
+                kind = "computed"
+            elif _YEAR_RE.search(rest) or _PRESENT_RE.search(rest):
+                # Beside the dates it was worked out from. The line is
+                # judged, and shown, without it.
+                line = rest.strip(" \\u00b7|-\\u2013\\u2014,")
         n = _norm(line)
         if not n or n in _HEADINGS or _is_table_header(line):
             continue
@@ -960,6 +1017,8 @@ def _missing_lines(source: _Source, items: List[Dict[str, Any]], resume: Optiona
             continue
         if f" {n} " in blob:
             continue
+        if not kind:
+            kind = "page" if _PAGE_LINE.match(line) else "heading" if reads_as_heading(line) else ""
         content = _content(tokens) or tokens
         solid = result.solid(content)
         found = [word in result.alone or held for word, held in zip(content, solid)]
@@ -984,6 +1043,12 @@ def _missing_lines(source: _Source, items: List[Dict[str, Any]], resume: Optiona
         # A short all-capitals line is a section heading we do not know.
         letters = [c for c in line if c.isalpha()]
         if len(tokens) <= 4 and letters and all(c.isupper() for c in letters):
+            continue
+        if kind:
+            # Not in the result, and not content either. Reported with its
+            # kind, only where it would have been reported at all.
+            found_missing.append({"at": at, "last": at, "lines": [_LEAD_MARK.sub("", line)], "covered": covered,
+                                  "marks": [[None] * len(_LINE_WORD.findall(_LEAD_MARK.sub("", line)))], "kind": kind})
             continue
         # Which of the line's words the result accounts for: True, False,
         # or None for a word that says nothing either way ("of", "the").
@@ -1036,7 +1101,8 @@ def _sentences(found: List[Dict[str, Any]], lines: List[str]) -> List[Dict[str, 
     out: List[Dict[str, Any]] = []
     for entry in found:
         last = out[-1] if out else None
-        if last is not None and entry["at"] == last["last"] + 1 and carries_on(lines[last["last"]], lines[entry["at"]]):
+        if (last is not None and not last.get("kind") and not entry.get("kind") and entry["at"] == last["last"] + 1
+                and carries_on(lines[last["last"]], lines[entry["at"]])):
             last["last"] = entry["last"]
             last["lines"] += entry["lines"]
             last["marks"] += entry["marks"]
@@ -1044,6 +1110,8 @@ def _sentences(found: List[Dict[str, Any]], lines: List[str]) -> List[Dict[str, 
         else:
             out.append(entry)
     for entry in out:
+        if entry.get("kind"):
+            continue
         # The few words a sentence ends on, alone on the next line, may not
         # have been reported: one word is never looked at as a line, and
         # three may each be a word some short value holds. They are still
@@ -1069,6 +1137,11 @@ def _as_reported(entry: Dict[str, Any], blob: str = "") -> Dict[str, Any]:
     # from 0 with blank lines counted. Two findings on neighbouring lines are
     # one loss to whoever reads them, and can be shown as one.
     reported: Dict[str, Any] = {"text": text, "covered": round(entry["covered"], 2), "at": entry["at"], "last": entry["last"]}
+    if entry.get("kind"):
+        # Not content: a heading, a page number, a length of time worked out
+        # from dates. Reported so that it can be counted, and shown apart.
+        reported["kind"] = entry["kind"]
+        return reported
     if len(entry["lines"]) > 1:
         reported["lines"] = list(entry["lines"])
     spans = [match.span() for match in _LINE_WORD.finditer(text)]
@@ -1279,7 +1352,7 @@ class _Page:
         if _LEAD_MARK.match(text):
             return False
         n = _norm(text)
-        if n in _HEADINGS:
+        if n in _HEADINGS or reads_as_heading(text):
             return True
         letters = [c for c in text if c.isalpha()]
         return bool(letters) and len(n.split()) <= 4 and all(c.isupper() for c in letters) and not any(c.isdigit() for c in text)
@@ -2815,6 +2888,192 @@ def jobs_in_tables(resume: Dict[str, Any], tables: Sequence[Sequence[str]]) -> L
     return [{"count": len(where), "of": total, "fields": fields, "where": where}]
 
 
+# ---------------------------------------------------------------------------
+# Fewer languages than the resume lists
+# ---------------------------------------------------------------------------
+# A list of one-word things is where a result loses most quietly: the check
+# of lines never looks at a line of one word, and "German" dropped from the
+# languages is still "in the result" when a bullet somewhere says "German
+# market". Seen on a real resume: two of four languages gone, with nothing
+# to say so. So the languages the resume lists under its own heading are
+# counted against the languages the result holds as languages (or as
+# skills: "Languages: Python, Go" is a heading over skills as often as not).
+_LANGUAGE_HEADINGS = frozenset((
+    "languages", "language", "language skills", "languages known", "languages spoken", "language proficiency",
+    "spoken languages", "foreign languages",
+))
+# Only what is certainly a language is counted. The first cut took every
+# short thing under the heading for one, and on real resumes reported a
+# level ("communicative"), a tool and half a sentence as languages lost.
+_LANGUAGE_NAMES = frozenset((
+    "english german french spanish italian portuguese dutch polish russian ukrainian czech slovak hungarian romanian "
+    "bulgarian serbian croatian slovenian greek turkish arabic hebrew persian farsi hindi urdu bengali punjabi tamil "
+    "telugu marathi gujarati kannada malayalam nepali sinhala chinese mandarin cantonese japanese korean vietnamese thai "
+    "indonesian malay tagalog filipino swahili amharic yoruba hausa zulu afrikaans swedish norwegian danish finnish "
+    "icelandic estonian latvian lithuanian catalan irish welsh"
+).split())
+LANGUAGE_ROWS = 8
+
+
+def _fewer_than_listed(page: _Page, resume: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """The languages the original names under a heading for them that the
+    result holds neither as a language nor as a skill. One entry, or none."""
+    held: Set[str] = set()
+    for name in ("languages", "skills"):
+        value = resume.get(name)
+        for entry in value if isinstance(value, (list, tuple)) else []:
+            held.update(_norm(entry.get("name") if isinstance(entry, dict) else entry).split())
+    for row in range(len(page.rows)):
+        text = page.row_text(row)
+        label = _LABELLED_LINE.match(text)
+        if _norm(text.rstrip(":")) in _LANGUAGE_HEADINGS and not _LEAD_MARK.match(text):
+            rows = []
+            for under in range(row + 1, min(row + 1 + LANGUAGE_ROWS, len(page.rows))):
+                if page.is_heading(under):
+                    break
+                rows.append(page.shown(under))
+        elif label and _norm(label.group(1)) in _LANGUAGE_HEADINGS:
+            rows = [label.group(2)]
+        else:
+            continue
+        listed = list(dict.fromkeys(word for line in rows for word in _norm(line).split() if word in _LANGUAGE_NAMES))
+        missing = [name for name in listed if name not in held]
+        if missing:
+            return [{"label": text.rstrip(":").strip() if not label else label.group(1).strip(),
+                     "listed": len(listed), "held": len(listed) - len(missing), "missing": missing,
+                     "lines": [line for line in rows if any(word in _LANGUAGE_NAMES for word in _norm(line).split())]}]
+    return []
+
+
+# ---------------------------------------------------------------------------
+# What the file itself says about a line
+# ---------------------------------------------------------------------------
+# The check works from the text. The reader of the file knows more: which
+# lines a second reader of the same PDF does not bear out, how large each
+# line's letters are and where on the page it stands, which paragraphs a
+# Word file styles as headings and which are in its page header. That is
+# used here, after the check, for two things only.
+#
+# * A line that cannot be trusted is never quoted. A finding that would
+#   show it is marked ``unsure`` and the lines are listed once in
+#   ``unsure_lines``, so that whoever shows the report can say "this part
+#   of the page could not be read" and not print letters that are no words.
+# * A missing line that the file says is a heading or page furniture is
+#   given its ``kind``, as the lines told by their words already are.
+#
+# A heading by its look is a line set the way the file sets a heading we
+# know by its words, where that way is larger than the body text or in
+# capitals. Bold at the size of the body is how job titles and employers
+# are set, so it tells nothing. A Word file's own heading styles are taken
+# as they are.
+BODY_LARGER = 1.1
+HEADING_LOOK_WORDS = 6
+HEADING_LOOK_SHARE = 0.15
+_CONTACT_LIKE = re.compile(r"@|https?://|www\.|\d{3}[\s.\-)]*\d{3,4}", re.IGNORECASE)
+_DIGITS = re.compile(r"\d+")
+
+
+def kinds_from_the_file(line_facts: Sequence[Dict[str, Any]]) -> Dict[str, str]:
+    """Lines the file itself marks as not content: normalised text to
+    "heading" or "page"."""
+    kinds: Dict[str, str] = {}
+    facts = [fact for fact in line_facts or [] if isinstance(fact, dict) and _norm(fact.get("text"))]
+    # A Word file: its own styles and parts.
+    for fact in facts:
+        text = str(fact["text"])
+        if fact.get("part") in ("header", "footer") and not _CONTACT_LIKE.search(text):
+            kinds[_norm(text)] = "page"
+        elif str(fact.get("style", "")).lower().startswith(("heading", "title", "subtitle")) or isinstance(fact.get("outline"), int):
+            if len(_norm(text).split()) <= HEADING_LOOK_WORDS * 2:
+                kinds.setdefault(_norm(text), "heading")
+    # A PDF: page furniture is in the outer band of a page and is a page
+    # number, or is there again on another page with only its digits changed.
+    banded = [fact for fact in facts if fact.get("band") and not _CONTACT_LIKE.search(str(fact["text"]))]
+    seen: Dict[str, Set[Any]] = {}
+    for fact in banded:
+        seen.setdefault(_DIGITS.sub("#", _norm(fact["text"])), set()).add(fact.get("page"))
+    for fact in banded:
+        text = str(fact["text"]).strip()
+        if _PAGE_LINE.match(text) or len(seen[_DIGITS.sub("#", _norm(text))]) >= 2:
+            kinds[_norm(text)] = "page"
+    # A PDF: headings by their look.
+    sized = [fact for fact in facts if fact.get("size")]
+    if sized:
+        weight: Dict[float, int] = {}
+        for fact in sized:
+            weight[fact["size"]] = weight.get(fact["size"], 0) + len(str(fact["text"]))
+        body = max(weight, key=lambda size: weight[size])
+        def looks(fact: Dict[str, Any]) -> List[Tuple[Any, ...]]:
+            """The ways a line is set apart from the body text: by its
+            size, whatever its case, and by capitals at its size."""
+            found: List[Tuple[Any, ...]] = []
+            if fact["size"] >= BODY_LARGER * body:
+                found.append(("larger", fact["size"], bool(fact.get("bold"))))
+            if fact.get("upper"):
+                found.append(("capitals", fact["size"], bool(fact.get("bold"))))
+            return found
+
+        known = {style for fact in sized if _norm(fact["text"]) in _HEADINGS or reads_as_heading(str(fact["text"]))
+                 for style in looks(fact)}
+        for style in known:
+            twins = [fact for fact in sized if style in looks(fact)]
+            if len(twins) > max(12, HEADING_LOOK_SHARE * len(sized)):
+                continue        # too many lines are set this way for it to mark a heading
+            for fact in twins:
+                text = str(fact["text"]).strip()
+                if (len(_norm(text).split()) <= HEADING_LOOK_WORDS and not any(ch.isdigit() for ch in text)
+                        and not text.endswith((".", ",", ";")) and not fact.get("band")):
+                    kinds.setdefault(_norm(text), "heading")
+    return kinds
+
+
+def _seen(report: Dict[str, Any]) -> bool:
+    """Whether a report leaves anything to look at. A missing line that is
+    not content is not something to look at."""
+    lists = ("changed", "not_found", "misplaced", "lost_from_headings", "under_wrong_heading", "taken_from_elsewhere",
+             "dates_contradicted", "limits_dropped", "printed_twice", "made_from_own_words", "undated_jobs",
+             "open_ended_dates", "letters_spaced_out", "said_twice", "headline_dropped", "fewer_than_listed",
+             "lost_from_tables", "jobs_in_tables", "pages_differ")
+    return any(report.get(name) for name in lists) or any(not entry.get("kind") for entry in report.get("missing") or [])
+
+
+def apply_file_facts(report: Dict[str, Any], unsure_lines: Sequence[str] = (), line_facts: Sequence[Dict[str, Any]] = (),
+                     pages_differ: Sequence[Dict[str, Any]] = ()) -> Dict[str, Any]:
+    """Mark a report with what the reader of the file knows about its lines
+    (see above), and with the pages whose text holds clearly fewer or more
+    letters than a second reader finds on them (``pages_differ``: text lost
+    before it was read, or written twice). Changes the report in place and
+    returns it."""
+    report["pages_differ"] = [dict(page) for page in pages_differ or [] if isinstance(page, dict)]
+    unsure = [str(line).strip() for line in unsure_lines or [] if _norm(line)]
+    wanted = {_norm(line) for line in unsure}
+    kinds = kinds_from_the_file(line_facts)
+
+    def quoted(entry: Dict[str, Any]) -> List[str]:
+        return [str(line) for line in [entry.get("text")] + list(entry.get("lines") or []) if line]
+
+    for entry in report.get("missing") or []:
+        lines = quoted(entry)
+        if wanted and any(_norm(line) in wanted or any(key and key in _norm(line) for key in wanted) for line in lines):
+            entry["unsure"] = True
+        if not entry.get("kind") and not entry.get("lost") and len(lines) == 1 and _norm(lines[0]) in kinds:
+            # Not at the top of the page: what a person calls themselves
+            # under their name is set as large as any heading.
+            if kinds[_norm(lines[0])] == "heading" and entry.get("under") in ("before the first job", "the name, at the top"):
+                continue
+            entry["kind"] = kinds[_norm(lines[0])]
+    # The line under the name: a heading by the file's own styles is no
+    # headline. The look of a PDF's line is not used for this, since a
+    # headline is often set as large as a heading.
+    styled = {_norm(fact.get("text")) for fact in line_facts or [] if isinstance(fact, dict)
+              and (str(fact.get("style", "")).lower().startswith("heading") or isinstance(fact.get("outline"), int))}
+    if report.get("headline_dropped"):
+        report["headline_dropped"] = [entry for entry in report["headline_dropped"] if _norm(entry.get("text")) not in styled]
+    report["unsure_lines"] = unsure
+    report["ok"] = not _seen(report)
+    return report
+
+
 def _check_signs(source: _Source, resume: Dict[str, Any], checked: List[Dict[str, Any]],
                  missing: Sequence[Dict[str, Any]] = ()) -> Dict[str, List[Dict[str, Any]]]:
     page = _Page(source)
@@ -2828,6 +3087,7 @@ def _check_signs(source: _Source, resume: Dict[str, Any], checked: List[Dict[str
         "letters_spaced_out": _letters_spaced_out(checked),
         "said_twice": _said_twice(page, resume),
         "headline_dropped": _headline_dropped(page, resume, told),
+        "fewer_than_listed": _fewer_than_listed(page, resume),
     }
 
 
@@ -2851,9 +3111,16 @@ def _check_places(source: _Source, resume: Dict[str, Any], checked: List[Dict[st
             if place < len(page.row_of):
                 entry["under"] = places.stands_under(place)
                 entry["row"] = page.row_of[place]
-                if (name_row is not None and name_row < NAME_ROWS and 0 < entry["row"] - name_row <= HEADLINE_ROWS
-                        and entry["under"] == "before the first job"):
+                top = entry["under"] == "before the first job"
+                if top and name_row is not None and name_row < NAME_ROWS and 0 < entry["row"] - name_row <= HEADLINE_ROWS:
                     entry["under"] = "the name, at the top"
+                # A line at the top of the page, with no heading over it,
+                # that reads like a heading may be what the person calls
+                # themselves ("Research and Training Professional"). On a
+                # real resume it was, and a column layout had put it lines
+                # away from the name. It stays something to look at.
+                if top and entry.get("kind") == "heading":
+                    del entry["kind"]
                 last = entry.get("last", entry["at"])
                 end = page.word_at(page._line_starts[last]) if 0 <= last < len(page._line_starts) else place
                 entry["last_row"] = page.row_of[end] if end < len(page.row_of) else entry["row"]
@@ -2946,6 +3213,12 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
               "values": [line, ...],          # the first few of them
           }],
           "headline_dropped": [{"text": line}],   # the line under the name, in no part of the result
+          "fewer_than_listed": [{
+              "label": "Languages",           # the heading in the original
+              "listed": 4, "held": 2,         # how many it lists, and how many of them the result holds
+              "missing": ["german", "hindi"],
+              "lines": [line, ...],           # the lines under the heading
+          }],
           # A table of short cells, looked at cell by cell.
           "lost_from_tables": [{
               "count": 9,                     # cells of the table the result does not hold
@@ -2972,11 +3245,20 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
     over it, or the job it is under). An entry of ``limits_dropped`` found beside
     a degree carries that degree's ``field``.
 
+    A missing line that is not content carries ``kind``: "heading" (a
+    heading or a label, told by its words), "page" (a page number) or
+    "computed" (a length of time worked out from dates). It is reported so
+    that it can be counted and shown apart; it is not something to look at.
+
     ``jobs_in_tables`` is not part of this report: it needs the tables of
     the file, which the text does not hold. The parser adds it
-    (:func:`jobs_in_tables`).
+    (:func:`jobs_in_tables`), and marks the report with what else the file
+    says about its lines (:func:`apply_file_facts`): ``unsure`` on a
+    missing line that a second reader of the file does not bear out, with
+    those lines in ``unsure_lines``, and ``kind`` where the file's own
+    styles say a line is a heading or page furniture.
 
-    ``ok`` is false when any of the seventeen lists has an entry.
+    ``ok`` is false when any list has an entry that is something to look at.
     ``detail=True`` adds ``items``: every value with its status.
     """
     source = _Source(original_text or "")
@@ -3035,7 +3317,7 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
 
     signs: Dict[str, List[Dict[str, Any]]] = {"printed_twice": [], "made_from_own_words": [], "undated_jobs": [],
                                               "open_ended_dates": [], "letters_spaced_out": [], "said_twice": [],
-                                              "headline_dropped": []}
+                                              "headline_dropped": [], "fewer_than_listed": []}
     try:
         signs = _check_signs(source, resume, checked, missing)
     except Exception:  # noqa: BLE001 - the same: these must not cost the report either
@@ -3043,8 +3325,10 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
         logger.warning("The check for signs of a fault failed; the rest of the report stands", exc_info=True)
 
     report: Dict[str, Any] = {
-        "ok": not (changed or not_found or misplaced or missing or any(place.values()) or any(said.values())
-                   or any(signs.values()) or tables),
+        # A missing line that is not content (a heading, a page number) is
+        # reported, and is not something to look at.
+        "ok": not (changed or not_found or misplaced or any(not entry.get("kind") for entry in missing)
+                   or any(place.values()) or any(said.values()) or any(signs.values()) or tables),
         "checked": len(facts),
         "verbatim": sum(1 for c in facts if c["status"] == "ok"),
         "changed": changed,
