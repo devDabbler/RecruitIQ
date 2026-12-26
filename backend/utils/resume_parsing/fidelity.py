@@ -2838,11 +2838,25 @@ def _check_places(source: _Source, resume: Dict[str, Any], checked: List[Dict[st
     status = {item["field"]: item["status"] for item in checked}
     # Where each missing line stands: the heading over it or the job it is
     # under. A line shown with nothing to say where it was cannot be put back.
+    # "row" and "last_row" count the lines that hold words, so that two
+    # findings are known to follow one another with nothing printed between.
+    # A line just under the name is said to be there: "before the first
+    # job" is half the page.
+    info = resume.get("personal_info") if isinstance(resume.get("personal_info"), dict) else {}
+    named = page.hits(_text(info.get("name")))
+    name_row = page.span_rows(named[0])[1] if named else None
     for entry in missing:
         if isinstance(entry.get("at"), int) and 0 <= entry["at"] < len(page._line_starts):
             place = page.word_at(page._line_starts[entry["at"]])
             if place < len(page.row_of):
                 entry["under"] = places.stands_under(place)
+                entry["row"] = page.row_of[place]
+                if (name_row is not None and name_row < NAME_ROWS and 0 < entry["row"] - name_row <= HEADLINE_ROWS
+                        and entry["under"] == "before the first job"):
+                    entry["under"] = "the name, at the top"
+                last = entry.get("last", entry["at"])
+                end = page.word_at(page._line_starts[last]) if 0 <= last < len(page._line_starts) else place
+                entry["last_row"] = page.row_of[end] if end < len(page.row_of) else entry["row"]
     return {
         "lost_from_headings": _lost_from_headings(places, resume, status, missing),
         "under_wrong_heading": (_bullets_under_the_wrong_job(places) + _projects_under_a_job(places, resume)
@@ -2953,8 +2967,9 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
     written; it may still be a rewording of something that is.
 
     A missing line also says where it stands: ``at`` and ``last`` (its first
-    and last line in the original, from 0) and ``under`` (the heading over
-    it, or the job it is under). An entry of ``limits_dropped`` found beside
+    and last line in the original, from 0), ``row`` and ``last_row`` (the
+    same, counting only lines that hold words) and ``under`` (the heading
+    over it, or the job it is under). An entry of ``limits_dropped`` found beside
     a degree carries that degree's ``field``.
 
     ``jobs_in_tables`` is not part of this report: it needs the tables of

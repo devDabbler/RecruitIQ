@@ -231,9 +231,12 @@ def test_a_missing_line_says_which_line_it_is_and_what_it_stands_under():
     by_text = {entry["text"]: entry for entry in report["missing"]}
     bullet = by_text["Rebuilt the racking plan so that timber and sheet goods no longer shared a bay"]
     assert (bullet["at"], bullet["last"]) == (7, 7)
+    # Counting only the lines that hold words: the two blank lines above it
+    # are not rows.
+    assert (bullet["row"], bullet["last_row"]) == (6, 6)
     assert bullet["under"] == "Yard Supervisor at Pinecrest Supply"
     study = by_text["Still studying for the transport manager licence in the evenings"]
-    assert study["at"] == 12
+    assert (study["at"], study["row"]) == (12, 10)
     assert study["under"] == "EDUCATION"
 
 
