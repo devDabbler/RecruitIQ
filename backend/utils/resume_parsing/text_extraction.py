@@ -139,6 +139,24 @@ class ExtractedText:
     # tell afterwards whether the jobs of the resume do (fidelity.py,
     # ``jobs_in_tables``). Empty for other kinds of file.
     tables: List[List[str]] = field(default_factory=list)
+    # Lines of the text that a second reader of the same PDF does not bear
+    # out: they hold words it does not have. Such a line may be two lines of
+    # the page run together. It is still in ``text``, since leaving it out
+    # would lose whatever it does hold, but nothing may quote it to a person
+    # as what the resume says.
+    unsure_lines: List[str] = field(default_factory=list)
+    # Pages of a PDF whose text here holds clearly fewer or clearly more
+    # letters than a second reader finds on the page: {"page", "read",
+    # "in_the_file"}. Fewer is text lost before anything read it; more is
+    # text written twice.
+    pages_differ: List[Dict[str, int]] = field(default_factory=list)
+    # What the file itself says about a line, beyond its words, for telling
+    # a heading or a page number from content: {"text", "page", "size",
+    # "bold", "upper", "band"} for a line of a PDF ("band" is "top" or
+    # "bottom" when it stands in the outer fourteenth of the page), and
+    # {"text", "style", "part"} for a paragraph of a .docx ("part" is
+    # "header", "footer" or "body"). Empty for other kinds of file.
+    line_facts: List[Dict[str, Any]] = field(default_factory=list)
 
     @property
     def used_ocr(self) -> bool:
@@ -509,10 +527,32 @@ def layout_text(words: Sequence[Word], blocks: Sequence[Dict[str, Any]] = (), ma
     return "\n\n".join(p for p in parts if p)
 
 
-def _table_block(table: Any) -> Optional[Dict[str, Any]]:
+def _cells_from_words(table: Any, words: Sequence[Word]) -> List[List[str]]:
+    """What ``table.extract()`` gives, read from words already taken from
+    the page: each row a list of its cells, a cell's lines parted by a new
+    line. pdfplumber reads a cell from the page's letters by its own rules,
+    and so reads two lines as one wherever the page's words had to be read
+    again from their baselines (:func:`_lines_kept_apart`). There the cells
+    are built from those words."""
+    def within(word: Word, box: Sequence[float]) -> bool:
+        x, y = (word["x0"] + word["x1"]) / 2, (word["top"] + word["bottom"]) / 2
+        return box[0] <= x <= box[2] and box[1] <= y <= box[3]
+
+    rows: List[List[str]] = []
+    for row in table.rows:
+        cells: List[str] = []
+        for box in row.cells:
+            held = [word for word in words if box is not None and within(word, box)]
+            cells.append("\n".join(_line_text(line) for line in _group_lines(held)))
+        rows.append(cells)
+    return rows
+
+
+def _table_block(table: Any, words: Optional[Sequence[Word]] = None) -> Optional[Dict[str, Any]]:
     """A ruled table as rows of ``cell | cell``. Returns None for boxes and
-    single-column frames, which read correctly as ordinary text."""
-    rows = table.extract()
+    single-column frames, which read correctly as ordinary text. With
+    ``words``, the cells are read from them and not from the page's letters."""
+    rows = _cells_from_words(table, words) if words is not None else table.extract()
     rows = [[(c or "").strip() for c in row] for row in rows if row]
     if len(rows) < 1 or max((len(r) for r in rows), default=0) < 2:
         return None
@@ -581,17 +621,47 @@ _WIDER = 1.6
 _WORD_RE = re.compile(r"[^\W_]+")
 
 
+# pdfium may be used by one thread at a time, and what is opened in it must
+# be closed in order: the text of a page, then the page, then the file. Left
+# open, a page is closed later by Python's own tidying, on whatever thread
+# that runs, after its file is gone. That was harmless while pdfium was asked
+# about one page in a thousand. Asked about every page of every PDF, and from
+# two reads of one file at the same moment, it brought the whole program
+# down, or left pdfium unable to open the next file: found on the first paid
+# trial of reading a file twice, and then made to happen at will with two
+# threads and a made-up file. Every use of pdfium here goes through this lock,
+# and whatever else uses pdfium in the same program should take it too.
+PDFIUM_LOCK = threading.Lock()
+
+
+def _other_readers_text(path: Path) -> List[str]:
+    """The text pdfium reads on each page. Raises what pdfium raises."""
+    import pypdfium2
+
+    texts: List[str] = []
+    with PDFIUM_LOCK:
+        pdf = pypdfium2.PdfDocument(str(path))
+        try:
+            for index in range(len(pdf)):
+                page = pdf[index]
+                try:
+                    textpage = page.get_textpage()
+                    try:
+                        texts.append(textpage.get_text_bounded())
+                    finally:
+                        textpage.close()
+                finally:
+                    page.close()
+        finally:
+            pdf.close()
+    return texts
+
+
 def _other_readers_words(path: Path) -> List[Set[str]]:
     """The words pdfium reads on each page, in small letters. Empty when it
     cannot read the file: nothing is then joined."""
     try:
-        import pypdfium2
-
-        pdf = pypdfium2.PdfDocument(str(path))
-        try:
-            return [set(_WORD_RE.findall(pdf[index].get_textpage().get_text_bounded().lower())) for index in range(len(pdf))]
-        finally:
-            pdf.close()
+        return [set(_WORD_RE.findall(text.lower())) for text in _other_readers_text(path)]
     except Exception as exc:  # noqa: BLE001 - a second opinion we can do without
         logger.warning("pdfium could not read the page text (%s); words are left as read", type(exc).__name__)
         return []
@@ -801,14 +871,119 @@ def _lines_kept_apart(page: Any, words: List[Word], known: Callable[[], Set[str]
         return words
 
 
-def _pdf_pages(path: Path, tables: Optional[List[List[str]]] = None) -> List[str]:
+# Whatever the cause, a line that holds words the second reader does not
+# have is not passed on as sound. Scrambled lines are made of real letters,
+# so no test of the text alone finds them (the tests other tools use look
+# for broken characters, and these have none); two readers that work by
+# different rules disagreeing does. One word may differ for a small reason
+# (a hyphen, a ligature), so it takes two, or one long word on a line that
+# holds little else.
+UNSURE_WORDS = 2
+UNSURE_LONG_WORD = 6
+UNSURE_FEW_WORDS = 2
+# The outer share of a page's height that a running header or footer
+# stands in.
+PAGE_BAND = 0.07
+# The last gate is the plainest. A page's text is the page's letters, however
+# its lines and columns were made out, so the text handed on must hold as
+# many letters and digits as the second reader finds on the page. Fewer, and
+# part of the page was lost before anything read it (a table's last row,
+# once). More, and part was written twice (tables found one inside another,
+# each written out, gave the reader a quarter of a real resume twice over).
+# Either way the page is named, with both counts, and whoever shows the
+# result can say that this page must be compared by eye. A page may differ
+# by a few letters for small reasons (a bullet read as a letter), so it
+# takes PAGE_LETTERS of them and PAGE_SHARE of the page.
+PAGE_LETTERS = 40
+PAGE_SHARE = 0.03
+
+
+def _letters(text: str) -> int:
+    return sum(1 for ch in text if ch.isalnum())
+
+
+def _other_readers_letters(path: Path) -> List[int]:
+    """How many letters and digits pdfium reads on each page. Empty when it
+    cannot read the file: nothing is then compared."""
+    try:
+        return [_letters(text) for text in _other_readers_text(path)]
+    except Exception as exc:  # noqa: BLE001 - a second opinion we can do without
+        logger.warning("pdfium could not read the page text (%s); pages are not compared", type(exc).__name__)
+        return []
+
+
+def _outermost(tables: Sequence[Any]) -> List[Any]:
+    """The tables that stand inside no other. A table found within a cell of
+    another is part of that cell, and is written out with it; written out
+    again on its own account, its text is in the result twice."""
+    def inside(inner: Any, outer: Any) -> bool:
+        a, b = inner.bbox, outer.bbox
+        return inner is not outer and a != b and b[0] - 1 <= a[0] and b[1] - 1 <= a[1] and a[2] <= b[2] + 1 and a[3] <= b[3] + 1
+
+    kept: List[Any] = []
+    for table in tables:
+        if any(inside(table, other) for other in tables):
+            continue
+        if any(table.bbox == other.bbox for other in kept):
+            continue        # the same table, found twice
+        kept.append(table)
+    return kept
+
+
+def _unsure_lines(text: str, known: Set[str]) -> List[str]:
+    """The lines of a page's text that the second reader does not bear out."""
+    if not known:
+        return []
+    found = []
+    for line in text.split("\n"):
+        words = [piece for piece in _WORD_RE.findall(line.lower()) if len(piece) >= _TELLING_LETTERS and not piece.isdigit()]
+        unknown = [piece for piece in words if piece not in known]
+        if len(unknown) >= UNSURE_WORDS or (unknown and len(words) <= UNSURE_FEW_WORDS and len(unknown[0]) >= UNSURE_LONG_WORD):
+            found.append(line.strip())
+    return found
+
+
+def _line_facts(page: Any, words: Sequence[Word], number: int, sound: bool) -> List[Dict[str, Any]]:
+    """Each line of a page with the size and weight of its letters and where
+    on the page it stands. On a page whose letters' boxes could not be
+    believed (``sound`` is false) the size is still the font's, but which
+    letters a line holds is not known from their boxes, and no size is given."""
+    facts: List[Dict[str, Any]] = []
+    height = float(page.height) or 1.0
+    chars = [c for c in page.chars if str(c.get("text", "")).strip()] if sound else []
+    for line in _group_lines(words):
+        text = " ".join(w["text"] for w in line["words"])
+        if not text.strip():
+            continue
+        fact: Dict[str, Any] = {"text": text, "page": number + 1}
+        mid = (line["top"] + line["bottom"]) / 2
+        if mid <= PAGE_BAND * height:
+            fact["band"] = "top"
+        elif mid >= (1 - PAGE_BAND) * height:
+            fact["band"] = "bottom"
+        mine = [c for c in chars if line["top"] - 1 <= (c["top"] + c["bottom"]) / 2 <= line["bottom"] + 1
+                and line["x0"] - 1 <= c["x0"] <= line["x1"] + 1]
+        if mine:
+            sizes = [round(float(c.get("size") or 0) * 2) / 2 for c in mine]
+            fact["size"] = max(set(sizes), key=sizes.count)
+            fact["bold"] = sum("bold" in str(c.get("fontname", "")).lower() for c in mine) > 0.6 * len(mine)
+        letters = [ch for ch in text if ch.isalpha()]
+        fact["upper"] = bool(letters) and all(ch.isupper() for ch in letters)
+        facts.append(fact)
+    return facts
+
+
+def _pdf_pages(path: Path, tables: Optional[List[List[str]]] = None, more: Optional[Dict[str, List[Any]]] = None) -> List[str]:
     """Text-layer text per page, in reading order ('' for image-only pages).
     ``tables``, when given, is filled with the ruled tables found: each as
-    the text of its rows."""
+    the text of its rows. ``more``, when given, is filled with "unsure" (the
+    lines the second reader does not bear out) and "lines" (what the file
+    says about each line)."""
     import pdfplumber
 
     pages: List[str] = []
     others: List[List[Set[str]]] = []
+    letters: List[List[int]] = []
 
     def other_reader(index: int) -> Set[str]:
         if not others:
@@ -818,21 +993,31 @@ def _pdf_pages(path: Path, tables: Optional[List[List[str]]] = None) -> List[str
     with pdfplumber.open(str(path)) as pdf:
         for number, page in enumerate(pdf.pages):
             try:
-                words = page.extract_words(x_tolerance=3, y_tolerance=3)
-                words = _lines_kept_apart(page, words, lambda number=number: other_reader(number))
+                first = page.extract_words(x_tolerance=3, y_tolerance=3)
+                words = _lines_kept_apart(page, first, lambda number=number: other_reader(number))
+                # Read again from the baselines: a table's cells must then be
+                # read from these words too, or they are scrambled as before.
+                again = words is not first
                 words = _mend_words(words, lambda number=number: other_reader(number))
             except Exception as exc:  # a damaged page should not sink the file
                 logger.warning("pdf page text failed: %s", exc)
                 pages.append("")
                 continue
+            if more is not None:
+                try:
+                    more.setdefault("lines", []).extend(_line_facts(page, words, number, sound=not again))
+                except Exception as exc:  # noqa: BLE001 - the text is read; only what is known about its lines is lost
+                    logger.warning("Could not note the size and place of a page's lines: %s", type(exc).__name__)
             blocks: List[Dict[str, Any]] = []
             try:
-                for table in page.find_tables():
+                found = page.find_tables()
+                for table in found:
                     if tables is not None:
                         rows = _table_rows(table, words)
                         if rows:
                             tables.append(rows)
-                    block = _table_block(table)
+                for table in _outermost(found):
+                    block = _table_block(table, words if again else None)
                     if block:
                         blocks.append(block)
             except Exception as exc:
@@ -843,7 +1028,17 @@ def _pdf_pages(path: Path, tables: Optional[List[List[str]]] = None) -> List[str
                     return any(b["x0"] <= cx <= b["x1"] and b["top"] <= cy <= b["bottom"]
                                for b in blocks)
                 words = [w for w in words if not inside(w)]
-            pages.append(layout_text(words, blocks, mark_gaps=True))
+            text = layout_text(words, blocks, mark_gaps=True)
+            pages.append(text)
+            if more is not None and len(text) >= MIN_PAGE_CHARS:
+                tidy = normalize_text(text)     # as it is handed on: a bullet the file could not name is a bullet, not letters
+                more.setdefault("unsure", []).extend(_unsure_lines(tidy, other_reader(number)))
+                if not letters:
+                    letters.append(_other_readers_letters(path))
+                theirs = letters[0][number] if number < len(letters[0]) else 0
+                ours = _letters(tidy)
+                if theirs and abs(ours - theirs) > max(PAGE_LETTERS, PAGE_SHARE * theirs):
+                    more.setdefault("pages", []).append({"page": number + 1, "read": ours, "in_the_file": theirs})
     return pages
 
 
@@ -861,15 +1056,19 @@ def _pdf_text_fallback(path: Path) -> List[str]:
 
 def _read_pdf(path: Path, require_ocr: bool = True) -> ExtractedText:
     tables: List[List[str]] = []
-    read = _read_pdf_text(path, require_ocr, tables)
+    more: Dict[str, List[Any]] = {}
+    read = _read_pdf_text(path, require_ocr, tables, more)
     read.tables = tables
+    read.unsure_lines = list(dict.fromkeys(more.get("unsure") or []))
+    read.line_facts = list(more.get("lines") or [])
+    read.pages_differ = list(more.get("pages") or [])
     return read
 
 
-def _read_pdf_text(path: Path, require_ocr: bool, tables: List[List[str]]) -> ExtractedText:
+def _read_pdf_text(path: Path, require_ocr: bool, tables: List[List[str]], more: Dict[str, List[Any]]) -> ExtractedText:
     notes: List[str] = []
     try:
-        pages = _pdf_pages(path, tables)
+        pages = _pdf_pages(path, tables, more)
     except Exception as exc:
         logger.warning("pdfplumber failed (%s); trying pypdf", type(exc).__name__)
         notes.append("layout reader failed; used the plain reader")
@@ -921,13 +1120,17 @@ def render_pdf_pages(path: Path, indexes: Sequence[int], dpi: int) -> List[Any]:
     import pypdfium2
 
     images = []
-    pdf = pypdfium2.PdfDocument(str(path))
-    try:
-        for i in indexes:
-            page = pdf[i]
-            images.append(page.render(scale=dpi / 72, grayscale=True).to_pil())
-    finally:
-        pdf.close()
+    with PDFIUM_LOCK:
+        pdf = pypdfium2.PdfDocument(str(path))
+        try:
+            for i in indexes:
+                page = pdf[i]
+                try:
+                    images.append(page.render(scale=dpi / 72, grayscale=True).to_pil())
+                finally:
+                    page.close()
+        finally:
+            pdf.close()
     return images
 
 
@@ -1302,9 +1505,43 @@ def _read_docx(path: Path) -> ExtractedText:
     read = ExtractedText(normalize_text(text or ""), "docx")
     try:
         read.tables = _docx_tables(path)
+        read.line_facts = _docx_line_facts(path)
     except Exception as exc:  # noqa: BLE001 - the text is read; only the note of its tables is lost
         logger.warning("Could not list the tables of a Word file: %s", type(exc).__name__)
     return read
+
+
+def _docx_line_facts(path: Path) -> List[Dict[str, Any]]:
+    """Each paragraph of a Word file with the style its writer gave it and
+    the part of the file it is in: the page header, the page footer or the
+    body. A file says which paragraphs are its headings; nothing has to be
+    guessed from how they look."""
+    import xml.etree.ElementTree as ET
+
+    facts: List[Dict[str, Any]] = []
+    with zipfile.ZipFile(str(path)) as archive:
+        for name in archive.namelist():
+            part = ("header" if _DOCX_PARTS[0].match(name) else "body" if _DOCX_PARTS[1].match(name)
+                    else "footer" if _DOCX_PARTS[2].match(name) else None)
+            if part is None:
+                continue
+            for paragraph in ET.fromstring(archive.read(name)).iter(_W + "p"):
+                pieces = [(node.text or "") if node.tag == _W + "t" else " "
+                          for node in paragraph.iter() if node.tag in (_W + "t", _W + "tab", _W + "br", _W + "cr")]
+                text = " ".join("".join(pieces).split())
+                if not text:
+                    continue
+                fact: Dict[str, Any] = {"text": text, "part": part}
+                properties = paragraph.find(_W + "pPr")
+                if properties is not None:
+                    style = properties.find(_W + "pStyle")
+                    if style is not None and style.get(_W + "val"):
+                        fact["style"] = style.get(_W + "val")
+                    level = properties.find(_W + "outlineLvl")
+                    if level is not None and str(level.get(_W + "val", "")).isdigit() and int(level.get(_W + "val")) <= 8:
+                        fact["outline"] = int(level.get(_W + "val"))
+                facts.append(fact)
+    return facts
 
 
 # ---------------------------------------------------------------------------
