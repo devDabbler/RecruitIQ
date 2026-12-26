@@ -70,8 +70,30 @@ def _merge(*groups: Iterable[str]) -> List[str]:
     return out
 
 
-def _experience(raw: Dict[str, Any]) -> Experience:
+# Asked for an issuer, a place or an employer the page does not give, a model
+# sometimes answers with a word for "nothing", and "None" was then printed as
+# the issuer of three certificates on a real resume. Such a word is nobody's
+# issuer. It is kept only when the resume itself writes it.
+_NOTHING = frozenset((
+    "none", "n/a", "na", "null", "nil", "unknown", "not specified", "not provided", "not available",
+    "not mentioned", "not stated", "not given", "unspecified", "-", "--", "tbd",
+))
+
+
+def _stated(value: Any, text: str) -> str:
+    """``value`` as text, or nothing when it is only a word for nothing that
+    the resume does not write."""
+    said = _text(value)
+    key = said.strip(" .()[]").lower()
+    if key in _NOTHING and not re.search(rf"(?<!\w){re.escape(key)}(?!\w)", (text or "").lower()):
+        return ""
+    return said
+
+
+def _experience(raw: Dict[str, Any], text: str = "") -> Experience:
     exp = dict(raw)
+    for name in ("company", "location"):
+        exp[name] = _stated(exp.get(name), text) or None
     # ResumeV2 files bullets under `responsibilities` and sometimes splits a
     # few into `achievements`. Experience keeps one list: `highlights`.
     bullets = _merge(
@@ -106,20 +128,20 @@ def _gpa(value: Any) -> Optional[float]:
     return float(match.group()) if match else None
 
 
-def _education(raw: Dict[str, Any]) -> Education:
+def _education(raw: Dict[str, Any], text: str = "") -> Education:
     return Education(
-        institution=_text(raw.get("institution")) or None,
+        institution=_stated(raw.get("institution"), text) or None,
         degree=_text(raw.get("degree")) or None,
-        field_of_study=_text(raw.get("field_of_study")) or None,
+        field_of_study=_stated(raw.get("field_of_study"), text) or None,
         start_date=_text(raw.get("start_date")) or None,
         end_date=_text(raw.get("end_date")) or None,
         gpa=_gpa(raw.get("gpa")),
-        location=_text(raw.get("location")) or None,
+        location=_stated(raw.get("location"), text) or None,
         description=_text(raw.get("description")) or None,
     )
 
 
-def _certifications(data: Dict[str, Any]) -> List[Certification]:
+def _certifications(data: Dict[str, Any], text: str = "") -> List[Certification]:
     out: List[Certification] = []
     seen = set()
 
@@ -128,7 +150,7 @@ def _certifications(data: Dict[str, Any]) -> List[Certification]:
         if not name or _key(name) in seen:
             return
         seen.add(_key(name))
-        out.append(Certification(name=name, issuer=_text(issuer) or None, date=_text(date) or None))
+        out.append(Certification(name=name, issuer=_stated(issuer, text) or None, date=_stated(date, text) or None))
 
     for cert in data.get("certifications") or []:
         if isinstance(cert, str):
@@ -405,11 +427,11 @@ def resume_from_extraction(data: Dict[str, Any], text: str) -> ResumeData:
             # their headline (and its industry signal in the search embedding).
             summary=_text(personal.get("summary")),
         ),
-        education=_each(data.get("education"), _education, "education"),
-        experience=_each(data.get("experience"), _experience, "experience"),
+        education=_each(data.get("education"), lambda entry: _education(entry, text), "education"),
+        experience=_each(data.get("experience"), lambda entry: _experience(entry, text), "experience"),
         skills=_skills(data, text),
         projects=_projects(data),
-        certifications=_certifications(data),
+        certifications=_certifications(data, text),
         languages=languages,
         military=_each(data.get("military"), lambda m: Military(**m), "military"),
         other_sections=_other_sections(data, text),

@@ -134,6 +134,11 @@ class ExtractedText:
     reading_model: Optional[str] = None
     # Every word the two readers disagree on: {"ocr", "model", "line"}.
     reader_disagreements: List[Dict[str, str]] = field(default_factory=list)
+    # The tables the file holds, each as the text of its rows. A ruled table
+    # of a PDF, any table of a .docx. Only what stands in them is kept, to
+    # tell afterwards whether the jobs of the resume do (fidelity.py,
+    # ``jobs_in_tables``). Empty for other kinds of file.
+    tables: List[List[str]] = field(default_factory=list)
 
     @property
     def used_ocr(self) -> bool:
@@ -161,6 +166,16 @@ _BULLET_RE = re.compile(f"[{_BULLETS}]")
 # In a Word or text file the same empty band is a tab, or a run of spaces. Two
 # spaces are how some people end a sentence, so it takes three.
 _WIDE_SPACE = re.compile(r"(?<=\S)(?: *\t[ \t]*| {3,})(?=\S)")
+# A wide gap inside running text is how somebody spaced a sentence, not a
+# column: three spaces after a full stop, a justified line pulled wide round a
+# comma. Marked, the mark was copied into the result, and a bar nobody wrote
+# was printed in the middle of a bullet (seen on two real resumes). A gap is
+# running text when what stands before it, back to the gap before that, is
+# PROSE_WORDS words or more and ends a clause. "Northgate Foods Inc." before
+# its dates is three words and still set apart.
+PROSE_WORDS = 5
+_ENDS_A_CLAUSE = (".", "!", "?", ";", ",")
+_ONLY_PUNCTUATION = re.compile(r"[.,;:!?]+")
 
 
 def _mark_wide_spaces(line: str) -> str:
@@ -168,10 +183,14 @@ def _mark_wide_spaces(line: str) -> str:
     run of spaces, the way :func:`_line_text` does for a gap measured on a
     PDF page. The same three are left as a plain space: the indent after a
     bullet or a number, the space after a label's colon, and a place where
-    the file already wrote a separator of its own."""
+    the file already wrote a separator of its own. So is a gap inside
+    running text."""
     def mark(match: "re.Match[str]") -> str:
         left, right = line[:match.start()], line[match.end():]
         if left.endswith((":", "|")) or right.startswith("|") or _is_list_mark(left.strip()):
+            return " "
+        piece = _WIDE_SPACE.split(left)[-1]
+        if piece.endswith(_ENDS_A_CLAUSE) and len(piece.split()) >= PROSE_WORDS:
             return " "
         return GAP_MARK
     return _WIDE_SPACE.sub(mark, line) if ("\t" in line or "   " in line) else line
@@ -262,6 +281,7 @@ def _line_text(line: Dict[str, Any], mark_gaps: bool = False) -> str:
         return " ".join(w["text"] for w in words)
     wide = WIDE_GAP * max(line.get("height") or 0, 1.0)
     out = [words[0]["text"]]
+    since = 1   # words since the last mark, or the start of the line
     for number, (a, b) in enumerate(zip(words, words[1:])):
         marked = (
             (b["x0"] - a["x1"]) >= wide
@@ -270,7 +290,12 @@ def _line_text(line: Dict[str, Any], mark_gaps: bool = False) -> str:
             # page wrote itself needs no second one beside it.
             and not a["text"].endswith(":")
             and "|" not in (a["text"], b["text"])
+            # Running text, pulled wide: a comma or a full stop standing
+            # alone between two gaps, or a gap after the end of a clause.
+            and not _ONLY_PUNCTUATION.fullmatch(a["text"]) and not _ONLY_PUNCTUATION.fullmatch(b["text"])
+            and not (since >= PROSE_WORDS and a["text"].endswith(_ENDS_A_CLAUSE))
         )
+        since = 1 if marked else since + 1
         out.append((GAP_MARK if marked else " ") + b["text"])
     return "".join(out)
 
@@ -511,6 +536,25 @@ def _table_block(table: Any) -> Optional[Dict[str, Any]]:
     return {"x0": x0, "x1": x1, "top": top, "bottom": bottom, "block": out}
 
 
+def _table_rows(table: Any, words: Sequence[Word]) -> List[str]:
+    """The words that stand in each row of a ruled table, a row to a string.
+    Empty for a frame round a single word."""
+    def within(word: Word, box: Sequence[float]) -> bool:
+        x, y = (word["x0"] + word["x1"]) / 2, (word["top"] + word["bottom"]) / 2
+        return box[0] <= x <= box[2] and box[1] <= y <= box[3]
+
+    held = [word for word in words if within(word, table.bbox)]
+    if len(held) < 2:
+        return []
+    rows: List[str] = []
+    for row in getattr(table, "rows", None) or []:
+        box = getattr(row, "bbox", None)
+        text = " ".join(word["text"] for word in held if box and within(word, box))
+        if text:
+            rows.append(text)
+    return rows or [" ".join(word["text"] for word in held)]
+
+
 # ---------------------------------------------------------------------------
 # PDF
 # ---------------------------------------------------------------------------
@@ -668,8 +712,99 @@ def _mend_words(words: List[Word], known: Callable[[], Set[str]]) -> List[Word]:
     return _join_spaced_letters(_join_touching(ordered, have), have)
 
 
-def _pdf_pages(path: Path) -> List[str]:
-    """Text-layer text per page, in reading order ('' for image-only pages)."""
+# A third way, seen on a real resume: two lines read as one, their letters
+# shuffled together from left to right. A letter's box is taken from its
+# font, and some fonts (a bold face, mostly) claim far more room above the
+# letter than it uses. Such a line's box reaches up into the line over it,
+# the two are taken for one line, and "Team Lead" under "Leeds" comes out as
+# "TLeeeadms Lead". The line a letter stands on is not in doubt: the file
+# gives its baseline. A letter whose baseline does not even run through its
+# own box has a box that cannot be believed. A page with such letters is
+# read a second time with their boxes drawn from the baseline, and that
+# reading is kept when it holds fewer words the other reader does not have.
+# On a page where the two readings agree with pdfium equally well, nothing
+# changes; on a page whose boxes are sound, nothing is even asked.
+#
+# A box drawn from the baseline: this share of the letter's size above it
+# and this share below, which is where a Latin letter's ink is. The size is
+# that of the page's sound letters when the unsound box is taller than they
+# are, since a box that is wrong in place is wrong in height too.
+_ABOVE_BASELINE, _BELOW_BASELINE = 0.8, 0.2
+_TALLER = 1.25
+# Words this short are in any reader by chance.
+_TELLING_LETTERS = 4
+
+
+def _chars_from_baselines(page: Any) -> Optional[List[Dict[str, Any]]]:
+    """The page's letters, those whose box the baseline does not run through
+    given a box drawn from it. None when every box is sound, or on a page
+    that is turned or cut out of a larger one, where the baseline the file
+    gives is not measured the way the boxes are."""
+    if getattr(page, "rotation", 0) or tuple(getattr(page, "bbox", (0, 0))[:2]) != (0, 0):
+        return None
+    height = float(page.height)
+    bases: List[Optional[float]] = []
+    sound: List[float] = []
+    for char in page.chars:
+        matrix = char.get("matrix")
+        tall = char["bottom"] - char["top"]
+        # A space is a letter here: left where its box puts it while the
+        # words either side of it move, it parts nothing and they run together.
+        if not matrix or tall <= 0 or not char.get("upright", True):
+            bases.append(None)
+            continue
+        base = height - float(matrix[5])
+        if char["top"] - 1 <= base <= char["bottom"] + 1:
+            sound.append(tall)
+            bases.append(None)
+        else:
+            bases.append(base)
+    if not any(base is not None for base in bases):
+        return None
+    usual = statistics.median(sound) if sound else None
+    moved: List[Dict[str, Any]] = []
+    for char, base in zip(page.chars, bases):
+        if base is None:
+            moved.append(char)
+            continue
+        tall = char["bottom"] - char["top"]
+        size = min(tall, _TALLER * usual) if usual else tall
+        top = base - _ABOVE_BASELINE * size
+        moved.append({**char, "top": top, "bottom": base + _BELOW_BASELINE * size,
+                      "doctop": char.get("doctop", char["top"]) - char["top"] + top})
+    return moved
+
+
+def _unknown_words(words: Sequence[Word], known: Set[str]) -> int:
+    """How many words of some length the other reader does not have."""
+    return sum(1 for word in words for piece in _WORD_RE.findall(str(word.get("text", "")).lower())
+               if len(piece) >= _TELLING_LETTERS and not piece.isdigit() and piece not in known)
+
+
+def _lines_kept_apart(page: Any, words: List[Word], known: Callable[[], Set[str]]) -> List[Word]:
+    """The words of a page, read again from the letters' baselines when that
+    takes apart lines that were run together."""
+    try:
+        moved = _chars_from_baselines(page)
+        if moved is None:
+            return words
+        have = known()
+        before = _unknown_words(words, have) if have else 0
+        if not before:
+            return words
+        from pdfplumber.utils import extract_words
+
+        again = extract_words(moved, x_tolerance=3, y_tolerance=3)
+        return again if _unknown_words(again, have) < before else words
+    except Exception as exc:  # noqa: BLE001 - the first reading is still a reading
+        logger.warning("Could not read the page again from its baselines (%s); words are left as read", type(exc).__name__)
+        return words
+
+
+def _pdf_pages(path: Path, tables: Optional[List[List[str]]] = None) -> List[str]:
+    """Text-layer text per page, in reading order ('' for image-only pages).
+    ``tables``, when given, is filled with the ruled tables found: each as
+    the text of its rows."""
     import pdfplumber
 
     pages: List[str] = []
@@ -683,7 +818,9 @@ def _pdf_pages(path: Path) -> List[str]:
     with pdfplumber.open(str(path)) as pdf:
         for number, page in enumerate(pdf.pages):
             try:
-                words = _mend_words(page.extract_words(x_tolerance=3, y_tolerance=3), lambda number=number: other_reader(number))
+                words = page.extract_words(x_tolerance=3, y_tolerance=3)
+                words = _lines_kept_apart(page, words, lambda number=number: other_reader(number))
+                words = _mend_words(words, lambda number=number: other_reader(number))
             except Exception as exc:  # a damaged page should not sink the file
                 logger.warning("pdf page text failed: %s", exc)
                 pages.append("")
@@ -691,6 +828,10 @@ def _pdf_pages(path: Path) -> List[str]:
             blocks: List[Dict[str, Any]] = []
             try:
                 for table in page.find_tables():
+                    if tables is not None:
+                        rows = _table_rows(table, words)
+                        if rows:
+                            tables.append(rows)
                     block = _table_block(table)
                     if block:
                         blocks.append(block)
@@ -719,9 +860,16 @@ def _pdf_text_fallback(path: Path) -> List[str]:
 
 
 def _read_pdf(path: Path, require_ocr: bool = True) -> ExtractedText:
+    tables: List[List[str]] = []
+    read = _read_pdf_text(path, require_ocr, tables)
+    read.tables = tables
+    return read
+
+
+def _read_pdf_text(path: Path, require_ocr: bool, tables: List[List[str]]) -> ExtractedText:
     notes: List[str] = []
     try:
-        pages = _pdf_pages(path)
+        pages = _pdf_pages(path, tables)
     except Exception as exc:
         logger.warning("pdfplumber failed (%s); trying pypdf", type(exc).__name__)
         notes.append("layout reader failed; used the plain reader")
@@ -1128,12 +1276,35 @@ def _docx_text(path: Path) -> str:
         return "".join(_docx_part_text(archive.read(name)) for part in _DOCX_PARTS for name in names if part.match(name)).strip()
 
 
+def _docx_tables(path: Path) -> List[List[str]]:
+    """Every table of a Word file's body, each as the text of its rows. A
+    table inside a cell is a table of its own; its text is also part of the
+    row that holds it."""
+    import xml.etree.ElementTree as ET
+
+    tables: List[List[str]] = []
+    with zipfile.ZipFile(str(path)) as archive:
+        root = ET.fromstring(archive.read("word/document.xml"))
+    for table in root.iter(_W + "tbl"):
+        rows = [" ".join(line for cell in row.iter(_W + "tc") for line in _docx_cell_lines(cell))
+                for row in table.findall(_W + "tr")]
+        rows = [row for row in rows if row]
+        if rows:
+            tables.append(rows)
+    return tables
+
+
 def _read_docx(path: Path) -> ExtractedText:
     try:
         text = _docx_text(path)
     except Exception:
         raise UnreadableFileError("This Word file could not be opened. It may be damaged.")
-    return ExtractedText(normalize_text(text or ""), "docx")
+    read = ExtractedText(normalize_text(text or ""), "docx")
+    try:
+        read.tables = _docx_tables(path)
+    except Exception as exc:  # noqa: BLE001 - the text is read; only the note of its tables is lost
+        logger.warning("Could not list the tables of a Word file: %s", type(exc).__name__)
+    return read
 
 
 # ---------------------------------------------------------------------------
