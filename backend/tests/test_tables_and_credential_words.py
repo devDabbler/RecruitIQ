@@ -152,7 +152,10 @@ def answer(skills, **more):
 
 
 def report_of(said, text):
-    resume = resume_from_extraction(ExtractionContract.model_validate(said).model_dump(), text).to_dict()
+    # Built without the page: with it, the builder puts a table's figures
+    # back beside their skills, and these tests are of what the check says
+    # when they are not there.
+    resume = resume_from_extraction(ExtractionContract.model_validate(said).model_dump(), "").to_dict()
     return check_fidelity(resume, text)
 
 
