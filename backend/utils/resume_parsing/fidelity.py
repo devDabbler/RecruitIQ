@@ -678,6 +678,30 @@ def _items(resume: Dict[str, Any]) -> List[Dict[str, Any]]:
     return out
 
 
+# A skill out of a table is written with the figure or level that stood in
+# the cells beside it: the row "6 | Python" is the skill "Python (6)". Those
+# words are on the page, on one line, in another order.
+_SKILL_WITH_CELLS = re.compile(r"^(.*\S)\s*\(([^()]+)\)$")
+
+
+def _skill_with_its_cells(value: str, source: _Source) -> bool:
+    """Is this a skill and, in brackets, things that stand on the same line
+    of the original as the skill does?"""
+    match = _SKILL_WITH_CELLS.match(value.strip())
+    if not match or not _norm(match.group(1)):
+        return False
+    parts = [part for part in (_norm(part) for part in match.group(2).split(",")) if part]
+    if not parts:
+        return False
+    for start in source.positions(match.group(1)):
+        first = source.text.rfind("\n", 0, start) + 1
+        last = source.text.find("\n", start)
+        line = f" {_norm(source.text[first:last if last >= 0 else len(source.text)])} "
+        if all(f" {part} " in line for part in parts):
+            return True
+    return False
+
+
 def _check_item(item: Dict[str, Any], source: _Source) -> Dict[str, Any]:
     kind, value = item["kind"], item["value"]
     result = dict(item)
@@ -723,6 +747,9 @@ def _check_item(item: Dict[str, Any], source: _Source) -> Dict[str, Any]:
                 result["status"] = "misplaced"
         return result
 
+    if kind == "skill" and not source.has(value) and _skill_with_its_cells(value, source):
+        result["status"] = "ok"
+        return result
     if source.has(value):
         result["status"] = "ok"
         if ".clearances[" in item["field"]:
@@ -1968,6 +1995,121 @@ def _tables(text: str) -> List[List[Tuple[str, List[str]]]]:
             tables.append(run)
         run = []
     return tables
+
+
+def _as_written(value: Any) -> str:
+    """A cell or a name with its signs kept, so that "C#" is not "C++".
+    Without them the two are one word, and one would be given the other's
+    figure."""
+    return " ".join(unicodedata.normalize("NFKC", str(value or "")).lower().split())
+
+
+def figures_beside_skills(original_text: str, skills: Sequence[Tuple[str, Optional[str]]]) -> Dict[int, str]:
+    """Skills that a table of the original gives a figure for, each with
+    that figure put after its name in brackets: "Python" becomes
+    "Python (6)" where the page has the row "6 | Python". By the skill's
+    place in ``skills``, which is (name, label) for each.
+
+    A model keeps the skills of such a table and leaves the figures out. It
+    was told to keep them, did so on made-up tables and did not on the real
+    one, so they are read from the page here, where nothing is left to
+    chance: the figure is the cell's own text, and the skill is one the
+    result already holds under exactly the cell's words.
+
+    The figure belongs to the cell after it when the table's rows begin
+    with a figure, and to the cell before it otherwise, as the check of
+    tables has it. A year in the next cell again ("Python | 6 | 2024") goes
+    with the figure. A skill is given a figure once, and only a skill with
+    no label, or one whose label is a heading of this table: the same word
+    under "Languages:" somewhere else on the page is another entry.
+    """
+    out: Dict[int, str] = {}
+    by_name: Dict[str, List[int]] = {}
+    for index, (name, _label) in enumerate(skills):
+        by_name.setdefault(_as_written(name), []).append(index)
+
+    def is_figure(cell: str) -> bool:
+        return bool(_FIGURE_CELL.match(cell.strip())) and not _YEAR_RE.search(cell)
+
+    def is_year(cell: str) -> bool:
+        return bool(_YEAR_RE.fullmatch(cell.strip()))
+
+    for table in _tables(original_text or ""):
+        rows = [(line, cells) for line, cells in table if not _is_table_header(line)]
+        if not any(is_figure(cell) for _line, cells in rows for cell in cells):
+            continue
+        heads = {_norm(cell) for cell in table[0][1]} if _is_table_header(table[0][0]) else set()
+        figure_first = sum(1 for _line, cells in rows if is_figure(cells[0])) * 2 > len(rows)
+        for _line, cells in rows:
+            for at, cell in enumerate(cells):
+                if is_figure(cell) or is_year(cell):
+                    continue
+                # The cells beside it that are its figures, nearest first.
+                beside: List[str] = []
+                step = -1 if figure_first else 1
+                near = at + step
+                while 0 <= near < len(cells) and (is_figure(cells[near]) or (beside and is_year(cells[near]))):
+                    beside.append(cells[near].strip())
+                    near += step
+                if not beside:
+                    continue
+                if figure_first:
+                    beside.reverse()
+                for index in by_name.get(_as_written(cell), ()):
+                    label = _norm(skills[index][1])
+                    if index not in out and (not label or label in heads):
+                        out[index] = f"{str(skills[index][0]).strip()} ({', '.join(beside)})"
+                        break
+    return out
+
+
+def headings_over_skill_cells(original_text: str, names: Sequence[str]) -> Dict[int, str]:
+    """For skills written with the cells that stood beside them in a table
+    ("Python (6)", "Excel (8, 2024)"): the heading the table puts over those
+    cells, by the skill's place in ``names``. "Years" for the first,
+    "Years, Last Used" for the second.
+
+    Only a table whose first row is a row of headings is read, and only a
+    row whose cells can be matched to their headings: one as wide as the
+    row of headings, or a shorter one under headings that repeat with the
+    row's width ("Years | Skill | Years | Skill" over "7 | Access"). A cell
+    with nothing in it leaves no trace in the text, so a short row under any
+    other headings could be read one column out, and is left alone.
+    """
+    found: Dict[int, str] = {}
+    wanted = []
+    for index, name in enumerate(names):
+        match = _SKILL_WITH_CELLS.match(str(name or "").strip())
+        if match:
+            parts = [part for part in (_norm(part) for part in match.group(2).split(",")) if part]
+            if _norm(match.group(1)) and parts:
+                wanted.append((index, _as_written(match.group(1)), parts))
+    if not wanted:
+        return found
+    for table in _tables(original_text or ""):
+        top, heads = table[0]
+        if not _is_table_header(top):
+            continue
+        # The cells that belong to a skill stand after it or before it, the
+        # same way down the whole table. Which, is what most of its skills
+        # say: in "6 | Python | 3 | Tableau" a 3 stands after Python too.
+        after: Dict[int, str] = {}
+        before: Dict[int, str] = {}
+        for _line, cells in table[1:]:
+            width = len(cells)
+            if width > len(heads) or (width < len(heads) and any(_norm(heads[at]) != _norm(heads[at % width]) for at in range(len(heads)))):
+                continue
+            normed = [_norm(cell) for cell in cells]
+            written = [_as_written(cell) for cell in cells]
+            for index, skill, parts in wanted:
+                if index in found:
+                    continue
+                for at in (at for at, cell in enumerate(written) if cell == skill):
+                    for side, places in ((after, range(at + 1, at + 1 + len(parts))), (before, range(at - len(parts), at))):
+                        if index not in side and places.start >= 0 and places.stop <= width and [normed[i] for i in places] == parts:
+                            side[index] = ", ".join(dict.fromkeys(heads[i].strip() for i in places))
+        found.update(after if len(after) >= len(before) else before)
+    return found
 
 
 def _lost_from_tables(source: _Source, resume: Dict[str, Any], checked: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

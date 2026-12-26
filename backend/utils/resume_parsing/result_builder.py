@@ -13,7 +13,7 @@ import logging
 import re
 from typing import Any, Dict, Iterable, List, Optional
 
-from .fidelity import military_jobs_among_the_jobs
+from .fidelity import figures_beside_skills, headings_over_skill_cells, military_jobs_among_the_jobs
 from .models.resume_schema import (
     Certification, Education, Experience, Language, Military, OtherEntry, OtherSection,
     PersonalInfo, Project, ResumeData, Skill,
@@ -174,7 +174,35 @@ def _projects(data: Dict[str, Any]) -> List[Project]:
     return out
 
 
-def _skills(data: Dict[str, Any]) -> List[Skill]:
+def _skills(data: Dict[str, Any], text: str = "") -> List[Skill]:
+    """The skills, each with the label the resume puts over it.
+
+    A table of skills may give a figure beside each ("6 | Python", years).
+    A model keeps the skills and leaves the figures out, so each figure is
+    read from the page here and put after its skill in brackets:
+    "Python (6)". What the figure IS, the table says once, in its row of
+    headings ("Years"). That heading is made the label of those skills,
+    which is how a reader of the result learns that the 6 is years. A label
+    the model gave that is not a heading of the table is kept.
+    """
+    out = _skills_as_given(data)
+    if not text:
+        return out
+    try:
+        figures = figures_beside_skills(text, [(skill.name, skill.group) for skill in out])
+        for index, name in figures.items():
+            out[index].name = name
+        headings = headings_over_skill_cells(text, [skill.name for skill in out])
+        for index, heading in headings.items():
+            if heading and (not out[index].group or index in figures):
+                out[index].group = heading
+    except Exception as exc:  # noqa: BLE001 - the skills as the model gave them are still the skills
+        logger.warning("Could not read the figures beside a table's skills: %s", exc)
+        return _skills_as_given(data)
+    return out
+
+
+def _skills_as_given(data: Dict[str, Any]) -> List[Skill]:
     out = []
     for skill in data.get("skills") or []:
         if isinstance(skill, str) and skill.strip():
@@ -379,7 +407,7 @@ def resume_from_extraction(data: Dict[str, Any], text: str) -> ResumeData:
         ),
         education=_each(data.get("education"), _education, "education"),
         experience=_each(data.get("experience"), _experience, "experience"),
-        skills=_skills(data),
+        skills=_skills(data, text),
         projects=_projects(data),
         certifications=_certifications(data),
         languages=languages,
