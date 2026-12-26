@@ -184,12 +184,22 @@ _HEADER_CELLS = frozenset((
 ))
 
 
+# The words those headings are made of, and a few more that only ever join
+# them. "Years of Experience | Skill Name" is a row of headings although
+# neither cell is in the list above.
+_HEADER_WORDS = frozenset(word for cell in _HEADER_CELLS for word in cell.split()) | frozenset((
+    "of", "in", "and", "no", "number", "total", "last", "used", "exp", "yrs", "months", "technology", "technologies",
+    "tool", "tools", "software", "area", "areas", "competency", "competencies", "rating", "type", "category",
+))
+
+
 def _is_table_header(line: str) -> bool:
     if "|" not in line:
         return False
     cells = [_norm(c) for c in line.split("|")]
     cells = [c for c in cells if c]
-    return len(cells) >= 2 and all(c in _HEADER_CELLS or c in _HEADINGS for c in cells)
+    return len(cells) >= 2 and all(c in _HEADER_CELLS or c in _HEADINGS or all(word in _HEADER_WORDS for word in c.split())
+                                   for c in cells)
 
 
 def _norm(value: Any) -> str:
@@ -1834,6 +1844,10 @@ _LIMITS = (
     "not completed", "coursework", "candidate for", "trained", "training only", "certified", "expired", "inactive",
     "lapsed", "former", "formerly", "acting", "interim", "volunteer", "part time", "contract", "contractor",
     "temporary", "internship", "intern", "freelance", "client", "on behalf of",
+    # What kind of credential a line of education names. "Supply Chain
+    # Analytics Certificate" under a degree, with its last word left out,
+    # was printed as that degree's second subject.
+    "certificate", "diploma", "minor",
 )
 # Fields the application fills in for itself, which are not the resume's words.
 _NOT_ITS_WORDS = frozenset(("category", "keywords", "bullet_points", "bullet_count"))
@@ -1871,7 +1885,9 @@ def _limits_dropped(source: _Source, resume: Dict[str, Any], told: Sequence[str]
     held = [value.split() for value in values]
     found = []
     for limit in _LIMITS:
-        places = source.find(limit)
+        # A heading, or a row of a table's headings, makes no claim to limit.
+        places = [place for place in source.find(limit)
+                  if not page.is_heading(page.row_of[place]) and not _is_table_header(page.row_text(page.row_of[place]))]
         if not places:
             continue
         want = limit.split()
@@ -1898,6 +1914,148 @@ def _limits_dropped(source: _Source, resume: Dict[str, Any], told: Sequence[str]
         # twice and kept once), any of them may be the one.
         lines = list(dict.fromkeys(page.shown(page.row_of[place]) for place in (loose or unplaced)))
         found.append({"word": limit, "count": min(short, len(loose)) if loose else short, "lines": lines})
+    return found
+
+
+# ---------------------------------------------------------------------------
+# A table that lost cells
+# ---------------------------------------------------------------------------
+# A table of short things ("6 | Python | 3 | Excel", "Spanish | Fluent") is
+# where a result loses most with least to show for it. Seen on a real
+# resume: a table of 21 skills, each with a figure for years, came back as
+# 14 skills and no figure, and the only lines reported missing were the
+# table's own headings. A line is looked at as a whole, and a row that kept
+# three of its four words is a line that was kept; a figure is "in the
+# result" when any date has that number for its month.
+#
+# So a table is looked at cell by cell. A row is a line of two or more
+# short cells set apart by " | "; TABLE_ROWS rows one after another, blank
+# lines not counted, are a table. A cell is kept when the result holds it
+# as a value, or in a short value that is not a sentence of a job or of the
+# summary, where one word of twelve is no evidence of anything. A figure is
+# kept only together with the cell it belongs to, which is the cell after
+# it when the table's rows begin with a figure and the cell before it
+# otherwise. A row whose cells all stand in one value, of any length, was
+# kept as that value: a row copied out as a line, or a grid's headings run
+# into the paragraph above them. Each table is reported once, with its rows
+# that lost something, and those rows are then not also listed as missing
+# lines.
+TABLE_ROWS = 3
+TABLE_CELL_WORDS = 10
+TABLE_VALUE_WORDS = 12
+_CELL_SPLIT = re.compile(r"\s\|\s")
+_FIGURE_CELL = re.compile(r"^[<>~]?\s*(?:\d{1,2}(?:[.,]\d+)?|[.,]\d+)(?:\s*[-\u2013]\s*\d{1,2})?\s*\+?\s*(?:years?|yrs?|months?|mos?)?\.?\+?$",
+                          re.IGNORECASE)
+_PROSE_FIELD = re.compile(r"\.(?:highlights|responsibilities)\[|\.description$|\.summary$")
+
+
+def _tables(text: str) -> List[List[Tuple[str, List[str]]]]:
+    """The tables of the original: each a list of rows, a row being the line
+    as shown and its cells."""
+    tables: List[List[Tuple[str, List[str]]]] = []
+    run: List[Tuple[str, List[str]]] = []
+    for raw in text.split("\n") + ["."]:
+        line = raw.strip()
+        if not line:
+            continue
+        shown = _LEAD_MARK.sub("", line)
+        cells = [cell.strip() for cell in _CELL_SPLIT.split(shown)]
+        cells = [cell for cell in cells if _norm(cell)]
+        if len(cells) >= 2 and all(len(cell.split()) <= TABLE_CELL_WORDS for cell in cells):
+            run.append((shown, cells))
+            continue
+        if len(run) >= TABLE_ROWS:
+            tables.append(run)
+        run = []
+    return tables
+
+
+def _lost_from_tables(source: _Source, resume: Dict[str, Any], checked: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    tables = _tables(source.text)
+    if not tables:
+        return []
+    result = _Result(checked)
+    # The values a cell may be kept in: every one that is not a sentence.
+    short: List[List[str]] = []
+    for item in checked:
+        words = _norm(item["value"]).split()
+        if words and len(words) <= TABLE_VALUE_WORDS and not _PROSE_FIELD.search(item["field"]):
+            short.append(words)
+    by_word: Dict[str, List[int]] = {}
+    for index, words in enumerate(short):
+        for word in set(words):
+            by_word.setdefault(word, []).append(index)
+
+    whole: List[List[str]] = [words for words in (_norm(item["value"]).split() for item in checked) if words]
+    whole_by_word: Dict[str, List[int]] = {}
+    for index, words in enumerate(whole):
+        for word in set(words):
+            whole_by_word.setdefault(word, []).append(index)
+
+    def holds(value: Sequence[str], run: Sequence[str]) -> bool:
+        return any(list(value[at:at + len(run)]) == list(run) for at in range(len(value) - len(run) + 1))
+
+    def together(run: Sequence[str], words: Sequence[str] = ()) -> bool:
+        """Does one short value hold this run of words, and each of these
+        other words somewhere in it?"""
+        return any(holds(short[index], run) and all(word in short[index] for word in words) for index in by_word.get(run[0], ()))
+
+    def as_one_value(cells: Sequence[str]) -> bool:
+        """Is the whole row in one value of the result?"""
+        runs = [run for run in (_norm(cell).split() for cell in cells) if run]
+        return bool(runs) and any(all(holds(whole[index], run) for run in runs) for index in whole_by_word.get(runs[0][0], ()))
+
+    def is_figure(cell: str) -> bool:
+        return bool(_FIGURE_CELL.match(cell.strip())) and not _YEAR_RE.search(cell)
+
+    def is_label(cell: str) -> bool:
+        n = _norm(cell)
+        return n in _HEADER_CELLS or n in _HEADINGS or all(word in _HEADER_WORDS for word in n.split())
+
+    def kept(cell: str) -> bool:
+        label = _CELL_LABEL.match(cell)
+        words = _norm(cell[label.end():] if label else cell).split()
+        if not words:
+            return True
+        content = _content(words) or words
+        return together(words) or all(result.present(content))
+
+    found: List[Dict[str, Any]] = []
+    for table in tables:
+        rows = [(line, cells) for line, cells in table if not _is_table_header(line)]
+        # Which cell a figure belongs to, for the whole table.
+        figure_first = sum(1 for _line, cells in rows if is_figure(cells[0])) * 2 > len(rows)
+        lost_rows: List[Dict[str, Any]] = []
+        cells_in_all = cells_lost = figures_lost = 0
+        for line, cells in rows:
+            lost: List[str] = []
+            in_one = as_one_value([cell for cell in cells if not is_label(cell)])
+            for at, cell in enumerate(cells):
+                if is_label(cell):
+                    continue
+                cells_in_all += 1
+                if in_one:
+                    continue
+                if not is_figure(cell):
+                    if not kept(cell):
+                        lost.append(cell)
+                        cells_lost += 1
+                    continue
+                partner = at + 1 if figure_first else at - 1
+                beside = cells[partner] if 0 <= partner < len(cells) and not is_figure(cells[partner]) else ""
+                digits = re.findall(r"\d+", _norm(cell))
+                if beside and not is_label(beside):
+                    held = together(digits, _content(_norm(beside).split()) or _norm(beside).split())
+                else:
+                    held = together(digits) or all(digit in result.alone for digit in digits)
+                if not held:
+                    lost.append(cell)
+                    figures_lost += 1
+            if lost:
+                lost_rows.append({"line": line, "lost": lost})
+        if lost_rows:
+            found.append({"count": cells_lost + figures_lost, "of": cells_in_all, "cells": cells_lost, "figures": figures_lost,
+                          "rows": lost_rows, "lines": [row["line"] for row in lost_rows]})
     return found
 
 
@@ -2212,6 +2370,14 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
               "found": "Since March 2021",    # the line of the original that says it goes on
           }],
           "letters_spaced_out": [{"field": "personal_info.name", "label": "Name", "value": "J A N E  D O E"}],
+          # A table of short cells, looked at cell by cell.
+          "lost_from_tables": [{
+              "count": 9,                     # cells of the table the result does not hold
+              "of": 42,                       # cells the table has, its headings not counted
+              "cells": 2, "figures": 7,       # how many of the lost are text, how many a figure beside one
+              "rows": [{"line": "6 | Python | 3 | Excel", "lost": ["6", "3"]}],
+              "lines": [line, ...],           # the same rows, each as the original writes it
+          }],
           "place_checked": bool,      # False: some of the lists from "lost_from_headings" on could not be worked out and are empty
           "search_cut_short": int,    # values in not_found marked "searched": False (see below)
         }
@@ -2224,7 +2390,7 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
     ``search_cut_short`` counts them. Such a value is not on the page as
     written; it may still be a rewording of something that is.
 
-    ``ok`` is false when any of the fourteen lists has an entry.
+    ``ok`` is false when any of the fifteen lists has an entry.
     ``detail=True`` adds ``items``: every value with its status.
     """
     source = _Source(original_text or "")
@@ -2249,6 +2415,16 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
     missing = _missing_lines(source, checked, resume) + _dropped_skill_headings(source, resume)
     place: Dict[str, List[Dict[str, Any]]] = {"lost_from_headings": [], "under_wrong_heading": [], "taken_from_elsewhere": []}
     place_checked = True
+    # A table is reported once, cell by cell, and its rows are then not
+    # also listed one by one as missing lines.
+    tables: List[Dict[str, Any]] = []
+    try:
+        tables = _lost_from_tables(source, resume, checked)
+        in_a_table = {line for entry in tables for line in entry["lines"]}
+        missing = [entry for entry in missing if entry.get("text") not in in_a_table]
+    except Exception:  # noqa: BLE001 - a fault in the newer checks must not cost the report
+        place_checked = False
+        logger.warning("The check of tables failed; the rest of the report stands", exc_info=True)
     try:
         place = _check_places(source, resume, checked, missing)
     except Exception:  # noqa: BLE001 - a fault in the newer checks must not cost the report
@@ -2259,6 +2435,7 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
         told = [entry.get("text") for entry in missing]
         told += [entry.get("closest") for entry in changed + not_found]
         told += [line for entry in place["lost_from_headings"] for line in entry.get("lines") or []]
+        told += [line for entry in tables for line in entry["lines"]]
         said = {"dates_contradicted": _dates_contradicted(resume), "limits_dropped": _limits_dropped(source, resume, told)}
     except Exception:  # noqa: BLE001 - the same: these two must not cost the report either
         place_checked = False
@@ -2274,7 +2451,7 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
 
     report: Dict[str, Any] = {
         "ok": not (changed or not_found or misplaced or missing or any(place.values()) or any(said.values())
-                   or any(signs.values())),
+                   or any(signs.values()) or tables),
         "checked": len(facts),
         "verbatim": sum(1 for c in facts if c["status"] == "ok"),
         "changed": changed,
@@ -2285,6 +2462,7 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
         **place,
         **said,
         **signs,
+        "lost_from_tables": tables,
         "place_checked": place_checked,
         "search_cut_short": sum(1 for c in facts if c.get("searched") is False),
     }

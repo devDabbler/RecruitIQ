@@ -1043,11 +1043,94 @@ def _read_image(path: Path, require_ocr: bool = True) -> ExtractedText:
 # ---------------------------------------------------------------------------
 # Word .docx
 # ---------------------------------------------------------------------------
-def _read_docx(path: Path) -> ExtractedText:
-    import docx2txt
+# A table in a Word file was read one cell to a line, in the order the file
+# holds them. For a table that lays the page out (a sidebar beside the main
+# text, a job with its bullets in a cell) that is the right order and it is
+# kept. For a grid of short things it is the wrong shape: "Python | 6" and
+# "Excel | 3" came out as four lines, a skill and a figure with nothing to
+# say which belongs to which, and on a real resume a third of such a table's
+# skills, and every figure in it, were then left out with nothing to say so.
+# A grid's rows are written ``cell | cell``, as a ruled table in a PDF is
+# (:func:`_table_block`).
+#
+# A row of a grid: two or more cells with text, each no more than GRID_LINES
+# paragraphs and GRID_WORDS words. A table is a grid when it holds no table
+# inside it and has GRID_ROWS such rows, so a one-row table that sets a name
+# beside an address, or a heading beside a paragraph, reads as it always has.
+GRID_ROWS = 3
+GRID_LINES = 2
+GRID_WORDS = 10
+_W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+_DOCX_PARTS = (re.compile(r"word/header[0-9]*.xml"), re.compile(r"word/document.xml"), re.compile(r"word/footer[0-9]*.xml"))
 
+
+def _docx_cell_lines(cell: Any) -> List[str]:
+    """The paragraphs of one table cell that hold text, each on one line."""
+    lines: List[str] = []
+    for paragraph in cell.iter(_W + "p"):
+        parts = [(node.text or "") if node.tag == _W + "t" else " "
+                 for node in paragraph.iter() if node.tag in (_W + "t", _W + "tab", _W + "br", _W + "cr")]
+        line = " ".join("".join(parts).split())
+        if line:
+            lines.append(line)
+    return lines
+
+
+def _docx_grid_rows(table: Any) -> Dict[int, str]:
+    """The rows of a table that are rows of a grid, each as ``cell | cell``,
+    by the row's own element. Empty when the table is not a grid."""
+    if any(inner is not table for inner in table.iter(_W + "tbl")):
+        return {}
+    rows: Dict[int, str] = {}
+    for row in table.iter(_W + "tr"):
+        cells = [lines for lines in (_docx_cell_lines(cell) for cell in row.iter(_W + "tc")) if lines]
+        if len(cells) >= 2 and all(len(lines) <= GRID_LINES and len(" ".join(lines).split()) <= GRID_WORDS for lines in cells):
+            rows[id(row)] = GAP_MARK.join(" ".join(lines) for lines in cells)
+    return rows if len(rows) >= GRID_ROWS else {}
+
+
+def _docx_part_text(xml: bytes) -> str:
+    """The text of one part of a Word file: every paragraph in the order the
+    file holds them, each after a blank line, a tab as a tab and a line break
+    as a new line, which is what ``docx2txt`` gave. A row of a grid is one
+    line."""
+    import xml.etree.ElementTree as ET
+
+    out: List[str] = []
+
+    def walk(node: Any, grid: Dict[int, str]) -> None:
+        tag = node.tag
+        if tag == _W + "tbl":
+            grid = _docx_grid_rows(node)
+        elif tag == _W + "tr" and id(node) in grid:
+            out.append("\n\n" + grid[id(node)])
+            return
+        elif tag == _W + "t":
+            out.append(node.text or "")
+        elif tag == _W + "tab":
+            out.append("\t")
+        elif tag in (_W + "br", _W + "cr"):
+            out.append("\n")
+        elif tag == _W + "p":
+            out.append("\n\n")
+        for child in node:
+            walk(child, grid)
+
+    walk(ET.fromstring(xml), {})
+    return "".join(out)
+
+
+def _docx_text(path: Path) -> str:
+    """A Word file's headers, then its body, then its footers."""
+    with zipfile.ZipFile(str(path)) as archive:
+        names = archive.namelist()
+        archive.getinfo("word/document.xml")    # not a Word file without one
+        return "".join(_docx_part_text(archive.read(name)) for part in _DOCX_PARTS for name in names if part.match(name)).strip()
+
+
+def _read_docx(path: Path) -> ExtractedText:
     try:
-        text = docx2txt.process(str(path))
+        text = _docx_text(path)
     except Exception:
         raise UnreadableFileError("This Word file could not be opened. It may be damaged.")
     return ExtractedText(normalize_text(text or ""), "docx")
