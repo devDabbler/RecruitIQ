@@ -121,6 +121,30 @@ def test_a_page_that_holds_fewer_or_more_letters_than_the_file_is_named(tmp_path
     assert extract_text(str(path)).pages_differ == []
 
 
+def test_two_reads_of_a_file_at_once_leave_the_second_reader_working(tmp_path):
+    """pdfium is asked about every page of every PDF now, and a file may be
+    read twice at the same moment. Used from two threads with pages left
+    open, it brought the program down or could open nothing afterwards."""
+    import threading
+
+    import pypdfium2
+
+    path = a_page(tmp_path)
+    for _ in range(12):
+        workers = [threading.Thread(target=extract_text, args=(str(path),)) for _ in range(2)]
+        for worker in workers:
+            worker.start()
+        for worker in workers:
+            worker.join()
+        with te.PDFIUM_LOCK:
+            pdf = pypdfium2.PdfDocument(str(path))
+            try:
+                assert len(pdf) == 1
+            finally:
+                pdf.close()
+    assert te._other_readers_letters(path)[0] > 100
+
+
 # ------------------------------------------------- what the file says about a line --
 
 def test_a_pdfs_lines_carry_their_size_weight_and_place(tmp_path):

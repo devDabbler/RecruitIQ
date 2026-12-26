@@ -621,17 +621,47 @@ _WIDER = 1.6
 _WORD_RE = re.compile(r"[^\W_]+")
 
 
+# pdfium may be used by one thread at a time, and what is opened in it must
+# be closed in order: the text of a page, then the page, then the file. Left
+# open, a page is closed later by Python's own tidying, on whatever thread
+# that runs, after its file is gone. That was harmless while pdfium was asked
+# about one page in a thousand. Asked about every page of every PDF, and from
+# two reads of one file at the same moment, it brought the whole program
+# down, or left pdfium unable to open the next file: found on the first paid
+# trial of reading a file twice, and then made to happen at will with two
+# threads and a made-up file. Every use of pdfium here goes through this lock,
+# and whatever else uses pdfium in the same program should take it too.
+PDFIUM_LOCK = threading.Lock()
+
+
+def _other_readers_text(path: Path) -> List[str]:
+    """The text pdfium reads on each page. Raises what pdfium raises."""
+    import pypdfium2
+
+    texts: List[str] = []
+    with PDFIUM_LOCK:
+        pdf = pypdfium2.PdfDocument(str(path))
+        try:
+            for index in range(len(pdf)):
+                page = pdf[index]
+                try:
+                    textpage = page.get_textpage()
+                    try:
+                        texts.append(textpage.get_text_bounded())
+                    finally:
+                        textpage.close()
+                finally:
+                    page.close()
+        finally:
+            pdf.close()
+    return texts
+
+
 def _other_readers_words(path: Path) -> List[Set[str]]:
     """The words pdfium reads on each page, in small letters. Empty when it
     cannot read the file: nothing is then joined."""
     try:
-        import pypdfium2
-
-        pdf = pypdfium2.PdfDocument(str(path))
-        try:
-            return [set(_WORD_RE.findall(pdf[index].get_textpage().get_text_bounded().lower())) for index in range(len(pdf))]
-        finally:
-            pdf.close()
+        return [set(_WORD_RE.findall(text.lower())) for text in _other_readers_text(path)]
     except Exception as exc:  # noqa: BLE001 - a second opinion we can do without
         logger.warning("pdfium could not read the page text (%s); words are left as read", type(exc).__name__)
         return []
@@ -876,13 +906,7 @@ def _other_readers_letters(path: Path) -> List[int]:
     """How many letters and digits pdfium reads on each page. Empty when it
     cannot read the file: nothing is then compared."""
     try:
-        import pypdfium2
-
-        pdf = pypdfium2.PdfDocument(str(path))
-        try:
-            return [_letters(pdf[index].get_textpage().get_text_bounded()) for index in range(len(pdf))]
-        finally:
-            pdf.close()
+        return [_letters(text) for text in _other_readers_text(path)]
     except Exception as exc:  # noqa: BLE001 - a second opinion we can do without
         logger.warning("pdfium could not read the page text (%s); pages are not compared", type(exc).__name__)
         return []
@@ -1096,13 +1120,17 @@ def render_pdf_pages(path: Path, indexes: Sequence[int], dpi: int) -> List[Any]:
     import pypdfium2
 
     images = []
-    pdf = pypdfium2.PdfDocument(str(path))
-    try:
-        for i in indexes:
-            page = pdf[i]
-            images.append(page.render(scale=dpi / 72, grayscale=True).to_pil())
-    finally:
-        pdf.close()
+    with PDFIUM_LOCK:
+        pdf = pypdfium2.PdfDocument(str(path))
+        try:
+            for i in indexes:
+                page = pdf[i]
+                try:
+                    images.append(page.render(scale=dpi / 72, grayscale=True).to_pil())
+                finally:
+                    page.close()
+        finally:
+            pdf.close()
     return images
 
 
