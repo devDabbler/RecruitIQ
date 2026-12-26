@@ -1065,7 +1065,10 @@ def _as_reported(entry: Dict[str, Any], blob: str = "") -> Dict[str, Any]:
     note in the margin, read on to the ends of two lines and printed whole
     under one of them)."""
     text = " ".join(entry["lines"])
-    reported: Dict[str, Any] = {"text": text, "covered": round(entry["covered"], 2)}
+    # "at" and "last": the first and last line of the original it is, counted
+    # from 0 with blank lines counted. Two findings on neighbouring lines are
+    # one loss to whoever reads them, and can be shown as one.
+    reported: Dict[str, Any] = {"text": text, "covered": round(entry["covered"], 2), "at": entry["at"], "last": entry["last"]}
     if len(entry["lines"]) > 1:
         reported["lines"] = list(entry["lines"])
     spans = [match.span() for match in _LINE_WORD.finditer(text)]
@@ -1179,6 +1182,7 @@ _NOT_A_PIECE = frozenset(_MONTHS) | frozenset((
     "inc incorporated llc ltd limited corp corporation co company plc gmbh llp pllc lp pvt pty "
     "www http https com org net page"
 ).split())
+_JOINS_DATES = frozenset("through thru upto onward onwards".split())
 # Headings that end the list of jobs: sections of their own that stand in the
 # main text. Skills, education, certifications and languages are left out on
 # purpose. A page with a sidebar is read a page at a time, so when the last
@@ -1934,7 +1938,12 @@ def _lost_from_headings(places: _Places, resume: Dict[str, Any], status: Dict[st
                 if at == b or kept:
                     while run and (tokens[run[-1]] in _STOPWORDS or tokens[run[-1]].isdigit()):
                         run.pop()
+                    # A word that only joins two dates ("2019 through 2021",
+                    # printed "2019 - 2021") is no piece of the heading. It
+                    # stays part of a longer piece: "(through Example
+                    # Staffing)" is still reported whole.
                     if (run and any(len(tokens[i]) >= 3 and tokens[i].isalpha() for i in run)
+                            and not all(tokens[i] in _JOINS_DATES for i in run)
                             and not _made_of(tuple(tokens[i] for i in run), beside)):
                         runs.append(run)
                     run = []
@@ -2558,15 +2567,267 @@ def _letters_spaced_out(checked: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             for item in checked if item["kind"] in ("name", "text") and _SPACED_OUT.search(item["value"])]
 
 
-def _check_signs(source: _Source, resume: Dict[str, Any], checked: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
+# ---------------------------------------------------------------------------
+# Said twice, and the line under the name
+# ---------------------------------------------------------------------------
+# Two more things a result does with every word of it on the page, both seen
+# on real resumes and neither reported by anything above.
+#
+# * A list is printed twice. The reader files the same lines under two
+#   headings: an opening list of highlights as the summary and again as a
+#   section of its own (it added nearly two pages), a list of specialties as
+#   a section and again among the skills, early jobs as jobs and again as a
+#   list. Every line is in the original, so nothing else notices. Lines are
+#   compared part by part: the summary, each job's bullets, the skills, the
+#   certifications, the projects, each other section. Lines the original
+#   itself writes twice are left alone.
+# * The line under the name is gone. A resume opens with the name and, under
+#   it, what the person is: "Senior Claims Analyst, Property and Casualty".
+#   There is no field for that line, so it is dropped, and because its words
+#   are usually a job title's too, the line check passes it.
+#
+# The fewest lines two parts must share, each of SAID_TWICE_WORDS words or
+# more, and the share of them the original must hold once only.
+SAID_TWICE = 4
+SAID_TWICE_LONG, SAID_TWICE_LONG_WORDS = 2, 8
+SAID_TWICE_WORDS = 2
+ONCE_ON_THE_PAGE = 0.75
+# How many lines under the name are looked at, how long a headline can be,
+# and how far down the page the name may stand.
+HEADLINE_ROWS = 3
+HEADLINE_WORDS = 14
+NAME_ROWS = 6
+_CONTACT_IN_LINE = re.compile(r"@|https?://|www\.|linkedin|github|\d{3}[\s.\-)]*\d{3,4}", re.IGNORECASE)
+_NOT_A_HEADLINE = frozenset(("resume", "curriculum vitae", "cv", "confidential", "page"))
+_PIECES = re.compile("\\s*[|,;/\\u2022\\u00b7\\u2013\\u2014]\\s*|\\s+-\\s+|\\s+at\\s+|\\s+and\\s+|\\s*&\\s*")
+
+
+def _parts(resume: Dict[str, Any]) -> List[Tuple[str, str, List[str]]]:
+    """The parts of the result that hold lines: (field, what to call it,
+    its lines)."""
+    def strings(value: Any) -> List[str]:
+        if isinstance(value, str):
+            return [_LEAD_MARK.sub("", line.strip()) for line in value.split("\n") if line.strip()]
+        return [line for _n, line in _lines_of(value)]
+
+    def listed(name: str) -> List[Dict[str, Any]]:
+        value = resume.get(name)
+        return [entry if isinstance(entry, dict) else {} for entry in (value if isinstance(value, (list, tuple)) else [])]
+
+    info = resume.get("personal_info") if isinstance(resume.get("personal_info"), dict) else {}
+    parts: List[Tuple[str, str, List[str]]] = [("personal_info.summary", "the summary", strings(info.get("summary")))]
+    for index, job in enumerate(listed("experience")):
+        parts.append((f"experience[{index}]", _job_label(job, index), strings(job.get("highlights")) + strings(job.get("description"))))
+    parts.append(("skills", "the skills", [_text(skill.get("name")) for skill in listed("skills")]))
+    parts.append(("certifications", "the certifications", [_text(cert.get("name")) for cert in listed("certifications")]))
+    lines: List[str] = []
+    for project in listed("projects"):
+        lines += [_text(project.get("name"))] + strings(project.get("description")) + strings(project.get("highlights"))
+    parts.append(("projects", "the projects", lines))
+    for index, section in enumerate(listed("other_sections")):
+        lines = []
+        for entry in section.get("entries") if isinstance(section.get("entries"), (list, tuple)) else []:
+            if isinstance(entry, dict):
+                lines += [" ".join(p for p in (_text(entry.get("title")), _text(entry.get("organization"))) if p)]
+                lines += strings(entry.get("lines"))
+        heading = _text(section.get("heading"))
+        parts.append((f"other_sections[{index}]", f"\"{heading}\"" if heading else "a section of its own", lines))
+    return [(field, label, [line for line in lines if line]) for field, label, lines in parts if any(lines)]
+
+
+def _said_twice(page: _Page, resume: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Lines the result holds under two of its parts and the original holds
+    once. One finding for each pair of parts."""
+    parts = _parts(resume)
+    joined = [" " + " ".join(_norm(line) for line in lines) + " " for _field, _label, lines in parts]
+    # A short line is the same line only as a whole line of the other part,
+    # or as one of the things a line of it lists: "Process improvement" is
+    # in many a bullet without being printed twice. A long one may also be a
+    # sentence of a paragraph.
+    wholes = [{_norm(piece) for line in lines for piece in [line] + re.split(r"[,;|•·]", line)} for _f, _l, lines in parts]
+    found: List[Dict[str, Any]] = []
+
+    def shared(a: int, b: int) -> List[str]:
+        out, seen = [], set()
+        for line in parts[a][2]:
+            key = _norm(line)
+            size = len(key.split())
+            if size < SAID_TWICE_WORDS or key in seen:
+                continue
+            if key in wholes[b] or (size >= SAID_TWICE_LONG_WORDS and f" {key} " in joined[b]):
+                seen.add(key)
+                out.append(line)
+        return out
+
+    for a in range(len(parts)):
+        for b in range(a + 1, len(parts)):
+            lines = max(shared(a, b), shared(b, a), key=len)
+            long = [line for line in lines if len(_norm(line).split()) >= SAID_TWICE_LONG_WORDS]
+            if len(lines) < SAID_TWICE and len(long) < SAID_TWICE_LONG:
+                continue
+            once = [line for line in lines if len(page.hits(line)) <= 1]
+            if len(once) < ONCE_ON_THE_PAGE * len(lines):
+                continue
+            found.append({"label": parts[a][1], "also": parts[b][1], "count": len(once),
+                          "fields": [parts[a][0], parts[b][0]], "values": once[:6]})
+    # Jobs listed a second time as lines of another section.
+    jobs = [job if isinstance(job, dict) else {} for job in (resume.get("experience") if isinstance(resume.get("experience"), (list, tuple)) else [])]
+    for at, (field, label, lines) in enumerate(parts):
+        if not field.startswith("other_sections"):
+            continue
+        again = []
+        for index, job in enumerate(jobs):
+            title, company = _norm(job.get("title")), _norm(job.get("company"))
+            if (title and company and len(page.hits(company)) <= 1
+                    and any(f" {title} " in f" {_norm(line)} " and f" {company} " in f" {_norm(line)} " for line in lines)):
+                again.append(_job_label(job, index))
+        if len(again) >= 2:
+            found.append({"label": "the jobs", "also": label, "count": len(again), "fields": ["experience", field], "values": again[:6]})
+    return found
+
+
+def _headline_dropped(page: _Page, resume: Dict[str, Any], told: Set[str]) -> List[Dict[str, Any]]:
+    """The line under the name, when no part of the result holds it. A line
+    that is only things the result prints one by one (a title a job also
+    has, a town, skills set side by side) is left alone, and so is one that
+    another finding already shows."""
+    info = resume.get("personal_info") if isinstance(resume.get("personal_info"), dict) else {}
+    hits = page.hits(_text(info.get("name")))
+    if not hits:
+        return []
+    top = page.span_rows(hits[0])[1]
+    if top >= NAME_ROWS:
+        return []
+    values = _said(resume, [])
+    whole = "  " + "  ".join(values) + "  "
+    alone = {value for value in values}
+    own: Set[str] = set()
+    for name in ("email", "phone", "location", "address", "linkedin", "github", "website"):
+        own.update(_norm(info.get(name)).split())
+    for row in range(top + 1, min(top + 1 + HEADLINE_ROWS, len(page.rows))):
+        text = page.row_text(row)
+        if page.is_heading(row) or _LEAD_MARK.match(text):
+            break
+        cells = [cell.strip() for cell in text.split("|") if _norm(cell)]
+        kept = [cell for cell in cells
+                if not _CONTACT_IN_LINE.search(cell) and not set(_norm(cell).split()) <= own
+                and _norm(cell) not in _NOT_A_HEADLINE and not any(ch.isdigit() for ch in cell)]
+        if not kept:
+            continue        # the contact line; a headline may stand under it
+        words = _norm(" ".join(kept)).split()
+        if not 2 <= len(words) <= HEADLINE_WORDS or text.rstrip().endswith((".", ":")):
+            break
+        if page.shown(row) in told:
+            break
+        if all(f" {_norm(cell)} " in whole for cell in kept):
+            break           # printed, whole, somewhere
+        pieces = [_norm(piece) for cell in kept for piece in _PIECES.split(cell) if _norm(piece)]
+        if all(piece in alone for piece in pieces):
+            break           # every piece of it is a value of its own
+        return [{"text": " | ".join(kept) if len(kept) < len(cells) else page.shown(row)}]
+    return []
+
+
+# A word on a degree's own line, or alone on the line under it, that says
+# the degree is not finished. "(Current)" under a degree's name, dropped,
+# leaves a degree that reads as held. The words that grade a claim are
+# counted over the whole page above; "current" cannot be, because every
+# resume says it of a job. Here it is looked for beside a degree only.
+_DEGREE_STATUS = ("in progress", "current", "currently", "present", "ongoing", "pursuing", "continuing", "expected",
+                  "anticipated", "incomplete", "not completed", "till date", "to date", "discontinued")
+_STILL_GOING = frozenset(("current", "currently", "present", "ongoing", "till date", "to date", "continuing"))
+STATUS_LINE_WORDS = 3
+DEGREE_LINE_WORDS = 14
+
+
+def _degree_status_dropped(page: _Page, resume: Dict[str, Any]) -> List[Dict[str, Any]]:
+    found = []
+    education = resume.get("education")
+    for index, entry in enumerate(education if isinstance(education, (list, tuple)) else []):
+        if not isinstance(entry, dict):
+            continue
+        hits = page.hits(_text(entry.get("degree")))
+        if len(hits) != 1:
+            continue
+        row = page.span_rows(hits[0])[1]
+        held = "  " + "  ".join(_said(entry, [])) + "  "
+        goes_on = _parse_date(entry.get("end_date")) == "present"
+        for near in (row, row + 1):
+            if near >= len(page.rows):
+                break
+            line = _norm(page.row_text(near))
+            # The degree's own line when it is a heading and not a sentence,
+            # and the line under it when that holds next to nothing else.
+            if len(line.split()) > (STATUS_LINE_WORDS if near > row else DEGREE_LINE_WORDS):
+                break
+            for word in _DEGREE_STATUS:
+                if f" {word} " in f" {line} " and f" {word} " not in held.replace("  ", " ") and not (goes_on and word in _STILL_GOING):
+                    found.append({"word": word, "count": 1, "lines": [page.shown(near)], "field": f"education[{index}]"})
+                    break
+    return found
+
+
+# ---------------------------------------------------------------------------
+# Jobs that stand in a table
+# ---------------------------------------------------------------------------
+# A resume whose jobs are rows of a table is read worse than any other kind,
+# and the faults are of the kind nothing above can see: a row dropped, an
+# employer moved up a row, a date cell that three rows share given to one.
+# On two real resumes of nine, all eight serious problems that no finding
+# pointed at were in the two built this way. What can be said for certain is
+# the shape, and that is said: one finding, naming the jobs that stand in a
+# table, so that whoever sends the result compares those jobs by eye.
+#
+# The tables are the reader's (``ExtractedText.tables``): a ruled table of a
+# PDF or any table of a Word file, each as the text of its rows. A job
+# stands in a table when its title and its employer are both in one table,
+# or one of them is and is two words or more: in just such a table the
+# reader gets a title or an employer wrong, and a job should not escape the
+# finding by having been misread. Two jobs at least, and not all of them in
+# one row: a table that only lays the page out (a sidebar beside the main
+# text, a frame round the page) holds every job in a single row, and reads
+# like any other resume.
+def jobs_in_tables(resume: Dict[str, Any], tables: Sequence[Sequence[str]]) -> List[Dict[str, Any]]:
+    held: List[Tuple[str, List[str]]] = []
+    for rows in tables or []:
+        texts = [_norm(row) for row in rows if _norm(row)]
+        if texts:
+            held.append((" " + " ".join(texts) + " ", [f" {text} " for text in texts]))
+    experience = resume.get("experience")
+    where, fields = [], []
+    names: List[List[str]] = []
+    total = 0
+    for index, job in enumerate(experience if isinstance(experience, (list, tuple)) else []):
+        if not isinstance(job, dict):
+            continue
+        total += 1
+        title, company = _norm(job.get("title")), _norm(job.get("company"))
+        for whole, _rows in held:
+            has_title, has_company = bool(title) and f" {title} " in whole, bool(company) and f" {company} " in whole
+            if (has_title and has_company) or (has_title and len(title.split()) >= 2) or (has_company and len(company.split()) >= 2):
+                where.append(_job_label(job, index))
+                fields.append(f"experience[{index}]")
+                names.append([f" {name} " for name, there in ((title, has_title), (company, has_company)) if there])
+                break
+    one_row = any(all(all(name in row for name in mine) for mine in names) for _whole, rows in held for row in rows)
+    if len(where) < 2 or one_row:
+        return []
+    return [{"count": len(where), "of": total, "fields": fields, "where": where}]
+
+
+def _check_signs(source: _Source, resume: Dict[str, Any], checked: List[Dict[str, Any]],
+                 missing: Sequence[Dict[str, Any]] = ()) -> Dict[str, List[Dict[str, Any]]]:
     page = _Page(source)
     status = {item["field"]: item["status"] for item in checked}
+    told = {line for entry in missing for line in [entry.get("text")] + list(entry.get("lines") or [])}
     return {
         "printed_twice": _printed_twice(page, resume),
         "made_from_own_words": _made_from_own_words(page, resume, status),
         "undated_jobs": _undated_jobs(page, resume),
         "open_ended_dates": _open_ended_dates(page, resume),
         "letters_spaced_out": _letters_spaced_out(checked),
+        "said_twice": _said_twice(page, resume),
+        "headline_dropped": _headline_dropped(page, resume, told),
     }
 
 
@@ -2575,6 +2836,27 @@ def _check_places(source: _Source, resume: Dict[str, Any], checked: List[Dict[st
     page = _Page(source)
     places = _Places(page, resume)
     status = {item["field"]: item["status"] for item in checked}
+    # Where each missing line stands: the heading over it or the job it is
+    # under. A line shown with nothing to say where it was cannot be put back.
+    # "row" and "last_row" count the lines that hold words, so that two
+    # findings are known to follow one another with nothing printed between.
+    # A line just under the name is said to be there: "before the first
+    # job" is half the page.
+    info = resume.get("personal_info") if isinstance(resume.get("personal_info"), dict) else {}
+    named = page.hits(_text(info.get("name")))
+    name_row = page.span_rows(named[0])[1] if named else None
+    for entry in missing:
+        if isinstance(entry.get("at"), int) and 0 <= entry["at"] < len(page._line_starts):
+            place = page.word_at(page._line_starts[entry["at"]])
+            if place < len(page.row_of):
+                entry["under"] = places.stands_under(place)
+                entry["row"] = page.row_of[place]
+                if (name_row is not None and name_row < NAME_ROWS and 0 < entry["row"] - name_row <= HEADLINE_ROWS
+                        and entry["under"] == "before the first job"):
+                    entry["under"] = "the name, at the top"
+                last = entry.get("last", entry["at"])
+                end = page.word_at(page._line_starts[last]) if 0 <= last < len(page._line_starts) else place
+                entry["last_row"] = page.row_of[end] if end < len(page.row_of) else entry["row"]
     return {
         "lost_from_headings": _lost_from_headings(places, resume, status, missing),
         "under_wrong_heading": (_bullets_under_the_wrong_job(places) + _projects_under_a_job(places, resume)
@@ -2656,6 +2938,14 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
               "found": "Since March 2021",    # the line of the original that says it goes on
           }],
           "letters_spaced_out": [{"field": "personal_info.name", "label": "Name", "value": "J A N E  D O E"}],
+          "said_twice": [{
+              "label": "the summary",         # one part of the result
+              "also":  "\"Key achievements\"",  # the other part that holds the same lines
+              "count": 12,                    # lines in both that the original writes once
+              "fields": ["personal_info.summary", "other_sections[0]"],
+              "values": [line, ...],          # the first few of them
+          }],
+          "headline_dropped": [{"text": line}],   # the line under the name, in no part of the result
           # A table of short cells, looked at cell by cell.
           "lost_from_tables": [{
               "count": 9,                     # cells of the table the result does not hold
@@ -2676,7 +2966,17 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
     ``search_cut_short`` counts them. Such a value is not on the page as
     written; it may still be a rewording of something that is.
 
-    ``ok`` is false when any of the fifteen lists has an entry.
+    A missing line also says where it stands: ``at`` and ``last`` (its first
+    and last line in the original, from 0), ``row`` and ``last_row`` (the
+    same, counting only lines that hold words) and ``under`` (the heading
+    over it, or the job it is under). An entry of ``limits_dropped`` found beside
+    a degree carries that degree's ``field``.
+
+    ``jobs_in_tables`` is not part of this report: it needs the tables of
+    the file, which the text does not hold. The parser adds it
+    (:func:`jobs_in_tables`).
+
+    ``ok`` is false when any of the seventeen lists has an entry.
     ``detail=True`` adds ``items``: every value with its status.
     """
     source = _Source(original_text or "")
@@ -2723,14 +3023,21 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
         told += [line for entry in place["lost_from_headings"] for line in entry.get("lines") or []]
         told += [line for entry in tables for line in entry["lines"]]
         said = {"dates_contradicted": _dates_contradicted(resume), "limits_dropped": _limits_dropped(source, resume, told)}
+        # A degree's own status word, where the count over the whole page
+        # did not already report that word.
+        shown = "  " + "  ".join(_norm(text) for text in told if text) + "  "
+        named = {entry["word"] for entry in said["limits_dropped"]}
+        said["limits_dropped"] += [entry for entry in _degree_status_dropped(_Page(source), resume)
+                                   if entry["word"] not in named and f" {_norm(entry['lines'][0])} " not in shown]
     except Exception:  # noqa: BLE001 - the same: these two must not cost the report either
         place_checked = False
         logger.warning("The check of dates and limiting words failed; the rest of the report stands", exc_info=True)
 
     signs: Dict[str, List[Dict[str, Any]]] = {"printed_twice": [], "made_from_own_words": [], "undated_jobs": [],
-                                              "open_ended_dates": [], "letters_spaced_out": []}
+                                              "open_ended_dates": [], "letters_spaced_out": [], "said_twice": [],
+                                              "headline_dropped": []}
     try:
-        signs = _check_signs(source, resume, checked)
+        signs = _check_signs(source, resume, checked, missing)
     except Exception:  # noqa: BLE001 - the same: these must not cost the report either
         place_checked = False
         logger.warning("The check for signs of a fault failed; the rest of the report stands", exc_info=True)

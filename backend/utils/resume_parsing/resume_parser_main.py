@@ -8,7 +8,7 @@ from .models.resume_schema import ResumeData, PersonalInfo
 from .processors.ocr_processor import OCRProcessor
 from .processors.markdown_processor import MarkdownProcessor
 from .processors.section_classifier_processor import SectionClassifierProcessor
-from .fidelity import check_fidelity
+from .fidelity import check_fidelity, jobs_in_tables
 from .image_reading import MAX_DISAGREEMENTS, ImageReader, read_pictures
 from .result_builder import is_empty as _is_empty, resume_from_extraction
 from .text_extraction import UnreadableFileError, extract_text
@@ -197,6 +197,12 @@ class ResumeParser:
                 # comparison above cannot see.
                 report["people_count"] = people_count if source == "ai" else None
                 report["read_notes"] = list(extracted.notes)
+                # Jobs that stand in a table of the file. The check works
+                # from the text alone and cannot see a table; the reader of
+                # the file can. One entry, or none.
+                report["jobs_in_tables"] = jobs_in_tables(resume_data.to_dict(), extracted.tables)
+                if report["jobs_in_tables"]:
+                    report["ok"] = False
                 # Who read the pages that are pictures ([] when there are
                 # none), and every word two readers disagree on. One reader
                 # alone leaves nothing to compare: its misreadings are then

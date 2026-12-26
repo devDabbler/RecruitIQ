@@ -104,7 +104,14 @@ def test_a_perfect_model_answer_comes_out_perfect(persona_id, file_name):
     score = scorer.score_document(result.to_dict(), persona)
     assert score["perfect"], score["notes"]
     assert score["invented_total"] == 0
-    assert result.fidelity["ok"] is True
+    # A resume whose jobs are rows of a table is said to be one, however
+    # well it was read: that is a fact about the file, to be looked at by
+    # eye. Nothing else may be raised.
+    in_tables = result.fidelity.pop("jobs_in_tables")
+    assert bool(in_tables) == (file_name in ("c02-pdf-table.pdf", "c09-docx-table.docx"))
+    assert result.fidelity["ok"] is not bool(in_tables)
+    assert not any(value for key, value in result.fidelity.items()
+                   if isinstance(value, list) and key not in ("read_notes", "readers"))
     assert result.fidelity["source"] == "ai"
 
 
