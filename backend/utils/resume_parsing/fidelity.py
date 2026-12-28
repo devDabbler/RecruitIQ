@@ -2510,17 +2510,68 @@ def names_with_what_stands_beside_them(original_text: str, projects: Sequence[An
     return out
 
 
-def _lost_from_tables(source: _Source, resume: Dict[str, Any], checked: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+# Labels in a table are not what the table holds. Two were counted as cells
+# the result left out, on a real resume whose schools stand in a table, with
+# nothing left out:
+#
+# * a school's grade in a cell with its label, "GPA: 3.4" after the degree.
+#   The check does not look at a school's grade anywhere else, so the cell
+#   counted as left out with the grade printed. The label, its figure, a
+#   percent sign and the scale the figure is out of are read as one;
+# * the heading of the section, written into the table's first column and
+#   broken over two lines: "Education &" in a cell with the first school,
+#   and the rest of it a cell of the second row.
+# A grade's figure: "3.4", "85", never part of a longer number such as a year.
+_GRADE_FIGURE = r"(?<![\d.,])\d{1,3}(?:[.,]\d+)?(?!\d)"
+_GRADE_OUT_OF = rf"(?:\s*%)?(?:\s*(?:/|out\s+of)\s*{_GRADE_FIGURE})?"
+_GRADE_IN_CELL = re.compile(
+    rf"\b(?:c?gpa|grade\s+point\s+average)\b\s*(?:[:=–—-]\s*)?({_GRADE_FIGURE}){_GRADE_OUT_OF}"
+    rf"|({_GRADE_FIGURE}){_GRADE_OUT_OF}\s*\bc?gpa\b",
+    re.IGNORECASE)
+# The part of the result a heading names. What stands after a heading in
+# its cell must be kept there: "Education Coordinator" cut to "Coordinator"
+# is a job title that lost a word, not the heading "Education" and a value.
+_HEADING_NAMES = {
+    "education": ("education",), "educational": ("education",), "academic": ("education",), "academics": ("education",),
+    "qualifications": ("education", "certifications"), "training": ("education", "certifications"),
+    "experience": ("experience", "military"), "employment": ("experience", "military"), "history": ("experience", "military"),
+    "skills": ("skills",), "competencies": ("skills",), "expertise": ("skills",), "technologies": ("skills",), "tools": ("skills",),
+    "certifications": ("certifications",), "certificates": ("certifications",), "licenses": ("certifications",),
+    "licences": ("certifications",), "credentials": ("certifications",),
+    "projects": ("projects",), "languages": ("languages",),
+}
+_JOINS_A_HEADING = frozenset(("&", "and"))
+
+
+def _as_number(value: Any) -> Optional[float]:
+    found = re.search(_GRADE_FIGURE, str(value if value is not None else ""))
+    try:
+        return float(found.group().replace(",", ".")) if found else None
+    except ValueError:
+        return None
+
+
+def _lost_from_tables(source: _Source, resume: Dict[str, Any], checked: List[Dict[str, Any]],
+                      read_past: Optional[Set[str]] = None) -> List[Dict[str, Any]]:
+    """The cells of the original's tables that the result left out, a table
+    to an entry. ``read_past`` is given the rows with nothing left out in
+    which a label was read past: a line of the page that is all kept, which
+    the count of a line's words would still call missing for the label's
+    sake."""
     tables = _tables(source.text)
     if not tables:
         return []
     result = _Result(checked)
     # The values a cell may be kept in: every one that is not a sentence.
     short: List[List[str]] = []
+    part_of: List[str] = []
     for item in checked:
         words = _norm(item["value"]).split()
         if words and len(words) <= TABLE_VALUE_WORDS and not _PROSE_FIELD.search(item["field"]):
             short.append(words)
+            part_of.append(re.split(r"[.\[]", item["field"], maxsplit=1)[0])
+    grades = [grade for grade in (_as_number(school.get("gpa")) for school in resume.get("education") or [] if isinstance(school, dict))
+              if grade is not None]
     by_word: Dict[str, List[int]] = {}
     for index, words in enumerate(short):
         for word in set(words):
@@ -2552,6 +2603,14 @@ def _lost_from_tables(source: _Source, resume: Dict[str, Any], checked: List[Dic
         n = _norm(cell)
         return n in _HEADER_CELLS or n in _HEADINGS or all(word in _HEADER_WORDS for word in n.split())
 
+    def less_a_grade(cell: str) -> str:
+        """The cell without a grade and its label, when the result gives a
+        school that grade. Any other grade stays, and is looked for."""
+        def cut(match: "re.Match[str]") -> str:
+            figure = _as_number(match.group(1) or match.group(2))
+            return " " if figure is not None and any(abs(figure - grade) < 1e-9 for grade in grades) else match.group(0)
+        return _GRADE_IN_CELL.sub(cut, cell) if grades else cell
+
     def kept(cell: str) -> bool:
         label = _CELL_LABEL.match(cell)
         words = _norm(cell[label.end():] if label else cell).split()
@@ -2560,6 +2619,26 @@ def _lost_from_tables(source: _Source, resume: Dict[str, Any], checked: List[Dic
         content = _content(words) or words
         return together(words) or all(result.present(content))
 
+    def after_a_heading(cell: str) -> Optional[bool]:
+        """Does the cell begin with the heading of a section, with what
+        follows kept in the part of the result that heading names? Then
+        whether the heading is unfinished, ending in "and". None if not.
+
+        What follows must be kept as it stands: two words or more in one
+        value, or a value whole."""
+        tokens = cell.split()
+        for cut in range(len(tokens) - 1, 0, -1):
+            unfinished = tokens[cut - 1].lower() in _JOINS_A_HEADING
+            heading = " ".join(tokens[:cut - 1] if unfinished else tokens[:cut])
+            names = {part for word in _norm(heading).split() for part in _HEADING_NAMES.get(word, ())}
+            if not names or not (_norm(heading) in _HEADINGS or reads_as_heading(heading)):
+                continue
+            rest = _norm(" ".join(tokens[cut:])).split()
+            if rest and any(part_of[index] in names and holds(short[index], rest) and (len(rest) >= 2 or short[index] == rest)
+                            for index in by_word.get(rest[0], ())):
+                return unfinished
+        return None
+
     found: List[Dict[str, Any]] = []
     for table in tables:
         rows = [(line, cells) for line, cells in table if not _is_table_header(line)]
@@ -2567,19 +2646,34 @@ def _lost_from_tables(source: _Source, resume: Dict[str, Any], checked: List[Dic
         figure_first = sum(1 for _line, cells in rows if is_figure(cells[0])) * 2 > len(rows)
         lost_rows: List[Dict[str, Any]] = []
         cells_in_all = cells_lost = figures_lost = 0
-        for line, cells in rows:
+        # A heading written beside the table's first row, when it ends in
+        # "and": the first cell of the second row is then the rest of it.
+        heading_goes_on = False
+        for number, (line, cells) in enumerate(rows):
             lost: List[str] = []
+            label_read_past = False
             in_one = as_one_value([cell for cell in cells if not is_label(cell)])
             for at, cell in enumerate(cells):
                 if is_label(cell):
+                    continue
+                if at == 0 and number == 1 and heading_goes_on and reads_as_heading(cell):
+                    label_read_past = True
                     continue
                 cells_in_all += 1
                 if in_one:
                     continue
                 if not is_figure(cell):
-                    if not kept(cell):
+                    bare = less_a_grade(cell)
+                    if kept(bare):
+                        label_read_past = label_read_past or bare != cell
+                        continue
+                    begun = after_a_heading(bare) if at == 0 and number == 0 else None
+                    if begun is None:
                         lost.append(cell)
                         cells_lost += 1
+                    else:
+                        heading_goes_on = begun
+                        label_read_past = True
                     continue
                 partner = at + 1 if figure_first else at - 1
                 beside = cells[partner] if 0 <= partner < len(cells) and not is_figure(cells[partner]) else ""
@@ -2593,6 +2687,8 @@ def _lost_from_tables(source: _Source, resume: Dict[str, Any], checked: List[Dic
                     figures_lost += 1
             if lost:
                 lost_rows.append({"line": line, "lost": lost})
+            elif label_read_past and read_past is not None:
+                read_past.add(line)
         if lost_rows:
             found.append({"count": cells_lost + figures_lost, "of": cells_in_all, "cells": cells_lost, "figures": figures_lost,
                           "rows": lost_rows, "lines": [row["line"] for row in lost_rows]})
@@ -3466,8 +3562,11 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
     # also listed one by one as missing lines.
     tables: List[Dict[str, Any]] = []
     try:
-        tables = _lost_from_tables(source, resume, checked)
-        in_a_table = {line for entry in tables for line in entry["lines"]}
+        read_past: Set[str] = set()
+        tables = _lost_from_tables(source, resume, checked, read_past)
+        # Nor is a row with nothing left out whose label the table check
+        # read past: its words are counted there, cell by cell.
+        in_a_table = {line for entry in tables for line in entry["lines"]} | read_past
         missing = [entry for entry in missing if not any(line in in_a_table for line in entry.get("lines") or [entry.get("text")])]
     except Exception:  # noqa: BLE001 - a fault in the newer checks must not cost the report
         place_checked = False
