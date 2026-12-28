@@ -53,10 +53,22 @@ def test_the_answer_and_the_sketch_give_a_school_its_lines_and_agree_on_where():
 def test_the_instructions_ask_for_the_lines_under_a_school():
     prompt = create_extraction_prompt("Ngozi Aldermaston")
     rule = next(line for line in prompt.split("\n") if line.startswith("7. Education:"))
-    assert 'goes in that school\'s "lines"' in rule and "one entry each, as written" in rule
-    # Courses under a degree used to come out as skills, and a certificate
-    # listed with the degrees must stay an entry of its own.
-    assert 'never in "skills"' in rule and "school, degree or certificate of its own" in rule
+    assert 'goes in that school\'s "lines"' in rule and rule.endswith("one entry each, as written.")
+    # A certificate listed with the degrees must stay an entry of its own,
+    # and what follows the last school is not the school's.
+    assert "school, degree or certificate of its own" in rule
+    assert "written directly under a school, before the next school or heading" in rule
+
+
+def test_the_instructions_do_not_say_where_the_lines_must_not_go():
+    """The sentence first ended: never in "skills". It was meant for courses
+    listed under a degree. On a real resume with its schools last and loose
+    pieces after them, the model then gave no skills at all and dropped what
+    followed the school, on three reads of five; without those words, on
+    none of six. A word about where something must not go reaches further
+    than the thing it was written for."""
+    rule = next(line for line in create_extraction_prompt("Ngozi Aldermaston").split("\n") if line.startswith("7. Education:"))
+    assert "skills" not in rule
 
 
 # ------------------------------------------------------------- they reach the result --

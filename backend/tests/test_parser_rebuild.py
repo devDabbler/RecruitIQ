@@ -252,7 +252,7 @@ def test_prompt_asks_for_a_copy_and_carries_no_schema():
     # were added, to 8500 with the rule that the summary is copied whole, and
     # to 8800 with the notes beside a job, a school's town and the words for
     # how well a skill is known (500 letters, after saying them in fewer),
-    # and to 9100 with the lines under a school (260 letters: one sentence
+    # and to 9100 with the lines under a school (295 letters: one sentence
     # in rule 7 and a key in the sketch). Nothing else was cut to make room
     # for it: that would have been a second change of wording in one trial.
     assert len(prompt) < 9100
