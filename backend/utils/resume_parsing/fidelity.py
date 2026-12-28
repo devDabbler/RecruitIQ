@@ -2405,6 +2405,42 @@ def headings_over_skill_cells(original_text: str, names: Sequence[str]) -> Dict[
     return found
 
 
+CAMPUS_WORDS = 3
+
+
+def names_that_run_on(original_text: str, schools: Sequence[Any]) -> Dict[int, str]:
+    """Schools whose name the page breaks over two lines, each with its
+    whole name: "University of Harlan Valley" with the town "Eastgate" is
+    "University of Harlan Valley Eastgate" where the page has "Eastgate"
+    alone on the line under the name. By the school's place in ``schools``.
+
+    The instructions say such a line is the end of the school's name. A
+    model does it on some reads and not on others, and files the line as
+    the school's town instead: one made-up file came back that way on one
+    read in three, and on four of four once a sentence was added to the
+    same rule. Here nothing is left to chance. The line must be the very
+    next one, hold the town the result gives and nothing else, and be a
+    place of a few words with no comma, no figure and so no state, country
+    or postcode after it. A town beside the school, a town with its state,
+    and a town the model read elsewhere on the page stay the town.
+    """
+    lines = [_LEAD_MARK.sub("", raw.strip()) for raw in (original_text or "").split("\n")]
+    cells = [{_norm(cell) for cell in _CELL_SPLIT.split(line)} - {""} for line in lines]
+    out: Dict[int, str] = {}
+    for index, school in enumerate(schools):
+        if not isinstance(school, dict):
+            continue
+        name, town = _text(school.get("institution")), _text(school.get("location"))
+        words = _norm(town).split()
+        if not _norm(name) or not 1 <= len(words) <= CAMPUS_WORDS or re.search(r"[\d,;:|/()]", town):
+            continue
+        for at in range(len(lines) - 1):
+            if _norm(name) in cells[at] and _norm(lines[at + 1]) == _norm(town):
+                out[index] = f"{name} {town}"
+                break
+    return out
+
+
 HEADING_CELLS = 3
 
 

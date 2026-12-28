@@ -14,7 +14,8 @@ import re
 from typing import Any, Dict, Iterable, List, Optional
 
 from .fidelity import (
-    figures_beside_skills, headings_over_skill_cells, military_jobs_among_the_jobs, names_with_what_stands_beside_them,
+    figures_beside_skills, headings_over_skill_cells, military_jobs_among_the_jobs, names_that_run_on,
+    names_with_what_stands_beside_them,
 )
 from .models.resume_schema import (
     Certification, Education, Experience, Language, Military, OtherEntry, OtherSection,
@@ -173,6 +174,21 @@ def _education(raw: Dict[str, Any], text: str = "") -> Education:
         # A line to a line. The check looks each of them up on its own.
         description="\n".join(_school_lines(raw)) or None,
     )
+
+
+def _whole_school_names(schools: List[Education], text: str) -> List[Education]:
+    """Give a school the end of its name back where the page broke the name
+    over two lines and the model filed the second as the school's town."""
+    if not text or not schools:
+        return schools
+    try:
+        whole = names_that_run_on(text, [{"institution": school.institution, "location": school.location} for school in schools])
+        for index, name in whole.items():
+            schools[index].institution = name
+            schools[index].location = None
+    except Exception as exc:  # noqa: BLE001 - the schools as the model gave them are still the schools
+        logger.warning("Could not look for a school's name that runs on: %s", exc)
+    return schools
 
 
 def _certifications(data: Dict[str, Any], text: str = "") -> List[Certification]:
@@ -481,7 +497,7 @@ def resume_from_extraction(data: Dict[str, Any], text: str) -> ResumeData:
             # their headline (and its industry signal in the search embedding).
             summary=_text(personal.get("summary")),
         ),
-        education=_each(data.get("education"), lambda entry: _education(entry, text), "education"),
+        education=_whole_school_names(_each(data.get("education"), lambda entry: _education(entry, text), "education"), text),
         experience=_each(data.get("experience"), lambda entry: _experience(entry, text), "experience"),
         skills=_skills(data, text),
         projects=_projects(data, text),
