@@ -14,6 +14,9 @@ a resume puts over its skills. Both can go wrong without any score moving:
   work) is dropped. When its bullets say again what the jobs say, the
   fidelity check used to pass the result anyway, because every word of the
   dropped bullets was somewhere in the job bullets.
+* What a resume writes under a school (a thesis, the courses taken, an
+  honour) is dropped, or its courses come out as skills. No file of the
+  corpus has such a line.
 
 Each case here is a plain-text resume in ``evals/wording`` and a set of checks
 on the parse. Nobody in them is real: emails use example.com, phones use the
@@ -219,6 +222,55 @@ def check_w04(resume: Dict[str, Any]) -> List[str]:
     return problems
 
 
+W05_FIRST_SCHOOL = [
+    "Thesis: nitrate run-off in the upper Neuse catchment",
+    "Relevant coursework: Hydrology, Analytical Chemistry, Field Sampling Methods",
+    "Course representative for two years",
+]
+W05_SECOND_SCHOOL = ["Graduated with honors"]
+W05_COURSES = ["Hydrology", "Analytical Chemistry", "Field Sampling Methods"]
+W05_SKILLS = ["Membrane filtration", "Ion chromatography", "LIMS", "Excel"]
+W05_JOB_BULLETS = [
+    ["Run the daily coliform and turbidity tests for 14 treatment works", "Trained 5 new technicians on the sampling manual"],
+    ["Logged 220 samples a week into the laboratory system", "Cut repeat tests by a fifth with a pre-check of sample labels"],
+]
+
+
+def _school_lines(school: Dict[str, Any]) -> List[str]:
+    return [line.strip() for line in str(school.get("description") or "").split("\n") if line.strip()]
+
+
+def check_w05(resume: Dict[str, Any]) -> List[str]:
+    problems: List[str] = []
+    schools = {str(s.get("institution") or ""): s for s in resume.get("education") or [] if isinstance(s, dict)}
+    for name, wanted in (("Cape Lookout State University", W05_FIRST_SCHOOL), ("Falls Lake Community College", W05_SECOND_SCHOOL)):
+        if name not in schools:
+            problems.append(f"{name} is not among the schools: {sorted(schools)}")
+        elif _school_lines(schools[name]) != wanted:
+            problems.append(f"under {name} the result holds {_school_lines(schools[name])}, expected the resume's {len(wanted)} lines as written")
+    # The certificate listed with the degrees is an entry of its own. It is
+    # not a line of the school written above it.
+    held_whole = [s.get("degree") for s in schools.values()] + [c.get("name") for c in resume.get("certifications") or [] if isinstance(c, dict)]
+    if "Certificate in Laboratory Safety" not in held_whole:
+        problems.append(f"'Certificate in Laboratory Safety' is not an entry of its own: {held_whole}")
+    swallowed = [name for name, school in schools.items() if any("Laboratory Safety" in line for line in _school_lines(school))]
+    if swallowed:
+        problems.append(f"the certificate was filed as a line under {swallowed}")
+    # Courses taken are not skills, and the skills stay skills.
+    names = [s.get("name") for s in resume.get("skills") or [] if isinstance(s, dict)]
+    as_skills = [course for course in W05_COURSES if course in names]
+    if as_skills:
+        problems.append(f"courses under a degree were filed as skills: {as_skills}")
+    missing = [skill for skill in W05_SKILLS if skill not in names]
+    if missing:
+        problems.append(f"skills missing: {missing}")
+    # Nothing may be moved out of the work experience to make room.
+    found = [(job.get("company"), job.get("highlights") or job.get("responsibilities") or []) for job in resume.get("experience") or []]
+    if found != [("Neuse Valley Water", W05_JOB_BULLETS[0]), ("Haw River Utilities", W05_JOB_BULLETS[1])]:
+        problems.append(f"work experience is {[(c, len(b)) for c, b in found]}, expected two jobs with 2 bullets each as written")
+    return problems
+
+
 CASES: List[Dict[str, Any]] = [
     {
         "id": "w01",
@@ -354,6 +406,35 @@ CASES: List[Dict[str, Any]] = [
             # The model's own answer about placement is wrong here on purpose:
             # where a section stands is read from the page.
             "other_sections": [{"heading": "CORE COMPETENCIES", "above_experience": False, "entries": [{"lines": W04_COMPETENCIES}]}],
+        },
+    },
+    {
+        "id": "w05",
+        "file": "w05-lines-under-a-school.txt",
+        "about": "lines written under two schools, courses among them; a certificate listed with the degrees",
+        "check": check_w05,
+        "faithful": {
+            "personal_info": {
+                "name": "Ngozi Aldermaston", "email": "ngozi.aldermaston@example.com", "phone": "(919) 555-0142",
+                "location": "Raleigh, NC", "linkedin": "linkedin.com/in/ngozi-aldermaston-example",
+                "summary": "Laboratory technician with six years in water testing for two utilities.",
+            },
+            "experience": [
+                {"title": "Senior Laboratory Technician", "company": "Neuse Valley Water", "location": "Raleigh, NC",
+                 "start_date": "Apr 2021", "end_date": "Present", "responsibilities": W05_JOB_BULLETS[0]},
+                {"title": "Laboratory Technician", "company": "Haw River Utilities", "location": "Durham, NC",
+                 "start_date": "Sep 2018", "end_date": "Mar 2021", "responsibilities": W05_JOB_BULLETS[1]},
+            ],
+            "education": [
+                {"institution": "Cape Lookout State University", "degree": "BS", "field_of_study": "Environmental Science",
+                 "start_date": "2014", "end_date": "2018", "location": "Wilmington, NC", "lines": W05_FIRST_SCHOOL},
+                {"institution": "Falls Lake Community College", "degree": "Associate of Science", "field_of_study": None,
+                 "start_date": "2012", "end_date": "2014", "location": "Raleigh, NC", "lines": W05_SECOND_SCHOOL},
+                {"institution": "Eno River Technical Institute", "degree": "Certificate in Laboratory Safety",
+                 "field_of_study": None, "end_date": "2019", "lines": []},
+            ],
+            "skills": [{"name": name, "group": None} for name in W05_SKILLS],
+            "certifications": [], "projects": [], "languages": [], "military": [],
         },
     },
 ]

@@ -112,6 +112,23 @@ class EducationAnswer(_TextFields):
     end_date: Optional[str] = None
     gpa: Optional[str] = None
     location: Optional[str] = None
+    # What the resume writes under the school: a thesis, the courses taken,
+    # an honour, when the course ends. With nowhere to put them the model
+    # left them out on every read, and a key it wrote on its own was thrown
+    # away with every other key this class does not have. Last here and
+    # last in the sketch the model is shown (OUTPUT_SHAPE).
+    lines: List[str] = Field(default_factory=list)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _other_names(cls, value: Any) -> Any:
+        """A model reaches for the name it would use for these. Keep what it
+        wrote under one instead of ignoring an unknown key."""
+        if isinstance(value, dict) and value.get("lines") in (None, "", []):
+            for other in ("details", "description", "notes", "coursework", "honors", "highlights", "bullets"):
+                if value.get(other) not in (None, "", []):
+                    return {**value, "lines": value[other]}
+        return value
 
 
 class SkillAnswer(_TextFields):
