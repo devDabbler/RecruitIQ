@@ -13,7 +13,9 @@ import logging
 import re
 from typing import Any, Dict, Iterable, List, Optional
 
-from .fidelity import figures_beside_skills, headings_over_skill_cells, military_jobs_among_the_jobs
+from .fidelity import (
+    figures_beside_skills, headings_over_skill_cells, military_jobs_among_the_jobs, names_with_what_stands_beside_them,
+)
 from .models.resume_schema import (
     Certification, Education, Experience, Language, Military, OtherEntry, OtherSection,
     PersonalInfo, Project, ResumeData, Skill,
@@ -170,7 +172,27 @@ def _certifications(data: Dict[str, Any], text: str = "") -> List[Certification]
     return out
 
 
-def _projects(data: Dict[str, Any]) -> List[Project]:
+def _projects(data: Dict[str, Any], text: str = "") -> List[Project]:
+    """The projects, each with what its heading line writes beside its name.
+
+    A town set against the right margin of a project's heading has no field
+    to go in, and a model leaves it out. It is read from the page here and
+    kept with the name, as a job's and a school's town are kept in theirs.
+    """
+    out = _projects_as_given(data)
+    if not text:
+        return out
+    try:
+        beside = names_with_what_stands_beside_them(text, [project.model_dump() for project in out])
+        for index, name in beside.items():
+            out[index].name = name
+    except Exception as exc:  # noqa: BLE001 - the projects as the model gave them are still the projects
+        logger.warning("Could not read what stands beside a project's name: %s", exc)
+        return _projects_as_given(data)
+    return out
+
+
+def _projects_as_given(data: Dict[str, Any]) -> List[Project]:
     out: List[Project] = []
     for project in data.get("projects") or []:
         if isinstance(project, str):
@@ -430,7 +452,7 @@ def resume_from_extraction(data: Dict[str, Any], text: str) -> ResumeData:
         education=_each(data.get("education"), lambda entry: _education(entry, text), "education"),
         experience=_each(data.get("experience"), lambda entry: _experience(entry, text), "experience"),
         skills=_skills(data, text),
-        projects=_projects(data),
+        projects=_projects(data, text),
         certifications=_certifications(data, text),
         languages=languages,
         military=_each(data.get("military"), lambda m: Military(**m), "military"),
