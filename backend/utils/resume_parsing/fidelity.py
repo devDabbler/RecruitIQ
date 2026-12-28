@@ -288,6 +288,7 @@ class _Source:
         self.search_left = float(SEARCH_MS)
         self.cut_short = 0
         self._joined: Optional[str] = None
+        self._figures: Optional[Set[float]] = None
         self.date_mentions = _date_mentions(self.text)
 
     def find(self, value: Any) -> List[int]:
@@ -314,6 +315,15 @@ class _Source:
             if any(abs(pos - a) <= DATE_WINDOW for a in anchors):
                 return True
         return False
+
+    @property
+    def figures(self) -> Set[float]:
+        """Every figure the page writes that could be a grade, as a number:
+        "3.70" and "3,7" are 3.7. Never digits out of a longer number."""
+        if self._figures is None:
+            self._figures = {number for number in (_as_number(found) for found in re.findall(_GRADE_FIGURE, self.text))
+                             if number is not None}
+        return self._figures
 
     def has(self, value: str) -> bool:
         n = _norm(value)
@@ -668,6 +678,9 @@ def _items(resume: Dict[str, Any]) -> List[Dict[str, Any]]:
         add(f"{base}.location", "text", edu.get("location"), f"School location ({where})")
         add(f"{base}.start_date", "date", edu.get("start_date"), f"Education start ({where})")
         add(f"{base}.end_date", "date", edu.get("end_date"), f"Education end ({where})")
+        # The one thing said about a school that was never looked up: a
+        # grade misread or made up passed with nothing to say so.
+        add(f"{base}.gpa", "grade", edu.get("gpa"), f"Grade ({where})")
         # What the resume writes under a school: when the course ends, the
         # courses taken, an honour. These were not looked up at all, so a
         # line kept there was still called missing and a made-up one would
@@ -811,6 +824,15 @@ def _check_item(item: Dict[str, Any], source: _Source) -> Dict[str, Any]:
                 result["status"] = "misplaced"
         return result
 
+    if kind == "grade":
+        # Held as a number, so looked up as one: "3.70/4.0" on the page is
+        # 3.7 and "85%" is 85.0. A grade held as it is written is looked up
+        # as written first.
+        number = _as_number(value)
+        on_the_page = source.has(value) or (number is not None and number in source.figures
+                                            and not re.search(r"[^\W\d_]", value))
+        result["status"] = "ok" if on_the_page else "not_found"
+        return result
     if kind == "skill" and not source.has(value) and _skill_with_its_cells(value, source):
         result["status"] = "ok"
         return result
@@ -2515,9 +2537,10 @@ def names_with_what_stands_beside_them(original_text: str, projects: Sequence[An
 # nothing left out:
 #
 # * a school's grade in a cell with its label, "GPA: 3.4" after the degree.
-#   The check does not look at a school's grade anywhere else, so the cell
-#   counted as left out with the grade printed. The label, its figure, a
-#   percent sign and the scale the figure is out of are read as one;
+#   A cell is looked for by its words and a grade is held as a number, so
+#   the cell counted as left out with the grade printed. The label, its
+#   figure, a percent sign and the scale the figure is out of are read as
+#   one;
 # * the heading of the section, written into the table's first column and
 #   broken over two lines: "Education &" in a cell with the first school,
 #   and the rest of it a cell of the second row.
