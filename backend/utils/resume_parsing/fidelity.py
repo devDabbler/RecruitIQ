@@ -668,6 +668,13 @@ def _items(resume: Dict[str, Any]) -> List[Dict[str, Any]]:
         add(f"{base}.location", "text", edu.get("location"), f"School location ({where})")
         add(f"{base}.start_date", "date", edu.get("start_date"), f"Education start ({where})")
         add(f"{base}.end_date", "date", edu.get("end_date"), f"Education end ({where})")
+        # What the resume writes under a school: when the course ends, the
+        # courses taken, an honour. These were not looked up at all, so a
+        # line kept there was still called missing and a made-up one would
+        # have passed. Each line is looked up on its own. They share one
+        # field, because the description is one text, a line to a line.
+        for line in _text(edu.get("description")).split("\n"):
+            add(f"{base}.description", "bullet", line, f"Line under school ({where})")
 
     for i, cert in enumerate(resume.get("certifications") or []):
         if not isinstance(cert, dict):
@@ -1904,7 +1911,64 @@ def _values_from_elsewhere(places: _Places, resume: Dict[str, Any], status: Dict
         if not any(top <= last + TOWN_LINES and bottom >= first - TOWN_LINES for top, bottom in rows for first, last in named):
             report("School location", town, f"education[{index}].location",
                    _text(entry.get("institution")) or _text(entry.get("degree")))
+
+    for index, line, under in _lines_under_another_school(page, education):
+        entry = education[index]
+        report("Line under school", line, f"education[{index}].description",
+               " at ".join(part for part in (_text(entry.get("degree")), _text(entry.get("institution"))) if part))
+        # The line that does say it is the line itself. What tells a person
+        # where it belongs is the entry it stands under.
+        found[-1]["under"] = under
     return _grouped(found, ("label", "value"), ("fields", "where"))
+
+
+def _lines_under_another_school(page: _Page, education: List[Dict[str, Any]]) -> List[Tuple[int, str, str]]:
+    """Lines a school is given that stand, in the original, under another
+    school of the result: (the school's place in ``education``, the line,
+    the original's own line for the entry it stands under).
+
+    A line is under the entry whose own line is the nearest above it. An
+    entry's own lines are its degree's and its school's. Two degrees at one
+    school may each write the school, so a school's name on the line of
+    another entry's degree is that entry's line and not this one's. A line
+    written under both schools is each one's own. A line above every entry,
+    and an entry the page does not name as the result does, are not judged:
+    there is nothing to go by, and a name that is not on the page is flagged
+    itself.
+    """
+    def rows_of(value: Any) -> Set[int]:
+        rows: Set[int] = set()
+        for hit in page.hits(_text(value)):
+            first, last = page.span_rows(hit)
+            rows.update(range(first, last + 1))
+        return rows
+
+    degrees = [rows_of(entry.get("degree")) for entry in education]
+    heads: List[Set[int]] = []
+    for index, entry in enumerate(education):
+        of_others: Set[int] = set().union(*(rows for other, rows in enumerate(degrees) if other != index))
+        heads.append(degrees[index] | (rows_of(entry.get("institution")) - of_others))
+
+    def owners(row: int) -> Tuple[int, Set[int]]:
+        nearest, who = -1, set()
+        for index, rows in enumerate(heads):
+            above = max((own for own in rows if own <= row), default=-1)
+            if above > nearest:
+                nearest, who = above, {index}
+            elif above == nearest and above >= 0:
+                who.add(index)
+        return nearest, who
+
+    found: List[Tuple[int, str, str]] = []
+    for index, entry in enumerate(education):
+        if not heads[index]:
+            continue
+        for line in _text(entry.get("description")).split("\n"):
+            under = [owners(page.span_rows(hit)[0]) for hit in page.hits(line.strip())]
+            stands = [head for head, who in under if who]
+            if stands and not any(index in who for _head, who in under):
+                found.append((index, line.strip(), page.shown(stands[0])))
+    return found
 
 
 _BESIDE_WORDS = 4
@@ -2339,6 +2403,75 @@ def headings_over_skill_cells(original_text: str, names: Sequence[str]) -> Dict[
                             side[index] = ", ".join(dict.fromkeys(heads[i].strip() for i in places))
         found.update(after if len(after) >= len(before) else before)
     return found
+
+
+HEADING_CELLS = 3
+
+
+_WHEN_WORDS = re.compile(rf"\b(?:{_MONTH_NAME}|spring|summer|fall|autumn|winter|to|through|until|till|since|from)\b\.?", re.IGNORECASE)
+
+
+def _says_when(cell: str) -> bool:
+    """A cell that says when: it holds a year ("Mar 2021 - Present", "Team
+    lead, 2021"), or nothing but months, seasons and words for now ("Jan -
+    Jun", "Present"). The first cut looked for whole dates only, and on a
+    real resume took "Jan - Jun" with one year after it for a place."""
+    if _YEAR_RE.search(cell):
+        return True
+    rest = _WHEN_WORDS.sub(" ", _PRESENT_RE.sub(" ", cell))
+    return bool(_norm(cell)) and not re.search(r"[^\W\d_]", rest)
+
+
+def names_with_what_stands_beside_them(original_text: str, projects: Sequence[Any]) -> Dict[int, str]:
+    """Projects whose heading line writes something beside the name that the
+    project does not hold, each with that put after its name: "Towpath
+    Levels Archive" becomes "Towpath Levels Archive, Carlow, MN" where the
+    page has "Towpath Levels Archive | Carlow, MN". By the project's place
+    in ``projects``.
+
+    The reader writes " | " where the page leaves a wide gap, which is how a
+    town set against the right margin reaches the text. A model is told
+    that the bar is part of no value and has no place to put a project's
+    town, so it drops the town. A job and a school have a field for theirs
+    and keep it. The name is asked for as "the whole heading line", so the
+    piece goes with it, joined by a comma and in the order of the line.
+
+    Only where nothing is left to chance: the line has two or three cells,
+    one of them is exactly the name, and the others neither say when (dates
+    have their own fields) nor are another project's name (two projects
+    side by side) nor words the project already holds. A row of a table is
+    left as it is.
+    """
+    text = original_text or ""
+    if " | " not in text:
+        return {}
+    in_a_table = {shown for table in _tables(text) for shown, _cells in table}
+    rows: List[List[str]] = []
+    for raw in text.split("\n"):
+        shown = _LEAD_MARK.sub("", raw.strip())
+        cells = [cell.strip() for cell in _CELL_SPLIT.split(shown)]
+        cells = [cell for cell in cells if _norm(cell)]
+        if 2 <= len(cells) <= HEADING_CELLS and shown not in in_a_table:
+            rows.append(cells)
+    names = [_norm(_text(project.get("name"))) if isinstance(project, dict) else "" for project in projects]
+    out: Dict[int, str] = {}
+    for index, name in enumerate(names):
+        if not name:
+            continue
+        others = {other for at, other in enumerate(names) if at != index and other}
+        held = [f" {said} " for said in _said(projects[index], [])]
+        for cells in rows:
+            keys = [_norm(cell) for cell in cells]
+            if keys.count(name) != 1:
+                continue
+            beside = [(cell, key) for cell, key in zip(cells, keys) if key != name]
+            if not any(key in others for _cell, key in beside):
+                new = {key for cell, key in beside if not _says_when(cell) and not any(f" {key} " in said for said in held)}
+                if new:
+                    out[index] = ", ".join(_text(projects[index].get("name")) if key == name else cell.strip(" ,;")
+                                           for cell, key in zip(cells, keys) if key == name or key in new)
+            break
+    return out
 
 
 def _lost_from_tables(source: _Source, resume: Dict[str, Any], checked: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -3174,12 +3307,15 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
               "values": [text, ...],          # the bullets, or the names of the projects
           }],
           "taken_from_elsewhere": [{
-              "label": "Job location",        # or "Job title", "Employer", "Certification issuer", "School"
+              "label": "Job location",        # or "Job title", "Employer", "Certification issuer", "School",
+                                              # "School location", "Note beside job", "Line under school"
               "value": "Wichita, KS",
               "found": line,                  # a line of the original that does say it
               "count": 6,
               "fields": [field, ...],         # "experience[0].location", "certifications[1].issuer", ...
               "where":  [entry, ...],         # the job, certification or degree it was given to
+              "under": line,                  # "Line under school" only: the original's own line for the
+                                              # entry the line stands under
           }],
           # What the result says against itself, and what it says more
           # firmly than the original.
