@@ -14,8 +14,8 @@ import re
 from typing import Any, Dict, Iterable, List, Optional
 
 from .fidelity import (
-    figures_beside_skills, headings_over_skill_cells, military_jobs_among_the_jobs, names_that_run_on,
-    names_with_what_stands_beside_them,
+    certificates_with_what_stands_after_them, figures_beside_skills, headings_over_lists, headings_over_skill_cells,
+    military_jobs_among_the_jobs, names_that_run_on, names_with_what_stands_beside_them,
 )
 from .models.resume_schema import (
     Certification, Education, Experience, Language, Military, OtherEntry, OtherSection,
@@ -217,6 +217,14 @@ def _certifications(data: Dict[str, Any], text: str = "") -> List[Certification]
             for cert in edu.get("certifications") or []:
                 if isinstance(cert, str):
                     add(cert)
+    if text and out:
+        # "(trained)" after a certificate's name says what kind of claim it
+        # is, and a model asked for the name leaves the brackets out.
+        try:
+            for index, name in certificates_with_what_stands_after_them(text, [cert.model_dump() for cert in out]).items():
+                out[index].name = name
+        except Exception as exc:  # noqa: BLE001 - the certificates as the model gave them are still the certificates
+            logger.warning("Could not read what stands after a certificate's name: %s", exc)
     return out
 
 
@@ -363,6 +371,13 @@ def _other_sections(data: Dict[str, Any], text: str = "") -> List[OtherSection]:
             if entry.title or entry.organization or entry.lines or entry.start_date or entry.end_date:
                 entries.append(entry)
         heading = _text(section.get("heading")).rstrip(":").strip()
+        if entries and text:
+            # A heading in the model's own words, for a list the page heads
+            # with a sentence: the sentence is the heading.
+            try:
+                heading = headings_over_lists(text, [{"heading": heading, "entries": [entry.model_dump() for entry in entries]}]).get(0, heading)
+            except Exception as exc:  # noqa: BLE001 - the heading as the model gave it is still a heading
+                logger.warning("Could not look for the line over a section's list: %s", exc)
         if entries or heading:
             above = _stands_above_experience(heading, text, bool(section.get("above_experience")))
             out.append(OtherSection(heading=heading, above_experience=above, entries=entries))
