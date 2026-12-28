@@ -219,7 +219,9 @@ _HEADING_NOUNS = frozenset((
     "publications languages references volunteering leadership contact declaration synopsis introduction "
     "biography credentials specialties specialities tools technologies capabilities proficiencies affiliations "
     "memberships courses coursework responsibilities duties details information statement hobbies research "
-    "teaching presentations patents deliverables environment"
+    "teaching presentations patents deliverables environment "
+    # "Trainings and certificates" over a list of courses was called a missing line.
+    "trainings seminars workshops conferences accreditations competences"
 ).split())
 _HEADING_MODIFIERS = frozenset((
     "career professional key core selected technical personal executive relevant additional other major notable "
@@ -254,6 +256,46 @@ def _is_table_header(line: str) -> bool:
     cells = [c for c in cells if c]
     return len(cells) >= 2 and all(c in _HEADER_CELLS or c in _HEADINGS or all(word in _HEADER_WORDS for word in c.split())
                                    for c in cells)
+
+
+# Column headings that name what a table is about, which no list of them can
+# hold: "Business Area | Description" over a table of skills, "Project
+# Summary | Role / Responsibilities" over the projects. Both were called
+# missing lines on a real resume. Each cell is a few words with no figure
+# and has a word that headings are made of, with one other word at most;
+# and the row stands right under the heading of a section, or is that same
+# row written again where the table runs on to the next page. A job's line
+# under "Experience" has an employer in it, which is no heading's word.
+_COLUMN_WORDS = (_HEADER_WORDS | _HEADING_NOUNS) - _STOPWORDS - frozenset(("no",))
+COLUMN_CELL_WORDS = 4
+
+
+def _reads_as_column_headings(line: str) -> bool:
+    if "|" not in line or re.search(r"\d", line):
+        return False
+    cells = [cell for cell in (_norm(part) for part in line.split("|")) if cell]
+    if len(cells) < 2:
+        return False
+    for cell in cells:
+        words = cell.split()
+        other = [word for word in words if word not in _COLUMN_WORDS and word not in _HEADING_MODIFIERS and word not in _STOPWORDS]
+        if len(words) > COLUMN_CELL_WORDS or len(other) > 1 or not any(word in _COLUMN_WORDS for word in words):
+            return False
+    return True
+
+
+def _rows_of_column_headings(lines: Sequence[str]) -> Set[str]:
+    """The rows of column headings of a text, as ``_norm`` writes them."""
+    found: Set[str] = set()
+    before = ""
+    for raw in lines:
+        line = raw.strip()
+        if not line:
+            continue
+        if _reads_as_column_headings(line) and (_norm(before) in _HEADINGS or reads_as_heading(before)):
+            found.add(_norm(line))
+        before = line
+    return found
 
 
 def _norm(value: Any) -> str:
@@ -1027,6 +1069,7 @@ def _missing_lines(source: _Source, items: List[Dict[str, Any]], resume: Optiona
     _every_word(resume or {}, result.words)
     blob = result.blob
     lines = source.text.split("\n")
+    column_headings = _rows_of_column_headings(lines)
     found_missing: List[Dict[str, Any]] = []
     for at, raw in enumerate(lines):
         line = raw.strip()
@@ -1050,7 +1093,7 @@ def _missing_lines(source: _Source, items: List[Dict[str, Any]], resume: Optiona
         if f" {n} " in blob:
             continue
         if not kind:
-            kind = "page" if _PAGE_LINE.match(line) else "heading" if reads_as_heading(line) else ""
+            kind = "page" if _PAGE_LINE.match(line) else "heading" if reads_as_heading(line) or n in column_headings else ""
         content = _content(tokens) or tokens
         solid = result.solid(content)
         found = [word in result.alone or held for word, held in zip(content, solid)]
@@ -1796,6 +1839,23 @@ def _written_once_above(places: _Places, index: int, name: str, hit: Tuple[int, 
     return all(_norm(places.jobs[i].get(name)) == _norm(places.jobs[index].get(name)) for i in between)
 
 
+# A label over a group: "Harbourline ACE certification (claims core
+# systems):" with three certificates listed under it. The three were given
+# the issuer the label names, and that was reported as an issuer taken from
+# another entry, because the label had been kept as a certificate as well.
+# A line that ends in a colon speaks for the lines under it, as far as the
+# next such line or the next heading, and no further than GROUP_ROWS lines.
+GROUP_ROWS = 12
+
+
+def _labels_a_group(page: _Page, label: int, row: int) -> bool:
+    """Does line ``label`` end in a colon and stand over line ``row``, with
+    no heading and no other such label between them?"""
+    if not 0 < row - label <= GROUP_ROWS or not page.row_text(label).rstrip().endswith(":"):
+        return False
+    return not any(page.is_heading(between) or page.row_text(between).rstrip().endswith(":") for between in range(label + 1, row))
+
+
 def _issuer_beside(page: _Page, named: Tuple[int, int], issued: Tuple[int, int], others: Set[int]) -> bool:
     """Is an issuer written beside this certification? ``others`` are the
     lines that hold the names of other certifications."""
@@ -1803,6 +1863,8 @@ def _issuer_beside(page: _Page, named: Tuple[int, int], issued: Tuple[int, int],
     top, bottom = page.span_rows(issued)
     if top <= last and bottom >= first:
         return True         # on the certification's own line
+    if bottom < first and _labels_a_group(page, bottom, first):
+        return True         # in the label over the group this one is listed in
     if any(row in others for row in range(top, bottom + 1)):
         return False        # on the line of another certification
     between = range(last + 1, top) if top > last else range(bottom + 1, first)
@@ -2529,6 +2591,102 @@ def names_with_what_stands_beside_them(original_text: str, projects: Sequence[An
                     out[index] = ", ".join(_text(projects[index].get("name")) if key == name else cell.strip(" ,;")
                                            for cell, key in zip(cells, keys) if key == name or key in new)
             break
+    return out
+
+
+# Two more things a model leaves out or makes up where the page settles it,
+# seen together on a real resume.
+#
+# A list under a sentence that ends in a colon ("During the study of
+# statistics completed among other classes:") has no heading of its own. A
+# model makes a section of the list and gives it a heading in its own words,
+# "Coursework", which the page does not write, and leaves the sentence out:
+# two things to look at for one list. The sentence is the list's heading.
+#
+# A word in brackets after a certificate's name ("Scrum Foundations
+# (trained)", "Green Belt (certified)") says what kind of claim it is. The
+# name is asked for and the brackets are dropped.
+HEADING_OVER_WORDS = 14
+AFTER_A_NAME_WORDS = 6
+_AFTER_A_NAME = re.compile(r"^(?P<name>.*?\S)\s*\((?P<said>[^()]{1,60})\)\s*[:.;,]?$")
+
+
+def headings_over_lists(original_text: str, sections: Sequence[Any]) -> Dict[int, str]:
+    """Sections whose heading the page does not write, each with the line
+    that stands over its list on the page, less the colon that line ends
+    in. By the section's place in ``sections``.
+
+    Only where nothing is left to chance: the heading is nowhere on the
+    page, the section's first line is on the page once, and the line right
+    over it (blank lines apart) ends in a colon, is no bullet and is a
+    sentence of a few words. A bullet that ends in a colon is one of the
+    list.
+    """
+    text = original_text or ""
+    if not text.strip():
+        return {}
+    page = f" {_norm(text)} "
+    lines = [(raw.strip(), _LEAD_MARK.sub("", raw.strip())) for raw in text.split("\n")]
+    out: Dict[int, str] = {}
+    for index, section in enumerate(sections):
+        if not isinstance(section, dict):
+            continue
+        heading = _norm(_text(section.get("heading")))
+        if not heading or f" {heading} " in page:
+            continue
+        first = ""
+        for entry in section.get("entries") or []:
+            said = [entry] if isinstance(entry, str) else ([_text(entry.get("title"))] + [line for _n, line in _lines_of(entry.get("lines"))]
+                                                           if isinstance(entry, dict) else [])
+            first = next((_norm(line) for line in said if _norm(line)), "")
+            if first:
+                break
+        rows = [at for at, (_raw, shown) in enumerate(lines) if first and _norm(shown) == first]
+        if len(rows) != 1:
+            continue
+        over = next((at for at in range(rows[0] - 1, -1, -1) if lines[at][0]), None)
+        if over is None:
+            continue
+        raw, shown = lines[over]
+        if raw != shown or not shown.endswith(":") or not 2 <= len(_norm(shown).split()) <= HEADING_OVER_WORDS:
+            continue
+        out[index] = shown.rstrip(":").rstrip()
+    return out
+
+
+def certificates_with_what_stands_after_them(original_text: str, certifications: Sequence[Any]) -> Dict[int, str]:
+    """Certificates whose line writes something in brackets after the name
+    that the certificate does not hold, each with that kept after its name:
+    "Scrum Foundations" becomes "Scrum Foundations (trained)". By the
+    certificate's place in ``certifications``.
+
+    Only where nothing is left to chance: the line is the name and the
+    brackets and nothing else, the name is one certificate's and stands so
+    on the page once, and what the brackets hold is a few words that are no
+    date, no web address, and not the issuer or anything else the
+    certificate holds already.
+    """
+    text = original_text or ""
+    if "(" not in text:
+        return {}
+    after: Dict[str, List[str]] = {}
+    for raw in text.split("\n"):
+        found = _AFTER_A_NAME.match(_LEAD_MARK.sub("", raw.strip()))
+        if found and _norm(found.group("name")):
+            after.setdefault(_norm(found.group("name")), []).append(found.group("said").strip())
+    names = [_norm(_text(cert.get("name"))) if isinstance(cert, dict) else "" for cert in certifications]
+    out: Dict[int, str] = {}
+    for index, name in enumerate(names):
+        if not name or names.count(name) != 1 or len(after.get(name, ())) != 1:
+            continue
+        said = after[name][0]
+        words = _norm(said).split()
+        if not words or len(words) > AFTER_A_NAME_WORDS or _says_when(said) or re.search(r"https?://|www\.|@", said, re.IGNORECASE):
+            continue
+        held = set(" ".join(_said(certifications[index], [])).split())
+        if all(word in held for word in words):
+            continue
+        out[index] = f"{_text(certifications[index].get('name'))} ({said})"
     return out
 
 
