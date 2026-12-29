@@ -110,11 +110,18 @@ def test_one_note_given_as_plain_text_is_the_same_note():
 def test_a_note_that_only_repeats_the_title_or_the_employer_is_not_a_note():
     said = answer()
     said["experience"][0]["notes"] = ["Harborline Insurance Group", "(Contract)", "Senior Payroll Specialist"]
-    assert built(said)["experience"][0]["notes"] == ["(Contract)"]
+    # "(via Northway Staffing)" is not in that answer. The page writes it
+    # after the employer, and the builder reads it from there.
+    assert built(said)["experience"][0]["notes"] == ["(Contract)", "(via Northway Staffing)"]
 
 
 def test_a_job_with_no_note_has_none():
-    assert built(answer(notes=False))["experience"][0]["notes"] is None
+    jobs = built(answer(notes=False))["experience"]
+    assert jobs[1]["notes"] is None
+    # Brackets after an employer are read from the page. Brackets after a
+    # title are not: "(Contract)" is the model's to keep.
+    assert jobs[0]["notes"] == ["(via Northway Staffing)"]
+    assert built(answer(notes=False), text="")["experience"][0]["notes"] is None
 
 
 def test_the_town_and_the_levels_reach_the_result():

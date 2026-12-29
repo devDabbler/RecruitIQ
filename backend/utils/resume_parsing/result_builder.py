@@ -15,7 +15,7 @@ from typing import Any, Dict, Iterable, List, Optional
 
 from .fidelity import (
     certificates_with_what_stands_after_them, figures_beside_skills, headings_over_lists, headings_over_skill_cells,
-    military_jobs_among_the_jobs, names_that_run_on, names_with_what_stands_beside_them,
+    military_jobs_among_the_jobs, names_that_run_on, names_with_what_stands_beside_them, notes_that_stand_after_employers,
 )
 from .models.resume_schema import (
     Certification, Education, Experience, Language, Military, OtherEntry, OtherSection,
@@ -122,6 +122,23 @@ def _experience(raw: Dict[str, Any], text: str = "") -> Experience:
         description=exp.get("description") if isinstance(exp.get("description"), (str, list)) else None,
         highlights=bullets or None,
     )
+
+
+def _notes_after_employers(jobs: List[Experience], text: str) -> List[Experience]:
+    """Give a job the note the page writes in brackets after its employer,
+    where the model left it out. "(Contract)" it keeps; a longer bracket
+    ("(the chilled haulage arm of Dunmore Holdings)") it mostly drops,
+    having been told that the employer is the name only. The page's own
+    words, brackets and all, are added to the job's notes. A job that holds
+    them already is left as it is."""
+    if not text or not jobs:
+        return jobs
+    try:
+        for index, note in notes_that_stand_after_employers(text, [job.model_dump() for job in jobs]).items():
+            jobs[index].notes = list(jobs[index].notes or []) + [note]
+    except Exception as exc:  # noqa: BLE001 - the jobs as the model gave them are still the jobs
+        logger.warning("Could not read what stands in brackets after an employer: %s", exc)
+    return jobs
 
 
 def _gpa(value: Any) -> Optional[float]:
@@ -513,7 +530,7 @@ def resume_from_extraction(data: Dict[str, Any], text: str) -> ResumeData:
             summary=_text(personal.get("summary")),
         ),
         education=_whole_school_names(_each(data.get("education"), lambda entry: _education(entry, text), "education"), text),
-        experience=_each(data.get("experience"), lambda entry: _experience(entry, text), "experience"),
+        experience=_notes_after_employers(_each(data.get("experience"), lambda entry: _experience(entry, text), "experience"), text),
         skills=_skills(data, text),
         projects=_projects(data, text),
         certifications=_certifications(data, text),
