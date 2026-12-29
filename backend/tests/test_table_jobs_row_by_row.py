@@ -151,3 +151,198 @@ def test_a_word_cell_merged_down_is_told_and_marks_its_table_unsure(tmp_path):
     plain = extract_text(str(word_table(tmp_path / "plain.docx", ["2020 - 2023", "2017 - 2020", "2014 - 2017"])))
     assert plain.table_cells[0]["unsure"] is False
     assert [len(row) for row in plain.table_cells[0]["rows"]] == [3, 3, 3]
+
+
+# ------------------------------------------- each job against its own row --
+#
+# What follows is the second half: where the tables are handed on cell by
+# cell, each job is compared with one row, and the finding names the job.
+
+from backend.utils.resume_parsing.fidelity import apply_table_rows, still_not_as_its_row  # noqa: E402
+
+
+def cells(*rows, unsure=False):
+    """A table as the reader hands it on. A cell is its text, or
+    (text, rows it is ruled over)."""
+    return {"unsure": unsure, "rows": [[{"text": cell[0], "rows": cell[1]} if isinstance(cell, tuple) else {"text": cell, "rows": 1}
+                                         for cell in row] for row in rows]}
+
+
+def strings(table):
+    """The same table a string a row, as ``ExtractedText.tables`` has it."""
+    return [" ".join(cell["text"] for cell in row) for row in table["rows"] if row]
+
+
+def compared(jobs, table):
+    return apply_table_rows({}, {"experience": jobs}, [strings(table)], [table])
+
+
+def undated(job):
+    return {key: value for key, value in job.items() if key not in ("start_date", "end_date")}
+
+
+PLAIN = cells(["Employer", "Position", "Years"],
+              ["Marlow Freight", "Dock Planner", "2020 - 2023"],
+              ["Tessel Dairy", "Route Clerk", "2017 - 2020"],
+              ["Quillon Works", "Yard Hand", "2014 - 2017"])
+
+
+def test_jobs_that_are_each_as_their_row_writes_them_leave_nothing_to_say():
+    report = compared(JOBS, PLAIN)
+    assert report["jobs_in_tables"] == [] and report["not_as_their_rows"] == []
+    assert report["table_jobs_compared"] == 3
+
+
+def test_without_the_cells_the_table_is_named_as_before():
+    report = apply_table_rows({}, {"experience": JOBS}, [strings(PLAIN)])
+    assert report["jobs_in_tables"][0]["count"] == 3
+    assert report["not_as_their_rows"] == [] and report["table_jobs_compared"] == 0
+
+
+def test_jobs_left_undated_under_one_period_cell_are_named():
+    table = cells([("2014 - 2023", 3), "Marlow Freight", "Dock Planner"], ["Tessel Dairy", "Route Clerk"], ["Quillon Works", "Yard Hand"])
+    jobs = [{**JOBS[0], "start_date": "2014", "end_date": "2023"}, undated(JOBS[1]), undated(JOBS[2])]
+    report = compared(jobs, table)
+    assert report["jobs_in_tables"] == []
+    assert report["not_as_their_rows"] == [
+        {"field": "experience[1]", "label": "Route Clerk at Tessel Dairy", "what": "no dates", "value": "", "found": "2014 - 2023",
+         "over": True, "line": "Tessel Dairy | Route Clerk | 2014 - 2023"},
+        {"field": "experience[2]", "label": "Yard Hand at Quillon Works", "what": "no dates", "value": "", "found": "2014 - 2023",
+         "over": True, "line": "Quillon Works | Yard Hand | 2014 - 2023"}]
+
+
+def test_the_same_from_a_pdf(tmp_path):
+    path = ruled_pdf(tmp_path / "period.pdf", job_rows(["2014 - 2023", "", ""]), over=[(0, 0, 2)])
+    read = extract_text(str(path))
+    jobs = [{**JOBS[0], "start_date": "2014", "end_date": "2023"}, undated(JOBS[1]), undated(JOBS[2])]
+    report = apply_table_rows({}, {"experience": jobs}, read.tables, read.table_cells)
+    assert report["jobs_in_tables"] == []
+    assert [(entry["field"], entry["what"], entry["found"]) for entry in report["not_as_their_rows"]] == [
+        ("experience[1]", "no dates", "2014 - 2023"), ("experience[2]", "no dates", "2014 - 2023")]
+    # With the period on each of them, all three are as their rows write them.
+    dated = [{**job, "start_date": "2014", "end_date": "2023"} for job in JOBS]
+    assert apply_table_rows({}, {"experience": dated}, read.tables, read.table_cells)["not_as_their_rows"] == []
+
+
+def test_two_jobs_that_swapped_dates_under_one_label_do_not_pass():
+    table = cells([("Employment", 3), "Marlow Freight", "Dock Planner", "2020 - 2023"],
+                  ["Tessel Dairy", "Route Clerk", "2017 - 2020"],
+                  ["Quillon Works", "Yard Hand", "2014 - 2017"])
+    assert compared(JOBS, table)["not_as_their_rows"] == []
+    swapped = [{**JOBS[0], "start_date": "2017", "end_date": "2020"}, {**JOBS[1], "start_date": "2020", "end_date": "2023"}, JOBS[2]]
+    found = compared(swapped, table)["not_as_their_rows"]
+    assert [(entry["field"], entry["what"], entry["value"], entry["found"]) for entry in found] == [
+        ("experience[0]", "other dates", "2017 - 2020", "2020 - 2023"),
+        ("experience[1]", "other dates", "2020 - 2023", "2017 - 2020")]
+    assert all(entry["over"] is False for entry in found)
+
+
+def test_a_job_left_out_of_the_result_does_not_pass():
+    report = compared(JOBS[:2], PLAIN)
+    assert report["jobs_in_tables"] == []
+    assert report["not_as_their_rows"] == [{"what": "no job", "value": "", "found": "", "line": "Quillon Works | Yard Hand | 2014 - 2017"}]
+
+
+def test_a_title_and_an_employer_from_different_rows_are_named():
+    mixed = [JOBS[0], {**JOBS[1], "company": "Quillon Works"}, {**JOBS[2], "company": "Tessel Dairy"}]
+    report = compared(mixed[:2], PLAIN)
+    assert report["jobs_in_tables"] == []
+    assert report["not_as_their_rows"] == [
+        {"field": "experience[1]", "label": "Route Clerk at Quillon Works", "what": "different rows", "value": "2017 - 2020",
+         "line": "Tessel Dairy | Route Clerk | 2017 - 2020", "found": "Quillon Works | Yard Hand | 2014 - 2017"}]
+
+
+def test_dates_a_row_does_not_write_are_named():
+    table = cells(["Marlow Freight", "Dock Planner"], ["Tessel Dairy", "Route Clerk"], ["Quillon Works", "Yard Hand"])
+    found = compared(JOBS[:1] + [undated(JOBS[1]), undated(JOBS[2])], table)["not_as_their_rows"]
+    assert found == [{"field": "experience[0]", "label": "Dock Planner at Marlow Freight", "what": "other dates", "value": "2020 - 2023",
+                      "found": "", "over": False, "line": "Marlow Freight | Dock Planner"}]
+
+
+def test_an_employer_written_once_beside_two_roles_is_each_roles_employer():
+    table = cells([("Marlow Freight", 2), "Dock Planner", "2020 - 2023"], ["Route Clerk", "2017 - 2020"],
+                  ["Quillon Works", "Yard Hand", "2014 - 2017"])
+    jobs = [JOBS[0], {**JOBS[1], "company": "Marlow Freight"}, JOBS[2]]
+    report = compared(jobs, table)
+    assert report["jobs_in_tables"] == [] and report["not_as_their_rows"] == [] and report["table_jobs_compared"] == 3
+
+
+def test_a_month_the_row_writes_is_the_jobs_date_however_it_is_written():
+    table = cells(["Marlow Freight", "Dock Planner", "03/2020 - Present"], ["Tessel Dairy", "Route Clerk", "June 2017 - Feb 2020"],
+                  ["Quillon Works", "Yard Hand", "2014 - 2017"])
+    jobs = [{**JOBS[0], "start_date": "Mar 2020", "end_date": "Present"}, {**JOBS[1], "start_date": "Jun 2017", "end_date": "02/2020"}, JOBS[2]]
+    assert compared(jobs, table)["not_as_their_rows"] == []
+    jobs[1]["end_date"] = "03/2020"
+    assert [entry["what"] for entry in compared(jobs, table)["not_as_their_rows"]] == ["other dates"]
+
+
+# ------------------------------------------- when in doubt, the table is named as before --
+
+def blanket_stays(jobs, table):
+    report = compared(jobs, table)
+    return bool(report["jobs_in_tables"]) and report["not_as_their_rows"] == [] and report["table_jobs_compared"] == 0
+
+
+def test_a_row_that_holds_two_jobs_keeps_the_table_named():
+    table = cells(["Marlow Freight", "Dock Planner", "2020 - 2023", "Tessel Dairy", "Route Clerk", "2017 - 2020"],
+                  ["Quillon Works", "Yard Hand", "2014 - 2017"])
+    assert blanket_stays(JOBS, table)
+
+
+def test_a_table_marked_unsure_keeps_the_table_named():
+    assert blanket_stays(JOBS, {**PLAIN, "unsure": True})
+
+
+def test_a_job_with_no_employer_to_look_for_keeps_the_table_named():
+    jobs = [JOBS[0], {**JOBS[1], "company": None}, JOBS[2]]
+    assert blanket_stays(jobs, PLAIN)
+
+
+def test_a_job_whose_row_cannot_be_told_keeps_the_table_named():
+    # "Route Clerk" twice in the table, and neither row with this employer.
+    table = cells(["Marlow Freight", "Dock Planner", "2020 - 2023"], ["Tessel Dairy", "Route Clerk", "2017 - 2020"],
+                  ["Quillon Works", "Route Clerk", "2014 - 2017"])
+    jobs = [JOBS[0], {**JOBS[1], "company": "Harrow Lane Bakery"}, {**JOBS[2], "title": "Route Clerk"}]
+    assert blanket_stays(jobs, table)
+
+
+def test_a_word_cell_merged_down_keeps_the_table_named(tmp_path):
+    read = extract_text(str(word_table(tmp_path / "merged.docx", ["2014 - 2023", "", ""], merged_down=True)))
+    jobs = [{**JOBS[0], "start_date": "2014", "end_date": "2023"}, undated(JOBS[1]), undated(JOBS[2])]
+    report = apply_table_rows({}, {"experience": jobs}, read.tables, read.table_cells)
+    assert report["jobs_in_tables"][0]["count"] == 3 and report["not_as_their_rows"] == []
+
+
+def test_a_plain_word_table_is_compared(tmp_path):
+    read = extract_text(str(word_table(tmp_path / "plain.docx", ["2020 - 2023", "2017 - 2020", "2014 - 2017"])))
+    report = apply_table_rows({}, {"experience": JOBS}, read.tables, read.table_cells)
+    assert report["jobs_in_tables"] == [] and report["not_as_their_rows"] == [] and report["table_jobs_compared"] == 3
+
+
+# ------------------------------------------- in the report, and after a person mends it --
+
+def test_a_named_job_is_something_to_look_at_and_a_table_that_checks_out_is_not():
+    def report_for(jobs):
+        # A report of the check that found nothing, as the parser has it
+        # when it adds what the file's tables say.
+        clean = {"ok": True, "checked": 12, "changed": [], "not_found": [], "misplaced": [], "missing": []}
+        return apply_table_rows(clean, {"experience": jobs}, [strings(PLAIN)], [PLAIN])
+
+    report = report_for(JOBS)
+    assert report["ok"] is True and report["jobs_in_tables"] == [] and report["table_jobs_compared"] == 3
+    report = report_for([JOBS[0], {**JOBS[1], "start_date": "2016"}, JOBS[2]])
+    assert [entry["what"] for entry in report["not_as_their_rows"]] == ["other dates"]
+    assert report["ok"] is False
+
+
+def test_an_entry_stops_holding_once_the_job_is_as_its_row_writes_it():
+    table = cells([("2014 - 2023", 3), "Marlow Freight", "Dock Planner"], ["Tessel Dairy", "Route Clerk"], ["Quillon Works", "Yard Hand"])
+    jobs = [{**JOBS[0], "start_date": "2014", "end_date": "2023"}, undated(JOBS[1]), undated(JOBS[2])]
+    entry = compared(jobs, table)["not_as_their_rows"][0]
+    assert still_not_as_its_row(entry, {"experience": jobs})
+    jobs[1] = {**jobs[1], "start_date": "2014", "end_date": "2023"}
+    assert not still_not_as_its_row(entry, {"experience": jobs})
+    jobs[1] = {**jobs[1], "start_date": "2011", "end_date": "2023"}
+    assert still_not_as_its_row(entry, {"experience": jobs})
+    left_out = compared(JOBS[:2], PLAIN)["not_as_their_rows"][0]
+    assert still_not_as_its_row(left_out, {"experience": JOBS[:2]}) and not still_not_as_its_row(left_out, {"experience": JOBS})

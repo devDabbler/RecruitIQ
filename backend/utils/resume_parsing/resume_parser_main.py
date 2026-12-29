@@ -8,7 +8,7 @@ from .models.resume_schema import ResumeData, PersonalInfo
 from .processors.ocr_processor import OCRProcessor
 from .processors.markdown_processor import MarkdownProcessor
 from .processors.section_classifier_processor import SectionClassifierProcessor
-from .fidelity import apply_file_facts, check_fidelity, jobs_in_tables
+from .fidelity import apply_file_facts, apply_table_rows, check_fidelity
 from .image_reading import MAX_DISAGREEMENTS, ImageReader, read_pictures
 from .result_builder import is_empty as _is_empty, resume_from_extraction
 from .text_extraction import UnreadableFileError, extract_text
@@ -199,8 +199,10 @@ class ResumeParser:
                 report["read_notes"] = list(extracted.notes)
                 # Jobs that stand in a table of the file. The check works
                 # from the text alone and cannot see a table; the reader of
-                # the file can. One entry, or none.
-                report["jobs_in_tables"] = jobs_in_tables(resume_data.to_dict(), extracted.tables)
+                # the file can. One entry, or none; and where the reader
+                # hands the tables on cell by cell, each such job compared
+                # with its own row.
+                apply_table_rows(report, resume_data.to_dict(), extracted.tables, extracted.table_cells)
                 # What else the file says about its lines: which of them a
                 # second reader does not bear out, and which are headings
                 # or page furniture by the file's own styles.
