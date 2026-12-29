@@ -3543,13 +3543,20 @@ def _jobs_row_by_row(resume: Dict[str, Any], fields: Sequence[str], table_cells:
             continue
         compared += 1
         claimed += mine
-        said = [_against_its_row(job, rows[at]) for at in mine]
-        if any(one is None for one in said):
-            continue
         # The same title and employer can stand in a second table (a list
-        # of projects under the jobs). The row that writes dates is the job's.
-        at = next((n for n, row_at in enumerate(mine) if said[n].get("found")), 0)
-        found.append({"field": f"experience[{index}]", "label": _job_label(job, index), **said[at], "line": rows[mine[at]]["line"]})
+        # of projects under the jobs), in a row that writes no dates. Such
+        # a row can vouch for nothing about dates when another of the job's
+        # rows writes them: a job that lost its dates would pass on it. So
+        # where any of its rows writes dates, the job is compared with
+        # those alone.
+        dated = [at for at in mine if _dates_written(rows[at]["own"] + rows[at]["over"])]
+        mine = dated or mine
+        said = [_against_its_row(job, rows[at]) for at in mine]
+        if all(one is None for one in said):
+            continue
+        if any(one is None for one in said):
+            return None                 # two rows that write dates, and it is as one of them only: which is its row?
+        found.append({"field": f"experience[{index}]", "label": _job_label(job, index), **said[0], "line": rows[mine[0]]["line"]})
     # A row that reads as a job and is no job of the result: in a table
     # where two rows or more are jobs, a row with as many cells of its own
     # as one of them, that writes dates if they all do, and is no row of

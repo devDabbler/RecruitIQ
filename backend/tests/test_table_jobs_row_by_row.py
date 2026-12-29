@@ -419,3 +419,47 @@ def test_an_entry_about_a_cell_over_several_rows_goes_once_the_job_has_dates_it_
     lost = compared(with_dates(1, start_date="2017"), PLAIN)["not_as_their_rows"][0]
     assert still_not_as_its_row(lost, {"experience": with_dates(1, start_date="2017")})
     assert not still_not_as_its_row(lost, {"experience": JOBS})
+
+
+# ------------------------------------------- a job that stands in two tables --
+
+PROJECTS = cells(["Client", "Role", "Work"],
+                 ["Tessel Dairy", "Route Clerk", "Planned the winter routes for the northern depots"],
+                 ["Harrow Lane Bakery", "Driver", "Covered the early round"])
+
+
+def in_both(jobs):
+    """The jobs against the table of jobs and a list of projects under it
+    that names one job's employer and title again, with no dates."""
+    return apply_table_rows({}, {"experience": jobs}, [strings(PLAIN), strings(PROJECTS)], [PLAIN, PROJECTS])
+
+
+def test_a_row_with_no_dates_does_not_vouch_for_a_job_whose_other_row_writes_them():
+    report = in_both([JOBS[0], undated(JOBS[1]), JOBS[2]])
+    assert report["jobs_in_tables"] == []
+    assert report["not_as_their_rows"] == [
+        {"field": "experience[1]", "label": "Route Clerk at Tessel Dairy", "what": "no dates", "value": "", "found": "2017 - 2020",
+         "over": False, "line": "Tessel Dairy | Route Clerk | 2017 - 2020"}]
+
+
+def test_a_job_in_two_tables_with_its_dated_rows_dates_passes():
+    report = in_both(JOBS)
+    assert report["jobs_in_tables"] == [] and report["not_as_their_rows"] == [] and report["table_jobs_compared"] == 3
+    # And with fewer of them it is named by the row that writes them.
+    found = in_both([JOBS[0], {**undated(JOBS[1]), "start_date": "2017"}, JOBS[2]])["not_as_their_rows"]
+    assert [(entry["what"], entry["line"]) for entry in found] == [("fewer dates", "Tessel Dairy | Route Clerk | 2017 - 2020")]
+
+
+def test_a_job_that_stands_only_in_a_table_with_no_dates_still_passes_undated():
+    table = cells(["Marlow Freight", "Dock Planner"], ["Tessel Dairy", "Route Clerk"], ["Quillon Works", "Yard Hand"])
+    report = compared([undated(job) for job in JOBS], table)
+    assert report["jobs_in_tables"] == [] and report["not_as_their_rows"] == [] and report["table_jobs_compared"] == 3
+
+
+def test_two_dated_rows_that_say_different_things_of_one_job_keep_the_table_named():
+    # The job's dates are those of one of its two dated rows only: which
+    # row is its own cannot be told, so nothing is claimed.
+    again = cells(["Client", "Role", "When"], ["Tessel Dairy", "Route Clerk", "2018"], ["Harrow Lane Bakery", "Driver", "2016"])
+    report = apply_table_rows({}, {"experience": [JOBS[0], {**undated(JOBS[1]), "start_date": "2018"}, JOBS[2]]},
+                              [strings(PLAIN), strings(again)], [PLAIN, again])
+    assert report["jobs_in_tables"] and report["not_as_their_rows"] == [] and report["table_jobs_compared"] == 0
