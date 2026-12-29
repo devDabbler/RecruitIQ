@@ -71,7 +71,7 @@ import re
 import unicodedata
 from bisect import bisect_right
 from difflib import SequenceMatcher
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from typing import Any, Collection, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -133,10 +133,19 @@ _MONTH_WORDS = {
 _PRESENT_RE = re.compile(r"\b(present|current|currently|now|ongoing|to date|today)\b", re.IGNORECASE)
 _MONTH_NAME = "|".join(sorted(_MONTHS, key=len, reverse=True))
 _DATE_PATTERNS = [
-    # Jun 2021, June, 2021, Jun. 2021, Jun '21 is deliberately not read
-    (re.compile(rf"\b({_MONTH_NAME})\.?,?\s+((?:19|20)\d\d)\b", re.IGNORECASE), "name"),
+    # Jun 2021, June, 2021, Jun. 2021, Jun '21 is deliberately not read.
+    # "March of 2019" too: a job written as a paragraph says when it began
+    # in a sentence, and the month a result gave it was called changed.
+    (re.compile(rf"\b({_MONTH_NAME})\.?,?\s+(?:of\s+)?((?:19|20)\d\d)\b", re.IGNORECASE), "name"),
     # 06/2021, 6-2021, 06.2021
     (re.compile(r"(?<![\d/.-])(0?[1-9]|1[0-2])(?:\s?/\s?|[.-])((?:19|20)\d\d)(?!\d)"), "mm_yyyy"),
+    # The end of a range written with no space after its dash: in
+    # "8/2015-5/2016" and "8/2015 -5/2016" the second date stands straight
+    # after a dash, where the pattern above will not start. Only after a
+    # year, and only with a stroke between month and year, so that
+    # "3-5-2015" is still not read as May 2015.
+    (re.compile(r"(?:(?<=(?:19|20)\d\d[-\u2013\u2014])|(?<=(?:19|20)\d\d\s[-\u2013\u2014]))"
+                r"(0?[1-9]|1[0-2])\s?/\s?((?:19|20)\d\d)(?!\d)"), "mm_yyyy"),
     # 2021-06, 2021/06. No spaces, and not the middle of a range: in
     # "10/2018 - 12/2019" the text "2018 - 12" is not December 2018.
     (re.compile(r"(?<![\d/.-])((?:19|20)\d\d)[/-](0[1-9]|1[0-2])(?![\d/])"), "yyyy_mm"),
@@ -901,6 +910,106 @@ def _check_item(item: Dict[str, Any], source: _Source) -> Dict[str, Any]:
         if snippet and score >= 0.5:
             result["closest"] = snippet
     return result
+
+
+# ---------------------------------------------------------------------------
+# A sentence that runs over the foot of a page
+# ---------------------------------------------------------------------------
+# A page of a PDF ends in the middle of a sentence, and the text then has the
+# page's number, or its running header, between two lines of that sentence:
+#
+#     - Runs the grain berth through the shipping season with two crews and
+#     Page 2
+#     keeps the loading plan for every vessel that calls
+#
+# A result that copies the sentence whole copied it right, and was reported
+# as worded differently from the page, with the first line alone given as
+# the page's wording. Such a value is the page's own when it is two
+# stretches of the page and nothing else, and every line between them is a
+# page number or the running header with the person's name.
+#
+# Tight on purpose, because a value that takes in a line from further down
+# the page is the fault this report exists to show:
+#
+# * one break only, with OVER_A_PAGE_LINES lines between at most;
+# * each stretch is OVER_A_PAGE_WORDS words or more;
+# * the first stretch runs to the end of its line and does not end a
+#   sentence there;
+# * the second begins its line, with no bullet mark or anything else before
+#   its first word, and with a small letter. A new bullet, a heading and a
+#   job's first line begin otherwise;
+# * nothing else may stand between. A line of the resume's own words there,
+#   even one the result holds elsewhere, leaves the value as it was: the
+#   text cannot tell a line read across from a line taken in.
+OVER_A_PAGE_WORDS = 2
+OVER_A_PAGE_LINES = 3
+_RUNNING_HEADER_WORDS = frozenset(("page", "resume", "cv", "curriculum", "vitae", "continued", "of"))
+_CLOSES = "\"')]\u201d\u2019"
+
+
+def _over_page_breaks(checked: List[Dict[str, Any]], source: _Source, resume: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """``checked`` with every bullet and summary that runs over the foot of
+    a page, and is otherwise the page's own words, found as written."""
+    info = resume.get("personal_info") if isinstance(resume.get("personal_info"), dict) else {}
+    name = frozenset(_norm(info.get("name")).split())
+    page: Optional[_Page] = None
+    out = []
+    for item in checked:
+        if item["kind"] in ("bullet", "summary") and item["status"] in ("changed", "not_found"):
+            page = page or _Page(source)
+            if _runs_over_a_page_break(page, item["value"], name):
+                item = {key: value for key, value in item.items() if key not in ("closest", "searched")}
+                item["status"] = "ok"
+        out.append(item)
+    return out
+
+
+def _runs_over_a_page_break(page: _Page, value: str, name: Collection[str]) -> bool:
+    """Whether ``value`` is two stretches of the page with nothing between
+    them but a page number or the running header, by the rules above.
+    ``name`` is the words of the person's name."""
+    source = page.source
+    tokens, text = source.tokens, source.text
+    want = _norm(value).split()
+    if len(want) < 2 * OVER_A_PAGE_WORDS:
+        return False
+    for start in source.where.get(want[0], ()):
+        size = 0
+        while size < len(want) and start + size < len(tokens) and tokens[start + size] == want[size]:
+            size += 1
+        stop = start + size
+        rest = want[size:]
+        if size < OVER_A_PAGE_WORDS or len(rest) < OVER_A_PAGE_WORDS or stop >= len(tokens):
+            continue
+        row = page.row_of[stop - 1]
+        if page.row_of[stop] == row:
+            continue        # it stops in the middle of a line: other words, not a break
+        tail = text[source.spans[stop - 1][1]:page.line_chars(row)[1]].strip().rstrip(_CLOSES)
+        if tail.endswith(_ENDS_A_SENTENCE):
+            continue
+        for after in range(row + 1, min(len(page.rows), row + 2 + OVER_A_PAGE_LINES)):
+            first = page.rows[after][0]
+            if after > row + 1 and tokens[first:first + len(rest)] == rest:
+                begins = source.spans[first][0]
+                if not text[page.line_chars(after)[0]:begins].strip() and text[begins:begins + 1].islower():
+                    return True
+                break
+            if not _is_page_furniture(page, after, name):
+                break
+    return False
+
+
+def _is_page_furniture(page: _Page, row: int, name: Collection[str]) -> bool:
+    """A line that is a page number ("Page 2", "2 / 3") or the running
+    header: the person's name, with nothing beside it but such words as
+    "Resume", "continued" and the page's number. An initial is a word of
+    the name, and is not enough of it to make a line the header."""
+    shown = page.row_text(row).strip(" \t-\u2013\u2014|")
+    if _PAGE_LINE.match(shown):
+        return True
+    words = page.source.tokens[page.rows[row][0]:page.rows[row][1]]
+    return (any(len(word) >= 2 and word in name for word in words)
+            and all(word in name or word in _RUNNING_HEADER_WORDS or (word.isdigit() and len(word) <= 3) for word in words))
 
 
 # ---------------------------------------------------------------------------
@@ -3060,11 +3169,37 @@ def _dates_on(line: str) -> List[Tuple[int, int, Any]]:
     return found
 
 
+def _written_as_going_on(page: _Page, job: Dict[str, Any], parsed: Any) -> str:
+    """The line of the page that, beside a job, writes a date as the start
+    of something still going on: "since March 2021", "from 2019", "March
+    2021 onwards", or the date and a dash with nothing after. "" when the
+    page writes it no such way."""
+    source = page.source
+    anchors = [pos for name in ("title", "company") for pos in source.positions(_text(job.get(name)))]
+    if not anchors:
+        return ""
+    rows = sorted({page.row_of[min(page.word_at(pos), len(source.tokens) - 1)] for pos in _matching_dates(source, parsed)
+                   if any(abs(pos - anchor) <= DATE_WINDOW for anchor in anchors)})
+    for row in rows:
+        line = page.row_text(row)
+        for at, stop, written in _dates_on(line):
+            if not written or written == "present" or not _same_date(written, parsed):
+                continue
+            before, after = line[max(0, at - OPEN_REACH):at], line[stop:stop + OPEN_REACH]
+            # Another date or a word for "now" straight after it makes
+            # a range, and the result should then have two dates.
+            if _dates_on(after) or _PRESENT_RE.search(after):
+                continue
+            if _OPENS_BEFORE.search(before) or _OPENS_AFTER.search(after):
+                return _LEAD_MARK.sub("", line)
+    return ""
+
+
 def _open_ended_dates(page: _Page, resume: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Jobs given one date where the page, beside the job, writes that date
     as the start of something still going on: "since March 2021", "from
     2019", "March 2021 onwards", or the date and a dash with nothing after."""
-    source, found = page.source, []
+    found = []
     experience = resume.get("experience")
     for index, job in enumerate(experience if isinstance(experience, (list, tuple)) else []):
         if not isinstance(job, dict):
@@ -3075,30 +3210,40 @@ def _open_ended_dates(page: _Page, resume: Dict[str, Any]) -> List[Dict[str, Any
         parsed = _parse_date(start or end)
         if not parsed or parsed == "present":
             continue
-        anchors = [pos for name in ("title", "company") for pos in source.positions(_text(job.get(name)))]
-        if not anchors:
-            continue
-        rows = sorted({page.row_of[min(page.word_at(pos), len(source.tokens) - 1)] for pos in _matching_dates(source, parsed)
-                       if any(abs(pos - anchor) <= DATE_WINDOW for anchor in anchors)})
-        said = False
-        for row in rows:
-            line = page.row_text(row)
-            for at, stop, written in _dates_on(line):
-                if not written or written == "present" or not _same_date(written, parsed):
-                    continue
-                before, after = line[max(0, at - OPEN_REACH):at], line[stop:stop + OPEN_REACH]
-                # Another date or a word for "now" straight after it makes
-                # a range, and the result should then have two dates.
-                if _dates_on(after) or _PRESENT_RE.search(after):
-                    continue
-                if _OPENS_BEFORE.search(before) or _OPENS_AFTER.search(after):
-                    found.append({"field": f"experience[{index}]", "label": _job_label(job, index), "value": start or end,
-                                  "found": _LEAD_MARK.sub("", line)})
-                    said = True
-                    break
-            if said:
-                break
+        line = _written_as_going_on(page, job, parsed)
+        if line:
+            found.append({"field": f"experience[{index}]", "label": _job_label(job, index), "value": start or end, "found": line})
     return found
+
+
+def _present_beside_an_open_start(checked: List[Dict[str, Any]], source: _Source, resume: Dict[str, Any]) -> None:
+    """ "Present" as the end of a job the page says began and gives no end
+    for: "Depot Planner | Harlan Freight | since March 2021", printed as
+    March 2021 to Present.
+
+    The page has no word for now beside that job, so the end date was
+    called not found, or, when another job further up the page does say
+    "Present", a date beside the wrong job: something to look at, for the
+    one thing the page's own words mean. It is as written when the page
+    writes the job's start as going on, by the very test that reports the
+    job when it is printed with that start alone (``open_ended_dates``). A
+    "Present" beside a job the page gives an end, or a start it does not
+    leave open, is judged as before. Changes the statuses in place."""
+    experience = resume.get("experience")
+    jobs = {f"experience[{index}].end_date": job
+            for index, job in enumerate(experience if isinstance(experience, (list, tuple)) else [])
+            if isinstance(job, dict) and _text(job.get("start_date")) and _parse_date(job.get("end_date")) == "present"}
+    page: Optional[_Page] = None
+    for item in checked:
+        job = jobs.get(item["field"])
+        if job is None or item.get("status") not in ("misplaced", "not_found"):
+            continue
+        parsed = _parse_date(job.get("start_date"))
+        if not parsed or parsed == "present":
+            continue
+        page = page or _Page(source)
+        if _written_as_going_on(page, job, parsed):
+            item["status"] = "ok"
 
 
 def _letters_spaced_out(checked: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -3768,6 +3913,14 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
     """
     source = _Source(original_text or "")
     checked = [_check_item(item, source) for item in _items(resume)]
+    try:
+        checked = _over_page_breaks(checked, source, resume)
+    except Exception:  # noqa: BLE001 - a fault in a newer check must not cost the report
+        logger.warning("The look for sentences that run over a page break failed; the rest of the report stands", exc_info=True)
+    try:
+        _present_beside_an_open_start(checked, source, resume)
+    except Exception:  # noqa: BLE001 - a fault in a newer check must not cost the report
+        logger.warning("The look at \"Present\" beside a job that began failed; the report stands", exc_info=True)
 
     def slim(entry: Dict[str, Any]) -> Dict[str, Any]:
         keep = {k: entry[k] for k in ("field", "label", "value") if k in entry}
