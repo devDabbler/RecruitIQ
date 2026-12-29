@@ -2722,6 +2722,18 @@ _HEADING_NAMES = {
     "projects": ("projects",), "languages": ("languages",),
 }
 _JOINS_A_HEADING = frozenset(("&", "and"))
+# A word that names a field of the result, written into a cell before what
+# the field holds: "University of Ouachita, Faculty of Economic Science
+# Specialization: Quantitative Finance", with the school kept as the school
+# and the subject as the field of study. The cell was counted as left out
+# of the table for the word "Specialization" alone, on a real resume whose
+# schools stand in a table. Only these words: "Hydrometry: River
+# Engineering" with no "hydrometry" in the result has lost a word.
+_FIELD_LABELS = (frozenset(word for cell in _HEADER_CELLS for word in cell.split()) - _STOPWORDS) | frozenset((
+    "specialization", "specialisation", "specialty", "speciality", "concentration", "focus", "emphasis", "track", "thesis",
+    "dissertation", "minor", "honours", "honors", "advisor", "supervisor",
+))
+_FIELD_LABEL_IN_CELL = re.compile(r"(?<![^\s(,;])([^\W\d_]+)\s*:(?=\s|$)")
 
 
 def _as_number(value: Any) -> Optional[float]:
@@ -2786,11 +2798,15 @@ def _lost_from_tables(source: _Source, resume: Dict[str, Any], checked: List[Dic
 
     def less_a_grade(cell: str) -> str:
         """The cell without a grade and its label, when the result gives a
-        school that grade. Any other grade stays, and is looked for."""
+        school that grade, and without a word that names a field of the
+        result before a colon ("Specialization:"). Any other grade stays,
+        and is looked for, and so does what stands after such a word."""
         def cut(match: "re.Match[str]") -> str:
             figure = _as_number(match.group(1) or match.group(2))
             return " " if figure is not None and any(abs(figure - grade) < 1e-9 for grade in grades) else match.group(0)
-        return _GRADE_IN_CELL.sub(cut, cell) if grades else cell
+        # The grade first: its label is one of those words, and goes with it.
+        cell = _GRADE_IN_CELL.sub(cut, cell) if grades else cell
+        return _FIELD_LABEL_IN_CELL.sub(lambda match: " " if _norm(match.group(1)) in _FIELD_LABELS else match.group(0), cell)
 
     def kept(cell: str) -> bool:
         label = _CELL_LABEL.match(cell)
@@ -3479,6 +3495,39 @@ def kinds_from_the_file(line_facts: Sequence[Dict[str, Any]]) -> Dict[str, str]:
     return kinds
 
 
+# One fault, one finding. A long bullet with one word misread ("NTLK" for
+# "NLTK") was reported as worded differently from the original, which it is,
+# and the line it stands for was reported as missing from the result as
+# well, which it is not: a line counts by its one longest run of words in a
+# value, and the wrong word cut the run in two. The reviewer is shown the
+# original's wording beside the result's in the first finding. A line is
+# taken as said there only when the two are the same words, give or take
+# one: the same stray word the count of a line's words lets through. A
+# line that holds more than that wording has more to be looked for (a note
+# in the margin read on to the end of a bullet's line); a short line
+# somewhere inside a long passage that was reworded is still a line of its
+# own (five such, inside one passage of 400 words, on a real resume); and a
+# date's "closest" is a year, which is no line.
+SAID_AS_CHANGED = 1
+
+
+def _said_as_changed(entry: Dict[str, Any], changed: Sequence[Dict[str, Any]]) -> bool:
+    if entry.get("kind"):
+        return False
+    line = _norm(entry.get("text")).split()
+    if len(line) < 2:
+        return False
+    whole = f" {' '.join(line)} "
+    for one in changed:
+        words = _norm(one.get("closest")).split()
+        if len(words) < 2:
+            continue
+        wording = f" {' '.join(words)} "
+        if (wording in whole or whole in wording) and abs(len(words) - len(line)) <= SAID_AS_CHANGED:
+            return True
+    return False
+
+
 def _seen(report: Dict[str, Any]) -> bool:
     """Whether a report leaves anything to look at. A missing line that is
     not content is not something to look at."""
@@ -3737,6 +3786,7 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
     misplaced = [slim(c) for c in facts if c["status"] == "misplaced"]
     skills_not_found = [c["value"] for c in skills if c["status"] != "ok"]
     missing = _missing_lines(source, checked, resume) + _dropped_skill_headings(source, resume)
+    missing = [entry for entry in missing if not _said_as_changed(entry, changed)]
     place: Dict[str, List[Dict[str, Any]]] = {"lost_from_headings": [], "under_wrong_heading": [], "taken_from_elsewhere": []}
     place_checked = True
     # A table is reported once, cell by cell, and its rows are then not
