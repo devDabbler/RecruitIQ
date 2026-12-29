@@ -346,3 +346,76 @@ def test_an_entry_stops_holding_once_the_job_is_as_its_row_writes_it():
     assert still_not_as_its_row(entry, {"experience": jobs})
     left_out = compared(JOBS[:2], PLAIN)["not_as_their_rows"][0]
     assert still_not_as_its_row(left_out, {"experience": JOBS[:2]}) and not still_not_as_its_row(left_out, {"experience": JOBS})
+
+
+# ------------------------------------------- a date dropped from a job --
+
+def with_dates(at, **dates):
+    return [{**undated(job), **dates} if n == at else job for n, job in enumerate(JOBS)]
+
+
+def test_a_job_that_kept_its_start_and_lost_its_end_does_not_pass():
+    found = compared(with_dates(1, start_date="2017"), PLAIN)["not_as_their_rows"]
+    assert found == [{"field": "experience[1]", "label": "Route Clerk at Tessel Dairy", "what": "fewer dates", "value": "2017",
+                      "found": "2017 - 2020", "over": False, "line": "Tessel Dairy | Route Clerk | 2017 - 2020"}]
+    assert compared(with_dates(1, end_date="2020"), PLAIN)["not_as_their_rows"][0]["what"] == "fewer dates"
+
+
+def test_present_dropped_from_a_job_does_not_pass():
+    table = cells(["Marlow Freight", "Dock Planner", "2020 - Present"], ["Tessel Dairy", "Route Clerk", "2017 - 2020"],
+                  ["Quillon Works", "Yard Hand", "2014 - 2017"])
+    assert compared(with_dates(0, start_date="2020", end_date="Present"), table)["not_as_their_rows"] == []
+    found = compared(with_dates(0, start_date="2020"), table)["not_as_their_rows"]
+    assert [(entry["field"], entry["what"], entry["value"], entry["found"]) for entry in found] == [
+        ("experience[0]", "fewer dates", "2020", "2020 - Present")]
+
+
+def test_an_end_date_in_a_cell_of_its_own_that_the_job_lost_does_not_pass():
+    table = cells(["Employer", "Position", "From", "To"], ["Marlow Freight", "Dock Planner", "2020", "Present"],
+                  ["Tessel Dairy", "Route Clerk", "2017", "2020"], ["Quillon Works", "Yard Hand", "2014", "2017"])
+    jobs = [{**JOBS[0], "end_date": "Present"}, JOBS[1], JOBS[2]]
+    assert compared(jobs, table)["not_as_their_rows"] == []
+    jobs[1] = {**undated(JOBS[1]), "start_date": "2017"}
+    found = compared(jobs, table)["not_as_their_rows"]
+    assert [(entry["field"], entry["what"], entry["found"]) for entry in found] == [("experience[1]", "fewer dates", "2020")]
+    # "Present" in a cell of its own is the first job's end date: without it, that job has fewer dates too.
+    jobs[0] = undated(JOBS[0]) | {"start_date": "2020"}
+    assert [entry["field"] for entry in compared(jobs, table)["not_as_their_rows"]] == ["experience[0]", "experience[1]"]
+
+
+def test_a_year_in_a_cell_of_duties_or_in_an_employers_name_raises_nothing():
+    duties = "Took over the night dock in 2021 and rebuilt the 2019 rota for all three sheds and both yards"
+    table = cells(["Marlow Freight", "Dock Planner", "2020 - 2023", duties],
+                  ["Tessel Dairy 2000 Ltd", "Route Clerk", "2017 - 2020", "Planned the 2017 winter routes"],
+                  ["Quillon Works", "Yard Hand", "2014 - 2017", "Kept the yard"])
+    jobs = [JOBS[0], {**JOBS[1], "company": "Tessel Dairy 2000 Ltd"}, JOBS[2]]
+    report = compared(jobs, table)
+    assert report["not_as_their_rows"] == [] and report["table_jobs_compared"] == 3
+
+
+def test_a_cell_ruled_over_several_rows_is_not_asked_for_all_its_dates():
+    # One cell holds a lone year over a range, beside three jobs. Which
+    # date is whose it does not say, so a job that has some of them passes.
+    table = cells([("2013 2014 - 2023", 3), "Marlow Freight", "Dock Planner"], ["Tessel Dairy", "Route Clerk"], ["Quillon Works", "Yard Hand"])
+    jobs = [{**undated(job), "start_date": "2014", "end_date": "2023"} for job in JOBS]
+    assert compared(jobs, table)["not_as_their_rows"] == []
+
+
+def test_a_word_for_now_in_a_cell_of_duties_is_no_date():
+    table = cells(["Marlow Freight", "Dock Planner", "Currently leading the night shift and the weekend dock"],
+                  ["Tessel Dairy", "Route Clerk", "Planned the winter routes"], ["Quillon Works", "Yard Hand", "Kept the yard"])
+    report = compared([undated(job) for job in JOBS], table)
+    assert report["not_as_their_rows"] == [] and report["jobs_in_tables"] == [] and report["table_jobs_compared"] == 3
+
+
+def test_an_entry_about_a_cell_over_several_rows_goes_once_the_job_has_dates_it_writes():
+    table = cells([("2013 2014 - 2023", 3), "Marlow Freight", "Dock Planner"], ["Tessel Dairy", "Route Clerk"], ["Quillon Works", "Yard Hand"])
+    jobs = [{**JOBS[0], "start_date": "2014", "end_date": "2023"}, undated(JOBS[1]), undated(JOBS[2])]
+    entry = compared(jobs, table)["not_as_their_rows"][0]
+    assert entry["over"] is True and still_not_as_its_row(entry, {"experience": jobs})
+    jobs[1] = {**jobs[1], "start_date": "2014", "end_date": "2023"}
+    assert not still_not_as_its_row(entry, {"experience": jobs})
+    # And one about the row's own date cell goes only when the job has all of it.
+    lost = compared(with_dates(1, start_date="2017"), PLAIN)["not_as_their_rows"][0]
+    assert still_not_as_its_row(lost, {"experience": with_dates(1, start_date="2017")})
+    assert not still_not_as_its_row(lost, {"experience": JOBS})

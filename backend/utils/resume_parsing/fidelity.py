@@ -3393,13 +3393,41 @@ def jobs_in_tables(resume: Dict[str, Any], tables: Sequence[Sequence[str]]) -> L
 #
 # Only the title, the employer and the dates are compared. The lines under
 # a job are not: a bullet printed under the wrong job is not seen here.
+#
+# And the other way round, so that a date dropped from a job is not passed
+# over: where a cell of the job's own row is its dates, every date that
+# cell writes must be a date the job has. "2019" for a row that writes
+# "2019 - 2021", or "2019 - Present", is not as its row writes it. Which
+# cell is the job's dates is taken narrowly: a cell that writes dates and
+# nothing else, or a cell of a few words in which one of the job's dates
+# was found. A cell of duties that names a year, and a cell ruled over
+# several rows, which may hold the dates of several jobs, are neither.
 def _dates_written(texts: Sequence[str]) -> List[Any]:
+    """Every date a list of cells writes. A word for "now" counts where the
+    cell also writes a date ("2019 - Present") or says nothing else (the
+    cell "Present" of a column of end dates). "Currently leading the night
+    shift" in a cell of duties is no date."""
     found: List[Any] = []
     for text in texts:
-        found += [date for _start, _stop, date in _dates_on(text) if date]
-        if _PRESENT_RE.search(text):
+        dates = [date for _start, _stop, date in _dates_on(text) if date]
+        found += dates
+        if _PRESENT_RE.search(text) and (dates or len(_norm(text).split()) <= 2):
             found.append("present")
     return found
+
+
+_BETWEEN_DATES = frozenset(_MONTHS) | _JOINS_DATES | frozenset("to from since until till".split())
+
+
+def _only_dates(cell: str) -> bool:
+    """Whether a cell writes dates and nothing else."""
+    if not _dates_written([cell]):
+        return False
+    left = cell
+    for pattern, _kind in _DATE_PATTERNS:
+        left = pattern.sub(" ", left)
+    left = _PRESENT_RE.sub(" ", _YEAR_RE.sub(" ", left))
+    return not [word for word in _norm(left).split() if word not in _BETWEEN_DATES]
 
 
 def _rows_of(table: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -3442,6 +3470,7 @@ def _against_its_row(job: Dict[str, Any], row: Dict[str, Any]) -> Optional[Dict[
         if not own and not over:
             return None
         return {"what": "no dates", "value": "", "found": " | ".join(says), "over": not own}
+    held = [date for date in (_parse_date(value) for value in given) if date is not None]
     for value in given:
         date = _parse_date(value)
         if date is None:
@@ -3450,7 +3479,23 @@ def _against_its_row(job: Dict[str, Any], row: Dict[str, Any]) -> Optional[Dict[
         elif not any(_same_date(date, written) for written in own + over):
             break
     else:
-        return None
+        # Every date the job has is in its row. Now the other way round:
+        # the cells of its own row that are its dates, and every date they
+        # write.
+        names = [name for name in (_text(job.get("title")), _text(job.get("company"))) if name]
+        fuller = []
+        for cell in row["own"]:
+            bare = cell
+            for name in names:          # a year in an employer's name is no date of the job
+                bare = re.sub(re.escape(name), " ", bare, flags=re.IGNORECASE)
+            written = _dates_written([bare])
+            its_dates = _only_dates(bare) or (len(_norm(bare).split()) <= DATE_LINE_WORDS
+                                              and any(_same_date(date, one) for date in held for one in written))
+            if its_dates and not all(any(_same_date(date, one) for date in held) for one in written):
+                fuller.append(cell)
+        if not fuller:
+            return None
+        return {"what": "fewer dates", "value": _dates_as_given(job), "found": " | ".join(fuller), "over": False}
     return {"what": "other dates", "value": _dates_as_given(job), "found": " | ".join(says), "over": bool(says) and not own}
 
 
@@ -3537,6 +3582,7 @@ def apply_table_rows(report: Dict[str, Any], resume: Dict[str, Any], tables: Seq
           "label": "Route Clerk at Tessel Dairy",
           "what":  "no dates",             # the job has none and its row writes some
                                            # "other dates": it has dates its row does not write
+                                           # "fewer dates": its row's own date cell writes a date it lacks
                                            # "different rows": its title and its employer are in two rows
                                            # "no job": a row that reads as a job, and no job of the result is it
           "value": "",                     # the job's dates as the result gives them
@@ -3581,7 +3627,10 @@ def still_not_as_its_row(entry: Dict[str, Any], resume: Dict[str, Any]) -> bool:
     job = jobs[int(match.group(1))]
     if entry.get("what") == "different rows":
         return not (_in_cells(_norm(job.get("title")), line) and _in_cells(_norm(job.get("company")), line))
-    return _against_its_row(job, {"own": [_text(entry.get("found"))], "over": []}) is not None
+    # What the row writes is in the entry. A cell ruled over several rows
+    # is looked at as one: it may hold more dates than this job's.
+    found = [_text(entry.get("found"))]
+    return _against_its_row(job, {"own": [], "over": found} if entry.get("over") else {"own": found, "over": []}) is not None
 
 
 # ---------------------------------------------------------------------------
