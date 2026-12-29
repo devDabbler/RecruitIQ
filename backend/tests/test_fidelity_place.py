@@ -80,6 +80,16 @@ def report_of(said, text):
     return check_fidelity(built(said, text), text)
 
 
+def read_before_notes_were_kept(said, text):
+    """The check on a result whose jobs have no notes. The builder now reads
+    what stands in brackets after an employer from the page; a reading made
+    before it did holds none, and the check must still say so."""
+    resume = built(said, text)
+    for job in resume["experience"]:
+        job["notes"] = None
+    return check_fidelity(resume, text)
+
+
 def old_keys_are_clean(report):
     return not (report["changed"] or report["not_found"] or report["misplaced"] or report["missing"])
 
@@ -134,7 +144,7 @@ def test_a_note_dropped_on_every_job_is_reported_though_each_line_loses_only_one
 def test_a_line_of_business_cut_from_an_employer_is_reported_though_its_words_are_elsewhere_in_the_result():
     text = page(note="")
     said = answer(lines_of_business=False)
-    report = report_of(said, text)
+    report = read_before_notes_were_kept(said, text)
     found = {lost["text"]: lost["where"] for lost in report["lost_from_headings"]}
     # "commercial lines", "group health", "personal auto", "member services",
     # "patient accounts" and "medical records" are all words of the bullets.
@@ -149,10 +159,18 @@ def test_a_line_of_business_cut_from_an_employer_is_reported_though_its_words_ar
     }
 
 
+def test_read_now_each_of_those_jobs_keeps_its_line_of_business_as_a_note():
+    text = page(note="")
+    resume = built(answer(lines_of_business=False), text)
+    assert [job["notes"] for job in resume["experience"]] == [[f"({business})"] for _title, _company, business, *_rest in JOBS]
+    report = check_fidelity(resume, text)
+    assert report["lost_from_headings"] == [] and report["missing"] == [] and report["ok"] is True, report
+
+
 def test_a_piece_the_line_check_already_reports_is_not_reported_twice():
     text = page(note="").replace("(Medical Records)", "(Oncology Archive)")
     said = answer(lines_of_business=False)
-    report = report_of(said, text)
+    report = read_before_notes_were_kept(said, text)
     assert [m["text"] for m in report["missing"]] == ["Records Clerk | Verdigris Clinic (Oncology Archive) | May 2013 - Jul 2014"]
     assert "(Oncology Archive)" not in [lost["text"] for lost in report["lost_from_headings"]]
 

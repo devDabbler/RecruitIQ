@@ -212,13 +212,18 @@ def cut_answer(company):
             "military": [{"branch": "Army Reserve", "title": "Platoon Sergeant", "start_date": "2006", "end_date": "2013"}]}
 
 
-def cut_report(company):
+def cut_report(company, notes=True):
     resume = resume_from_extraction(ExtractionContract.model_validate(cut_answer(company)).model_dump(), CUT_TEXT).to_dict()
+    if not notes:
+        resume["experience"][0]["notes"] = None
     return check_fidelity(resume, CUT_TEXT)
 
 
 def test_an_employer_cut_short_is_reported_though_most_of_its_line_is_there():
-    report = cut_report("Northgate Foods")
+    # As a reading made before the builder kept such brackets as the job's
+    # note: read now, the job has "(Chilled Distribution)" as its note.
+    assert cut_report("Northgate Foods")["missing"] == []
+    report = cut_report("Northgate Foods", notes=False)
     assert [item["text"] for item in report["missing"]] == ["Northgate Foods (Chilled Distribution) | Jun 2015 - Feb 2019"]
     assert not report["ok"]
 

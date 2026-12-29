@@ -2690,6 +2690,100 @@ def certificates_with_what_stands_after_them(original_text: str, certifications:
     return out
 
 
+# What a page writes in brackets straight after an employer's name is a
+# note about the job: "(Contract)", the firm the work was done through,
+# what the company is part of. A model keeps a bracket of a word or two,
+# which is what the examples it is shown look like, and mostly leaves a
+# longer one out: it is no note of that kind to it, and no bullet either.
+# The longer one has the same place all the same, the job's notes, and the
+# page says which job it stands beside.
+AFTER_AN_EMPLOYER_WORDS = 30
+_EMPLOYER_THEN_BRACKETS = re.compile(r"^(?P<name>[^()]*?\S)\s*\((?P<said>[^()]{1,300})\)(?P<rest>.*)$")
+
+
+def notes_that_stand_after_employers(original_text: str, jobs: Sequence[Any]) -> Dict[int, str]:
+    """Jobs whose employer the page follows with something in brackets that
+    the job does not hold, each with those brackets as the page writes
+    them: the job at "Brackwater Freight" gets "(the chilled haulage arm of
+    Dunmore Holdings)" where the page has "Brackwater Freight (the chilled
+    haulage arm of Dunmore Holdings) | 2019 - 2022". By the job's place in
+    ``jobs``.
+
+    Only where nothing is left to chance. Anything else is left as the
+    model gave it, and the check reports a piece of a heading that a job
+    lost:
+
+    * a cell of a line begins with the employer's name, and the brackets
+      follow it with nothing between;
+    * the employer is one job's alone, in the result and on the page: no
+      other job names it, and that cell is the only one on the page that
+      begins with it. A page that names an employer over two roles does
+      not say which of them the brackets are about, and a result can name
+      one of the two differently;
+    * the line is in the job's own place on the page: its heading or within
+      HEAD_LINES of it, with no other job's heading between;
+    * the brackets hold words, AFTER_AN_EMPLOYER_WORDS at most, that say no
+      date and no length of time and are no web or email address;
+    * the job does not hold them yet: not in its heading, not as a line of
+      its own, and no note it has is a piece of them;
+    * whatever follows the brackets in that cell is the job's own: its
+      dates, its town.
+    """
+    text = original_text or ""
+    if "(" not in text or not jobs:
+        return {}
+    names = [_norm(_text(job.get("company"))) if isinstance(job, dict) else "" for job in jobs]
+    wanted = {name for name in names if name and names.count(name) == 1}
+    if not wanted:
+        return {}
+    page = _Page(_Source(text))
+    # Every cell of the page that begins with one of those names: the line
+    # it is on, and the brackets when they stand straight after the name.
+    begins: Dict[str, List[Tuple[int, Any]]] = {}
+    for row in range(len(page.rows)):
+        for cell in _CELL_SPLIT.split(page.shown(row)):
+            key = _norm(cell)
+            for name in wanted:
+                if key == name or key.startswith(name + " "):
+                    found = _EMPLOYER_THEN_BRACKETS.match(cell.strip())
+                    begins.setdefault(name, []).append((row, found if found and _norm(found.group("name")) == name else None))
+    spots: Optional[Dict[int, Tuple[int, int]]] = None
+    out: Dict[int, str] = {}
+    for index, name in enumerate(names):
+        cells = begins.get(name, ())
+        if name not in wanted or len(cells) != 1 or cells[0][1] is None:
+            continue
+        row, found = cells[0]
+        said, rest = found.group("said").strip(), found.group("rest")
+        words = _norm(said).split()
+        if (not words or len(words) > AFTER_AN_EMPLOYER_WORDS or not re.search(r"[^\W\d_]{2}", said) or _says_when(said)
+                or _DURATION.search(said) or re.search(r"https?://|www\.|@", said, re.IGNORECASE)):
+            continue
+        job = jobs[index]
+        notes = [_norm(note).split() for _n, note in _lines_of(job.get("notes"))]
+        heading = {key: job.get(key) for key in ("title", "company", "location", "start_date", "end_date")}
+        held = set(" ".join(_said(heading, [])).split()) | {word for note in notes for word in note}
+        if (all(word in held for word in words) or any(note and set(note) <= set(words) for note in notes)
+                or " ".join(words) in _said(job, [])):
+            continue
+        if [word for word in _norm(rest).split()
+                if word not in held and word not in _NOT_A_PIECE and word not in _STOPWORDS and not word.isdigit()]:
+            continue
+        if spots is None:
+            spots = _find_jobs(page, [one if isinstance(one, dict) else {} for one in jobs])
+        if index not in spots:
+            continue
+        first, last = page.span_rows(spots[index])
+        if not first - HEAD_LINES <= row <= last + HEAD_LINES:
+            continue
+        low, high = min(row, first), max(row, last)
+        others = [page.span_rows(spot) for other, spot in spots.items() if other != index]
+        if any(top <= high and bottom >= low for top, bottom in others):
+            continue
+        out[index] = f"({said})"
+    return out
+
+
 # Labels in a table are not what the table holds. Two were counted as cells
 # the result left out, on a real resume whose schools stand in a table, with
 # nothing left out:
