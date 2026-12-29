@@ -133,10 +133,19 @@ _MONTH_WORDS = {
 _PRESENT_RE = re.compile(r"\b(present|current|currently|now|ongoing|to date|today)\b", re.IGNORECASE)
 _MONTH_NAME = "|".join(sorted(_MONTHS, key=len, reverse=True))
 _DATE_PATTERNS = [
-    # Jun 2021, June, 2021, Jun. 2021, Jun '21 is deliberately not read
-    (re.compile(rf"\b({_MONTH_NAME})\.?,?\s+((?:19|20)\d\d)\b", re.IGNORECASE), "name"),
+    # Jun 2021, June, 2021, Jun. 2021, Jun '21 is deliberately not read.
+    # "March of 2019" too: a job written as a paragraph says when it began
+    # in a sentence, and the month a result gave it was called changed.
+    (re.compile(rf"\b({_MONTH_NAME})\.?,?\s+(?:of\s+)?((?:19|20)\d\d)\b", re.IGNORECASE), "name"),
     # 06/2021, 6-2021, 06.2021
     (re.compile(r"(?<![\d/.-])(0?[1-9]|1[0-2])(?:\s?/\s?|[.-])((?:19|20)\d\d)(?!\d)"), "mm_yyyy"),
+    # The end of a range written with no space after its dash: in
+    # "8/2015-5/2016" and "8/2015 -5/2016" the second date stands straight
+    # after a dash, where the pattern above will not start. Only after a
+    # year, and only with a stroke between month and year, so that
+    # "3-5-2015" is still not read as May 2015.
+    (re.compile(r"(?:(?<=(?:19|20)\d\d[-\u2013\u2014])|(?<=(?:19|20)\d\d\s[-\u2013\u2014]))"
+                r"(0?[1-9]|1[0-2])\s?/\s?((?:19|20)\d\d)(?!\d)"), "mm_yyyy"),
     # 2021-06, 2021/06. No spaces, and not the middle of a range: in
     # "10/2018 - 12/2019" the text "2018 - 12" is not December 2018.
     (re.compile(r"(?<![\d/.-])((?:19|20)\d\d)[/-](0[1-9]|1[0-2])(?![\d/])"), "yyyy_mm"),
