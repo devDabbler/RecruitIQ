@@ -3596,6 +3596,290 @@ def jobs_in_tables(resume: Dict[str, Any], tables: Sequence[Sequence[str]]) -> L
 
 
 # ---------------------------------------------------------------------------
+# Each job of a table against its own row
+# ---------------------------------------------------------------------------
+# "The jobs are laid out in a table" says where to look and nothing of what
+# is wrong. Where the reader hands the tables on cell by cell
+# (``ExtractedText.table_cells``) more can be said, because a row of a table
+# of jobs is one job: its title, its employer and its dates stand together
+# in it. Each job the result holds is looked up in one row, and what that
+# row writes is compared with what the job was given.
+#
+# A job is as its row writes it when its title and its employer stand in
+# one row that holds no other job's, and every date the job has is a date
+# that row writes. A job with no dates is as its row writes it when the row
+# writes none.
+#
+# A cell ruled over several rows (one period beside three jobs, an employer
+# written once beside two roles, a label down the side) is part of each row
+# it covers, for what it says and nothing more. Rows under one such cell
+# are still rows of their own: two jobs that swapped dates under a label
+# that covers both are each compared with their own row, and neither passes.
+#
+# What comes of it is one of three things:
+#
+# * every job is as its row writes it and no row that reads as a job is
+#   left over: nothing to say, and the finding of ``jobs_in_tables`` goes;
+# * a job is not as its row writes it, or a row that reads as a job is no
+#   job of the result: ``not_as_their_rows`` names each, and the finding of
+#   ``jobs_in_tables`` goes, since what it asked a person to do was done;
+# * the rows cannot be told apart for certain: the finding of
+#   ``jobs_in_tables`` stays as it was. That is so when a row holds two
+#   jobs' titles and employers (a table that lays the page out), when the
+#   table is marked unsure (a table inside a table, a Word cell merged
+#   down), when a job has no title or no employer to look for, or when it
+#   stands in no row and its title and its employer are not each in one.
+#
+# Only the title, the employer and the dates are compared. The lines under
+# a job are not: a bullet printed under the wrong job is not seen here.
+#
+# And the other way round, so that a date dropped from a job is not passed
+# over: where a cell of the job's own row is its dates, every date that
+# cell writes must be a date the job has. "2019" for a row that writes
+# "2019 - 2021", or "2019 - Present", is not as its row writes it. Which
+# cell is the job's dates is taken narrowly: a cell that writes dates and
+# nothing else, or a cell of a few words in which one of the job's dates
+# was found. A cell of duties that names a year, and a cell ruled over
+# several rows, which may hold the dates of several jobs, are neither.
+def _dates_written(texts: Sequence[str]) -> List[Any]:
+    """Every date a list of cells writes. A word for "now" counts where the
+    cell also writes a date ("2019 - Present") or says nothing else (the
+    cell "Present" of a column of end dates). "Currently leading the night
+    shift" in a cell of duties is no date."""
+    found: List[Any] = []
+    for text in texts:
+        dates = [date for _start, _stop, date in _dates_on(text) if date]
+        found += dates
+        if _PRESENT_RE.search(text) and (dates or len(_norm(text).split()) <= 2):
+            found.append("present")
+    return found
+
+
+_BETWEEN_DATES = frozenset(_MONTHS) | _JOINS_DATES | frozenset("to from since until till".split())
+
+
+def _only_dates(cell: str) -> bool:
+    """Whether a cell writes dates and nothing else."""
+    if not _dates_written([cell]):
+        return False
+    left = cell
+    for pattern, _kind in _DATE_PATTERNS:
+        left = pattern.sub(" ", left)
+    left = _PRESENT_RE.sub(" ", _YEAR_RE.sub(" ", left))
+    return not [word for word in _norm(left).split() if word not in _BETWEEN_DATES]
+
+
+def _rows_of(table: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Each row of a table read cell by cell: "own" is the cells of that
+    row alone, "over" the cells ruled over it and other rows, "line" the
+    row as a person would copy it out."""
+    rows: List[Dict[str, Any]] = []
+    running: List[Tuple[str, int]] = []
+    for at, cells in enumerate(table.get("rows") or []):
+        own: List[str] = []
+        for cell in cells if isinstance(cells, (list, tuple)) else []:
+            text = _text(cell.get("text")) if isinstance(cell, dict) else ""
+            if not _norm(text):
+                continue
+            covers = cell.get("rows")
+            if isinstance(covers, int) and not isinstance(covers, bool) and covers > 1:
+                running.append((text, at + covers - 1))
+            else:
+                own.append(text)
+        over = [text for text, last in running if last >= at]
+        running = [(text, last) for text, last in running if last > at]
+        rows.append({"own": own, "over": over, "line": " | ".join(own + over)})
+    return rows
+
+
+def _in_cells(name: str, cells: Sequence[str]) -> bool:
+    return bool(name) and any(f" {name} " in f" {_norm(cell)} " for cell in cells)
+
+
+def _dates_as_given(job: Dict[str, Any]) -> str:
+    return " - ".join(part for part in (_text(job.get("start_date")), _text(job.get("end_date"))) if part)
+
+
+def _against_its_row(job: Dict[str, Any], row: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """What a row writes otherwise than the job it holds, or None."""
+    own, over = _dates_written(row["own"]), _dates_written(row["over"])
+    says = [cell for cell in row["own"] + row["over"] if _dates_written([cell])]
+    given = [_text(job.get(key)) for key in ("start_date", "end_date") if _text(job.get(key))]
+    if not given:
+        if not own and not over:
+            return None
+        return {"what": "no dates", "value": "", "found": " | ".join(says), "over": not own}
+    held = [date for date in (_parse_date(value) for value in given) if date is not None]
+    for value in given:
+        date = _parse_date(value)
+        if date is None:
+            if not _in_cells(_norm(value), row["own"] + row["over"]):
+                break
+        elif not any(_same_date(date, written) for written in own + over):
+            break
+    else:
+        # Every date the job has is in its row. Now the other way round:
+        # the cells of its own row that are its dates, and every date they
+        # write.
+        names = [name for name in (_text(job.get("title")), _text(job.get("company"))) if name]
+        fuller = []
+        for cell in row["own"]:
+            bare = cell
+            for name in names:          # a year in an employer's name is no date of the job
+                bare = re.sub(re.escape(name), " ", bare, flags=re.IGNORECASE)
+            written = _dates_written([bare])
+            its_dates = _only_dates(bare) or (len(_norm(bare).split()) <= DATE_LINE_WORDS
+                                              and any(_same_date(date, one) for date in held for one in written))
+            if its_dates and not all(any(_same_date(date, one) for date in held) for one in written):
+                fuller.append(cell)
+        if not fuller:
+            return None
+        return {"what": "fewer dates", "value": _dates_as_given(job), "found": " | ".join(fuller), "over": False}
+    return {"what": "other dates", "value": _dates_as_given(job), "found": " | ".join(says), "over": bool(says) and not own}
+
+
+def _jobs_row_by_row(resume: Dict[str, Any], fields: Sequence[str], table_cells: Sequence[Any]) -> Optional[Tuple[List[Dict[str, Any]], int]]:
+    """The jobs named in ``fields``, each against its row: what is not as
+    its row writes it, and how many jobs were compared. None when the rows
+    cannot be told apart for certain."""
+    experience = resume.get("experience")
+    jobs = [job if isinstance(job, dict) else {} for job in (experience if isinstance(experience, (list, tuple)) else [])]
+    names = [(_norm(job.get("title")), _norm(job.get("company"))) for job in jobs]
+    wanted = [int(field[len("experience["):-1]) for field in fields if re.fullmatch(r"experience\[\d+\]", str(field))]
+    if not wanted or any(index >= len(jobs) or not all(names[index]) for index in wanted):
+        return None
+    rows: List[Dict[str, Any]] = []
+    for number, table in enumerate(table for table in table_cells or [] if isinstance(table, dict)):
+        mine = _rows_of(table)
+        cells = [cell for row in mine for cell in row["own"] + row["over"]]
+        if not any(_in_cells(name, cells) for index in wanted for name in names[index]):
+            continue                    # no job stands in this table
+        if table.get("unsure"):
+            return None
+        rows += [{**row, "table": number} for row in mine]
+    if not rows:
+        return None
+    for row in rows:
+        says = row["own"] + row["over"]
+        row["jobs"] = [index for index, (title, company) in enumerate(names) if title and company and _in_cells(title, says)
+                       and _in_cells(company, says) and (_in_cells(title, row["own"]) or _in_cells(company, row["own"]))]
+        if len(row["jobs"]) > 1:
+            return None                 # a row that holds two jobs is no job's row
+    found: List[Dict[str, Any]] = []
+    claimed: List[int] = []
+    compared = 0
+    for index in wanted:
+        job, (title, company) = jobs[index], names[index]
+        mine = [at for at, row in enumerate(rows) if row["jobs"] == [index]]
+        if not mine:
+            titled = [at for at, row in enumerate(rows) if _in_cells(title, row["own"])]
+            employed = [at for at, row in enumerate(rows) if _in_cells(company, row["own"])]
+            if len(titled) != 1 or len(employed) != 1 or titled == employed:
+                return None             # it cannot be placed for certain
+            found.append({"field": f"experience[{index}]", "label": _job_label(job, index), "what": "different rows",
+                          "value": _dates_as_given(job), "line": rows[titled[0]]["line"], "found": rows[employed[0]]["line"]})
+            claimed += titled + employed
+            continue
+        compared += 1
+        claimed += mine
+        # The same title and employer can stand in a second table (a list
+        # of projects under the jobs), in a row that writes no dates. Such
+        # a row can vouch for nothing about dates when another of the job's
+        # rows writes them: a job that lost its dates would pass on it. So
+        # where any of its rows writes dates, the job is compared with
+        # those alone.
+        dated = [at for at in mine if _dates_written(rows[at]["own"] + rows[at]["over"])]
+        mine = dated or mine
+        said = [_against_its_row(job, rows[at]) for at in mine]
+        if all(one is None for one in said):
+            continue
+        if any(one is None for one in said):
+            return None                 # two rows that write dates, and it is as one of them only: which is its row?
+        found.append({"field": f"experience[{index}]", "label": _job_label(job, index), **said[0], "line": rows[mine[0]]["line"]})
+    # A row that reads as a job and is no job of the result: in a table
+    # where two rows or more are jobs, a row with as many cells of its own
+    # as one of them, that writes dates if they all do, and is no row of
+    # column headings.
+    for number in sorted({rows[at]["table"] for at in claimed}):
+        here = [at for at, row in enumerate(rows) if row["table"] == number]
+        taken = [at for at in here if at in claimed]
+        if len(taken) < 2:
+            continue
+        shapes = {len(rows[at]["own"]) for at in taken}
+        dated = all(_dates_written(rows[at]["own"] + rows[at]["over"]) for at in taken)
+        for at in here:
+            row = rows[at]
+            if at in claimed or row["jobs"] or len(row["own"]) < 2 or len(row["own"]) not in shapes:
+                continue
+            line = " | ".join(row["own"])
+            if _reads_as_column_headings(line) or _is_table_header(line) or (dated and not _dates_written(row["own"] + row["over"])):
+                continue
+            found.append({"what": "no job", "value": "", "found": "", "line": row["line"]})
+    return found, compared
+
+
+def apply_table_rows(report: Dict[str, Any], resume: Dict[str, Any], tables: Sequence[Sequence[str]],
+                     table_cells: Sequence[Any] = ()) -> Dict[str, Any]:
+    """Mark a report with what the file's tables say of the jobs (see
+    above): ``jobs_in_tables`` as it always was, unless the jobs could be
+    compared row by row, and then ``not_as_their_rows``::
+
+        [{"field": "experience[2]",        # absent for a row that is no job of the result
+          "label": "Route Clerk at Tessel Dairy",
+          "what":  "no dates",             # the job has none and its row writes some
+                                           # "other dates": it has dates its row does not write
+                                           # "fewer dates": its row's own date cell writes a date it lacks
+                                           # "different rows": its title and its employer are in two rows
+                                           # "no job": a row that reads as a job, and no job of the result is it
+          "value": "",                     # the job's dates as the result gives them
+          "found": "2017 - 2020",          # the dates its row writes; for "different rows" the employer's row
+          "over":  True,                   # "found" stands in a cell ruled over several rows
+          "line":  "Tessel Dairy | Route Clerk | 2017 - 2020"}]   # the row, cell by cell
+
+    ``table_jobs_compared`` is how many jobs were compared with a row
+    (0: none could be, and ``jobs_in_tables`` stands). Without
+    ``table_cells`` nothing is compared. Changes the report in place and
+    returns it."""
+    blanket = jobs_in_tables(resume, tables)
+    report["jobs_in_tables"] = blanket
+    report["not_as_their_rows"] = []
+    report["table_jobs_compared"] = 0
+    if blanket and table_cells:
+        try:
+            compared = _jobs_row_by_row(resume, blanket[0]["fields"], table_cells)
+        except Exception:  # noqa: BLE001 - the finding that was always made still stands
+            logger.warning("The jobs of a table could not be compared row by row; the table is named as before", exc_info=True)
+            compared = None
+        if compared is not None:
+            report["jobs_in_tables"] = []
+            report["not_as_their_rows"], report["table_jobs_compared"] = compared
+    if "checked" in report:
+        report["ok"] = not _seen(report)
+    return report
+
+
+def still_not_as_its_row(entry: Dict[str, Any], resume: Dict[str, Any]) -> bool:
+    """Whether an entry of ``not_as_their_rows`` still holds for a resume
+    that was changed since (a person typed the dates in). Worked out from
+    the entry alone, for whoever keeps the report and not the file."""
+    experience = resume.get("experience")
+    jobs = [job for job in (experience if isinstance(experience, (list, tuple)) else []) if isinstance(job, dict)]
+    line = [_text(entry.get("line"))]
+    if entry.get("what") == "no job":
+        return not any(_in_cells(_norm(job.get("title")), line) and _in_cells(_norm(job.get("company")), line) for job in jobs)
+    match = re.fullmatch(r"experience\[(\d+)\]", _text(entry.get("field")))
+    if not match or int(match.group(1)) >= len(jobs):
+        return False                    # the job it was about is gone
+    job = jobs[int(match.group(1))]
+    if entry.get("what") == "different rows":
+        return not (_in_cells(_norm(job.get("title")), line) and _in_cells(_norm(job.get("company")), line))
+    # What the row writes is in the entry. A cell ruled over several rows
+    # is looked at as one: it may hold more dates than this job's.
+    found = [_text(entry.get("found"))]
+    return _against_its_row(job, {"own": [], "over": found} if entry.get("over") else {"own": found, "over": []}) is not None
+
+
+# ---------------------------------------------------------------------------
 # Fewer languages than the resume lists
 # ---------------------------------------------------------------------------
 # A list of one-word things is where a result loses most quietly: the check
@@ -3773,7 +4057,7 @@ def _seen(report: Dict[str, Any]) -> bool:
     lists = ("changed", "not_found", "misplaced", "lost_from_headings", "under_wrong_heading", "taken_from_elsewhere",
              "dates_contradicted", "limits_dropped", "printed_twice", "made_from_own_words", "undated_jobs",
              "open_ended_dates", "letters_spaced_out", "said_twice", "headline_dropped", "fewer_than_listed",
-             "lost_from_tables", "jobs_in_tables", "pages_differ")
+             "lost_from_tables", "jobs_in_tables", "not_as_their_rows", "pages_differ")
     return any(report.get(name) for name in lists) or any(not entry.get("kind") for entry in report.get("missing") or [])
 
 
@@ -3995,8 +4279,9 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
     that it can be counted and shown apart; it is not something to look at.
 
     ``jobs_in_tables`` is not part of this report: it needs the tables of
-    the file, which the text does not hold. The parser adds it
-    (:func:`jobs_in_tables`), and marks the report with what else the file
+    the file, which the text does not hold. The parser adds it, and
+    ``not_as_their_rows`` where the jobs of a table could be compared each
+    with its own row (:func:`apply_table_rows`), and marks the report with what else the file
     says about its lines (:func:`apply_file_facts`): ``unsure`` on a
     missing line that a second reader of the file does not bear out, with
     those lines in ``unsure_lines``, and ``kind`` where the file's own

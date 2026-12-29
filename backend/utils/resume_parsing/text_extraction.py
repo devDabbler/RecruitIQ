@@ -139,6 +139,15 @@ class ExtractedText:
     # tell afterwards whether the jobs of the resume do (fidelity.py,
     # ``jobs_in_tables``). Empty for other kinds of file.
     tables: List[List[str]] = field(default_factory=list)
+    # The same tables cell by cell, one entry a table: "rows" is its rows,
+    # each a list of the cells that begin in it and hold words, a cell as
+    # {"text": ..., "rows": n} where n is how many rows it is ruled over (1
+    # for an ordinary cell). A row with no such cell is an empty list, so a
+    # cell of n rows covers its own row and the n - 1 after it. "unsure" is
+    # true when the rows cannot be relied on: the table stands inside
+    # another or holds one, or it is a Word table with a cell merged down.
+    # ``tables`` cannot say any of this: a row there is one string.
+    table_cells: List[Dict[str, Any]] = field(default_factory=list)
     # Lines of the text that a second reader of the same PDF does not bear
     # out: they hold words it does not have. Such a line may be two lines of
     # the page run together. It is still in ``text``, since leaving it out
@@ -576,23 +585,61 @@ def _table_block(table: Any, words: Optional[Sequence[Word]] = None) -> Optional
     return {"x0": x0, "x1": x1, "top": top, "bottom": bottom, "block": out}
 
 
+def _in_box(word: Word, box: Sequence[float]) -> bool:
+    x, y = (word["x0"] + word["x1"]) / 2, (word["top"] + word["bottom"]) / 2
+    return box[0] <= x <= box[2] and box[1] <= y <= box[3]
+
+
 def _table_rows(table: Any, words: Sequence[Word]) -> List[str]:
     """The words that stand in each row of a ruled table, a row to a string.
-    Empty for a frame round a single word."""
-    def within(word: Word, box: Sequence[float]) -> bool:
-        x, y = (word["x0"] + word["x1"]) / 2, (word["top"] + word["bottom"]) / 2
-        return box[0] <= x <= box[2] and box[1] <= y <= box[3]
+    Empty for a frame round a single word.
 
-    held = [word for word in words if within(word, table.bbox)]
+    A row's words are those in the cells that begin in it. They used to be
+    those in the row's box, and the box of a row with a cell ruled over
+    several rows (a label down the side, one period beside three jobs)
+    reaches to the foot of that cell: the first such row then held the
+    words of every row under it, and a table of jobs read as a frame round
+    the page with all the jobs in one row."""
+    held = [word for word in words if _in_box(word, table.bbox)]
     if len(held) < 2:
         return []
     rows: List[str] = []
     for row in getattr(table, "rows", None) or []:
-        box = getattr(row, "bbox", None)
-        text = " ".join(word["text"] for word in held if box and within(word, box))
+        boxes = [box for box in getattr(row, "cells", None) or [] if box is not None]
+        text = " ".join(word["text"] for word in held if any(_in_box(word, box) for box in boxes))
         if text:
             rows.append(text)
     return rows or [" ".join(word["text"] for word in held)]
+
+
+def _table_cells(table: Any, words: Sequence[Word], others: Sequence[Any] = ()) -> Optional[Dict[str, Any]]:
+    """A ruled table cell by cell (``ExtractedText.table_cells``): each
+    cell in the row it begins in, with how many rows it is ruled over.
+    None for a frame round a single word."""
+    if sum(1 for word in words if _in_box(word, table.bbox)) < 2:
+        return None
+    lines = [row.bbox for row in getattr(table, "rows", None) or []]
+    rows: List[List[Dict[str, Any]]] = []
+    for row in getattr(table, "rows", None) or []:
+        cells: List[Dict[str, Any]] = []
+        for box in getattr(row, "cells", None) or []:
+            if box is None:
+                continue
+            held = [word for word in words if _in_box(word, box)]
+            text = " ".join(_line_text(line) for line in _group_lines(held)).strip()
+            if text:
+                # Ruled over every row that begins inside it.
+                over = sum(1 for other in lines if box[1] - 1 <= other[1] < box[3] - 1)
+                cells.append({"text": text, "rows": max(1, over)})
+        rows.append(cells)
+    if not any(rows):
+        return None
+
+    def inside(a: Sequence[float], b: Sequence[float]) -> bool:
+        return a != b and b[0] - 1 <= a[0] and b[1] - 1 <= a[1] and a[2] <= b[2] + 1 and a[3] <= b[3] + 1
+
+    nested = any(other is not table and (inside(table.bbox, other.bbox) or inside(other.bbox, table.bbox)) for other in others)
+    return {"rows": rows, "unsure": nested}
 
 
 # ---------------------------------------------------------------------------
@@ -1016,6 +1063,10 @@ def _pdf_pages(path: Path, tables: Optional[List[List[str]]] = None, more: Optio
                         rows = _table_rows(table, words)
                         if rows:
                             tables.append(rows)
+                    if more is not None:
+                        cells = _table_cells(table, words, found)
+                        if cells:
+                            more.setdefault("table_cells", []).append(cells)
                 for table in _outermost(found):
                     block = _table_block(table, words if again else None)
                     if block:
@@ -1059,6 +1110,7 @@ def _read_pdf(path: Path, require_ocr: bool = True) -> ExtractedText:
     more: Dict[str, List[Any]] = {}
     read = _read_pdf_text(path, require_ocr, tables, more)
     read.tables = tables
+    read.table_cells = list(more.get("table_cells") or [])
     read.unsure_lines = list(dict.fromkeys(more.get("unsure") or []))
     read.line_facts = list(more.get("lines") or [])
     read.pages_differ = list(more.get("pages") or [])
@@ -1497,6 +1549,52 @@ def _docx_tables(path: Path) -> List[List[str]]:
     return tables
 
 
+def _docx_table_cells(path: Path) -> List[Dict[str, Any]]:
+    """Every table of a Word file's body cell by cell
+    (``ExtractedText.table_cells``). A cell merged down is written in the
+    file once, in its first row, with an empty cell marked as its
+    continuation in each row under it; it is given the rows it covers, and
+    the table is marked unsure, as is a table that holds another or stands
+    in one."""
+    import xml.etree.ElementTree as ET
+
+    out: List[Dict[str, Any]] = []
+    with zipfile.ZipFile(str(path)) as archive:
+        root = ET.fromstring(archive.read("word/document.xml"))
+    inner = {id(table) for outer in root.iter(_W + "tbl") for table in outer.iter(_W + "tbl") if table is not outer}
+    for table in root.iter(_W + "tbl"):
+        rows: List[List[Dict[str, Any]]] = []
+        open_cells: Dict[int, Dict[str, Any]] = {}      # by column: the cell merged down that is still running
+        merged = False
+        for row in table.findall(_W + "tr"):
+            cells: List[Dict[str, Any]] = []
+            column = 0
+            for cell in row.findall(_W + "tc"):
+                props = cell.find(_W + "tcPr")
+                span = props.find(_W + "gridSpan") if props is not None else None
+                down = props.find(_W + "vMerge") if props is not None else None
+                wide = int(span.get(_W + "val") or 1) if span is not None and (span.get(_W + "val") or "").isdigit() else 1
+                if down is not None and (down.get(_W + "val") or "continue") != "restart":
+                    merged = True
+                    if column in open_cells:
+                        open_cells[column]["rows"] += 1
+                else:
+                    open_cells.pop(column, None)
+                    text = " ".join(_docx_cell_lines(cell))
+                    entry = {"text": text, "rows": 1}
+                    if down is not None:
+                        merged = True
+                        open_cells[column] = entry
+                    if text:
+                        cells.append(entry)
+                column += wide
+            rows.append(cells)
+        if any(rows):
+            holds_one = any(other is not table for other in table.iter(_W + "tbl"))
+            out.append({"rows": rows, "unsure": merged or holds_one or id(table) in inner})
+    return out
+
+
 def _read_docx(path: Path) -> ExtractedText:
     try:
         text = _docx_text(path)
@@ -1505,6 +1603,7 @@ def _read_docx(path: Path) -> ExtractedText:
     read = ExtractedText(normalize_text(text or ""), "docx")
     try:
         read.tables = _docx_tables(path)
+        read.table_cells = _docx_table_cells(path)
         read.line_facts = _docx_line_facts(path)
     except Exception as exc:  # noqa: BLE001 - the text is read; only the note of its tables is lost
         logger.warning("Could not list the tables of a Word file: %s", type(exc).__name__)
