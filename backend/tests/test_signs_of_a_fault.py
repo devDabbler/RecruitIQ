@@ -205,6 +205,52 @@ def test_a_job_with_both_its_dates_is_not_asked_about():
     assert report_of(answer(), text)["open_ended_dates"] == []
 
 
+# "Present" printed for a job the page says began, and gives no end for, is
+# what the page means. Longer jobs, so that the first job's own "Present"
+# stands well away from the third job's heading.
+LONGER = [
+    ("Plant Scheduler", "Yahara Bottling", "Mar 2021", "Present", [
+        "Plans three filling lines a week ahead from the order book",
+        "Keeps the changeover board for the glass and can lines right on every shift",
+        "Chairs the Monday meeting with purchasing, the warehouse and both shift managers"]),
+    ("Line Supervisor", "Yahara Bottling", "Jun 2017", "Feb 2021", [
+        "Ran the second shift on the glass line with fourteen operators",
+        "Cut the time of a label change from forty minutes to twenty five"]),
+    ("Machine Operator", "Monona Plastics", "Jan 2014", "May 2017", ["Set up and ran two injection presses on rotating shifts"]),
+]
+
+
+def third_job_held(written):
+    """The third job headed as ``written``, and a result that dates it
+    January 2014 to Present."""
+    text = page(LONGER).replace("Machine Operator | Monona Plastics | Jan 2014 - May 2017", f"Machine Operator | Monona Plastics | {written}")
+    said = answer(LONGER)
+    said["experience"][2]["start_date"], said["experience"][2]["end_date"] = "Jan 2014", "Present"
+    return report_of(said, text)
+
+
+@pytest.mark.parametrize("written", ["since Jan 2014", "Jan 2014 onwards", "from January 2014"])
+def test_present_beside_a_job_the_page_says_began_is_not_a_date_beside_the_wrong_job(written):
+    report = third_job_held(written)
+    assert report["misplaced"] == [] and report["not_found"] == [] and report["open_ended_dates"] == []
+
+
+@pytest.mark.parametrize("written", ["Jan 2014 - May 2017", "Jan 2014"])
+def test_present_beside_a_job_the_page_gives_an_end_or_no_open_start_is_still_asked_about(written):
+    assert [entry["field"] for entry in third_job_held(written)["misplaced"]] == ["experience[2].end_date"]
+
+
+def test_present_for_a_job_that_began_is_as_written_on_a_page_with_no_word_for_now():
+    said = answer()
+    said["experience"][0]["start_date"], said["experience"][0]["end_date"] = "March 2021", "Present"
+    since = page().replace("Plant Scheduler | Yahara Bottling | Mar 2021 - Present", "Plant Scheduler | Yahara Bottling | since March 2021")
+    report = report_of(said, since)
+    assert report["not_found"] == [] and report["misplaced"] == [] and report["open_ended_dates"] == []
+    # The same result against a page that leaves nothing open: "Present" is not there.
+    ended = page().replace("Plant Scheduler | Yahara Bottling | Mar 2021 - Present", "Plant Scheduler | Yahara Bottling | March 2021")
+    assert [entry["field"] for entry in report_of(said, ended)["not_found"]] == ["experience[0].end_date"]
+
+
 # ------------------------------------------------------------ separate letters --
 
 def test_a_name_read_as_separate_letters_is_reported():

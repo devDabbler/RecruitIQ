@@ -3169,11 +3169,37 @@ def _dates_on(line: str) -> List[Tuple[int, int, Any]]:
     return found
 
 
+def _written_as_going_on(page: _Page, job: Dict[str, Any], parsed: Any) -> str:
+    """The line of the page that, beside a job, writes a date as the start
+    of something still going on: "since March 2021", "from 2019", "March
+    2021 onwards", or the date and a dash with nothing after. "" when the
+    page writes it no such way."""
+    source = page.source
+    anchors = [pos for name in ("title", "company") for pos in source.positions(_text(job.get(name)))]
+    if not anchors:
+        return ""
+    rows = sorted({page.row_of[min(page.word_at(pos), len(source.tokens) - 1)] for pos in _matching_dates(source, parsed)
+                   if any(abs(pos - anchor) <= DATE_WINDOW for anchor in anchors)})
+    for row in rows:
+        line = page.row_text(row)
+        for at, stop, written in _dates_on(line):
+            if not written or written == "present" or not _same_date(written, parsed):
+                continue
+            before, after = line[max(0, at - OPEN_REACH):at], line[stop:stop + OPEN_REACH]
+            # Another date or a word for "now" straight after it makes
+            # a range, and the result should then have two dates.
+            if _dates_on(after) or _PRESENT_RE.search(after):
+                continue
+            if _OPENS_BEFORE.search(before) or _OPENS_AFTER.search(after):
+                return _LEAD_MARK.sub("", line)
+    return ""
+
+
 def _open_ended_dates(page: _Page, resume: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Jobs given one date where the page, beside the job, writes that date
     as the start of something still going on: "since March 2021", "from
     2019", "March 2021 onwards", or the date and a dash with nothing after."""
-    source, found = page.source, []
+    found = []
     experience = resume.get("experience")
     for index, job in enumerate(experience if isinstance(experience, (list, tuple)) else []):
         if not isinstance(job, dict):
@@ -3184,30 +3210,40 @@ def _open_ended_dates(page: _Page, resume: Dict[str, Any]) -> List[Dict[str, Any
         parsed = _parse_date(start or end)
         if not parsed or parsed == "present":
             continue
-        anchors = [pos for name in ("title", "company") for pos in source.positions(_text(job.get(name)))]
-        if not anchors:
-            continue
-        rows = sorted({page.row_of[min(page.word_at(pos), len(source.tokens) - 1)] for pos in _matching_dates(source, parsed)
-                       if any(abs(pos - anchor) <= DATE_WINDOW for anchor in anchors)})
-        said = False
-        for row in rows:
-            line = page.row_text(row)
-            for at, stop, written in _dates_on(line):
-                if not written or written == "present" or not _same_date(written, parsed):
-                    continue
-                before, after = line[max(0, at - OPEN_REACH):at], line[stop:stop + OPEN_REACH]
-                # Another date or a word for "now" straight after it makes
-                # a range, and the result should then have two dates.
-                if _dates_on(after) or _PRESENT_RE.search(after):
-                    continue
-                if _OPENS_BEFORE.search(before) or _OPENS_AFTER.search(after):
-                    found.append({"field": f"experience[{index}]", "label": _job_label(job, index), "value": start or end,
-                                  "found": _LEAD_MARK.sub("", line)})
-                    said = True
-                    break
-            if said:
-                break
+        line = _written_as_going_on(page, job, parsed)
+        if line:
+            found.append({"field": f"experience[{index}]", "label": _job_label(job, index), "value": start or end, "found": line})
     return found
+
+
+def _present_beside_an_open_start(checked: List[Dict[str, Any]], source: _Source, resume: Dict[str, Any]) -> None:
+    """ "Present" as the end of a job the page says began and gives no end
+    for: "Depot Planner | Harlan Freight | since March 2021", printed as
+    March 2021 to Present.
+
+    The page has no word for now beside that job, so the end date was
+    called not found, or, when another job further up the page does say
+    "Present", a date beside the wrong job: something to look at, for the
+    one thing the page's own words mean. It is as written when the page
+    writes the job's start as going on, by the very test that reports the
+    job when it is printed with that start alone (``open_ended_dates``). A
+    "Present" beside a job the page gives an end, or a start it does not
+    leave open, is judged as before. Changes the statuses in place."""
+    experience = resume.get("experience")
+    jobs = {f"experience[{index}].end_date": job
+            for index, job in enumerate(experience if isinstance(experience, (list, tuple)) else [])
+            if isinstance(job, dict) and _text(job.get("start_date")) and _parse_date(job.get("end_date")) == "present"}
+    page: Optional[_Page] = None
+    for item in checked:
+        job = jobs.get(item["field"])
+        if job is None or item.get("status") not in ("misplaced", "not_found"):
+            continue
+        parsed = _parse_date(job.get("start_date"))
+        if not parsed or parsed == "present":
+            continue
+        page = page or _Page(source)
+        if _written_as_going_on(page, job, parsed):
+            item["status"] = "ok"
 
 
 def _letters_spaced_out(checked: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -3881,6 +3917,10 @@ def check_fidelity(resume: Dict[str, Any], original_text: str, detail: bool = Fa
         checked = _over_page_breaks(checked, source, resume)
     except Exception:  # noqa: BLE001 - a fault in a newer check must not cost the report
         logger.warning("The look for sentences that run over a page break failed; the rest of the report stands", exc_info=True)
+    try:
+        _present_beside_an_open_start(checked, source, resume)
+    except Exception:  # noqa: BLE001 - a fault in a newer check must not cost the report
+        logger.warning("The look at \"Present\" beside a job that began failed; the report stands", exc_info=True)
 
     def slim(entry: Dict[str, Any]) -> Dict[str, Any]:
         keep = {k: entry[k] for k in ("field", "label", "value") if k in entry}
